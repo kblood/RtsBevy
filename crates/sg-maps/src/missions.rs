@@ -9,6 +9,8 @@ use sg_contract::*;
 
 const ME: PlayerId = PlayerId(0);
 const FOE: PlayerId = PlayerId(1);
+/// The old wrecks count as fallen so late: time enough to find them before they rust away.
+const LIES: u32 = secs(10 * 60);
 
 /// "Nothing is thrown away": a poor hollow, a graveyard of machines, and rich salt further on, to which the whole base can drive.
 pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
@@ -42,7 +44,9 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
         wreck(&mut w, rules, key, Tile::new(x, y));
     }
     settle(&mut w, rules, FOE, foe);
-    place(&mut w, rules, FOE, &[("heliostat", 55, 12), ("kiln", 57, 19)]);
+    place(&mut w, rules, FOE, &[("heliostat", 55, 12), ("heliostat", 57, 8), ("kiln", 57, 18), ("oculus", 51, 20), ("oculus", 48, 9)]);
+    // Enough to stop a rush with the first machines; whoever drives over there needs a second wave.
+    troop(&mut w, rules, FOE, &[("gloss", 2), ("flint", 3), ("glint", 4)], (50, 15), (48, 30));
     // Two who look through the wreckage, too.
     troop(&mut w, rules, FOE, &[("flint", 2)], (47, 47), (34, 47));
     w
@@ -59,6 +63,7 @@ pub fn brine(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     p.blob((82, 14), (7, 8), Deep);
     p.start((14, 32), 0, Side::W);
     p.start((72, 38), 0, Side::Se);
+    p.salt(1000);
     p.base((17, 53), 0, Side::Sw, 7);
     p.base((60, 14), 0, Side::Sw, 7);
     // The gate of the enemy; the beach in the north has none.
@@ -71,14 +76,15 @@ pub fn brine(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     settle(&mut w, rules, ME, me);
     // The first tide comes soon, and with it the first brood.
     w.tide.turns = secs(25);
-    w.player_mut(ME).salt = 100;
-    place(&mut w, rules, ME, &[("kelpbed", 20, 29), ("broodpool", 19, 35)]);
+    w.player_mut(ME).salt = 250;
+    let mine = [("kelpbed", 20, 29), ("kelpbed", 15, 38), ("broodpool", 19, 35), ("grotto", 23, 30), ("tidespire", 25, 33)];
+    place(&mut w, rules, ME, &mine);
     let pool = rules.named("broodpool");
-    let eggs = ["nipper", "nipper", "snapper", "snapper"].map(|k| (rules.named(k), 0));
+    let eggs = ["nipper", "nipper", "nipper", "snapper", "snapper"].map(|k| (rules.named(k), 0));
     for (_, u) in w.units.iter_mut().filter(|(_, u)| u.kind == pool) {
         u.brine.eggs = eggs.to_vec();
     }
-    troop(&mut w, rules, ME, &[("nipper", 4), ("volt", 1)], (25, 32), (44, 32));
+    troop(&mut w, rules, ME, &[("nipper", 4), ("volt", 2)], (28, 34), (44, 32));
     settle(&mut w, rules, FOE, foe);
     place(&mut w, rules, FOE, &[("bunkhouse", 70, 31), ("crewhall", 65, 45), ("nailpost", 63, 36), ("nailpost", 63, 41)]);
     troop(&mut w, rules, FOE, &[("rivet", 3)], (66, 38), (44, 38));
@@ -118,8 +124,13 @@ pub fn vit(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     );
     troop(&mut w, rules, ME, &[("gloss", 3), ("flint", 3), ("glint", 3)], (26, 55), (44, 40));
     settle(&mut w, rules, FOE, foe);
-    place(&mut w, rules, FOE, &[("kelpbed", 61, 20), ("broodpool", 52, 20), ("stinger", 48, 18)]);
-    troop(&mut w, rules, FOE, &[("nipper", 4)], (47, 23), (44, 38));
+    place(
+        &mut w,
+        rules,
+        FOE,
+        &[("kelpbed", 61, 20), ("kelpbed", 57, 21), ("broodpool", 52, 20), ("stinger", 48, 18), ("stinger", 50, 11), ("tidespire", 49, 15)],
+    );
+    troop(&mut w, rules, FOE, &[("bulwark", 2), ("nipper", 6), ("snapper", 4)], (47, 23), (44, 38));
     w
 }
 
@@ -144,6 +155,6 @@ fn wreck(w: &mut World, rules: &Rules, key: &str, at: Tile) {
     let k = rules.kind(kind);
     let mut dice = Dice::new(u64::from(at.x) * 257 + u64::from(at.y));
     let face = Pos { x: dice.between(-ONE, ONE), y: dice.between(1, ONE) };
-    let row = Wreck { kind, player: ME, at: at.middle(), face, hp: k.hp / 2, salt: k.salt / 2, since: 0, started: 0, by: None };
+    let row = Wreck { kind, player: ME, at: at.middle(), face, hp: k.hp / 2, salt: k.salt * 2 / 5, since: LIES, started: 0, by: None };
     w.wrecks.add(row);
 }

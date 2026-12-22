@@ -7,7 +7,6 @@ use sg_shape::{Ink, ink, shade};
 /// Of the shore: dry sand, wet sand, chalk.
 pub const DUST: Ink = [0.62, 0.5, 0.36, 0.3];
 pub const SAND: Ink = [0.5, 0.38, 0.25, 1.0];
-pub const STONE: Ink = [0.55, 0.52, 0.46, 1.0];
 pub const FOAM: Ink = [0.85, 0.97, 1.0, 0.6];
 pub const SALT: Ink = [1.0, 0.8, 0.84, 1.0];
 pub const RUST: Ink = [0.42, 0.16, 0.06, 1.0];
@@ -284,9 +283,6 @@ pub fn shock(p: &mut Pool, at: Vec3, radius: f32, c: Ink) {
     let m = Mark { sign: Sign::Ring(0.35), at, size: radius, ink: thin(hot(c, 1.5), 0.8), life: 0.34, ..Mark::default() };
     p.mark(m);
     p.mark(Mark { age: -0.07, sign: Sign::Ring(0.12), size: radius * 0.75, ink: thin(pale(c, 0.4), 0.35), ..m });
-}
-pub fn disc(p: &mut Pool, at: Vec3, radius: f32, c: Ink, life: f32) {
-    p.mark(Mark { at, size: radius, ink: c, life, ..Mark::default() });
 }
 pub fn column(p: &mut Pool, at: Vec3, wide: f32, high: f32, c: Ink, life: f32) {
     p.mark(Mark { sign: Sign::Column(high), at, size: wide, ink: thin(hot(c, 1.2), 0.45), life, ..Mark::default() });

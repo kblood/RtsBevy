@@ -9,6 +9,8 @@ pub const SENDS: i32 = 9 * ONE;
 /// What one burst brings, and how long it takes.
 const BURST: i32 = 4;
 const BURNS: u32 = 54;
+/// A third beam at the same crystal is so many times slower.
+const CROWDED: u32 = 3;
 /// Beside a Still, from edge to edge.
 const WARMS: i32 = ONE;
 /// Room between two Gleaners.
@@ -71,19 +73,17 @@ fn burn(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, out: &mut Vec<
     let Some((h, _)) = home.filter(|_| !on_way || u.harvest.working) else {
         return find_place(w, board, id, f, crystal);
     };
-    if !u.harvest.working && board.busy(id, f) >= AT_CRYSTAL as usize {
-        // Two beams are all a crystal can take.
-        let to = board.next(w, id, Some(crystal), NEXT, AT_CRYSTAL);
-        if let Some(u) = w.units.get_mut(id) {
-            u.go = Go::Stay;
-        }
-        if let Some(n) = to.filter(|n| *n != f) {
-            go_to_field(w, board, id, n);
-        }
-        return;
+    // Two beams are all a crystal can take in earnest. The third looks for another one, and burns slowly while there is none.
+    let third = board.at_work.iter().filter(|a| a.1 == f && a.0 < id).count() >= AT_CRYSTAL as usize;
+    if third
+        && (!u.harvest.working || u.harvest.until <= tick)
+        && let Some(n) = board.next(w, id, Some(crystal), NEXT, AT_CRYSTAL)
+        && n != f
+    {
+        return go_to_field(w, board, id, n);
     }
     let quick = u.has(Affliction::Overtime, tick);
-    let burns = if quick { BURNS / 2 } else { BURNS };
+    let burns = if quick { BURNS / 2 } else { BURNS } * if third { CROWDED } else { 1 };
     let Some(u) = w.units.get_mut(id) else { return };
     u.go = Go::Stay;
     u.harvest.home = Some(h);
@@ -98,6 +98,9 @@ fn burn(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, out: &mut Vec<
         let (player, at) = (u.player, w.units.get(h).map_or(crystal, |h| h.at));
         let much = take(w, f, BURST, out);
         earn(w, player, Good::Salt, much, at, out);
+        if w.units.get(id).is_some_and(|u| u.orders.len() > 1) {
+            give_up(w, board, id);
+        }
     }
 }
 /// Where the salt goes from `at`: the old home while it is in reach, else the nearest.

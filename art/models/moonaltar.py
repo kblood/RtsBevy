@@ -70,8 +70,8 @@ m.bone('exit', (0, -3.1, 0), (0, -3.5, 0), 'root')
 m.bone('lamp', C + Vector((0, -1.2, 0)), C + Vector((0, -1.2, .3)), 'pearl')
 
 # ---- dais and pool
-m.bands('dais', [(2.62, 0), (2.55, .2), (2.2, .24), (2.12, .44), (1.85, .5)], [VIOLET, STONE, '#7a3f86', STONE], seg=20, f=lambda a, i: (1 + .02 * sin(7 * a), 1))
-m.disc('dais', (0, 0, .49), 1.9, STONE, seg=20, shade=0)
+m.bands('dais', [(2.62, 0), (2.55, .2), (2.2, .24), (2.12, .44), (1.85, .5)], [VIOLET, '#7f5fa6', '#5b3a86', '#8f72b8'], seg=20, f=lambda a, i: (1 + .02 * sin(7 * a), 1))
+m.disc('dais', (0, 0, .49), 1.9, '#8f72b8', seg=20, shade=0)      # darker than the sand and the crescent on it
 def off(n, dy=-.55):
     for v in m.v[n:]: v.y += dy
 n = len(m.v); m.bands('dais', [(1.62, .48), (1.56, .72), (1.25, .72), (1.2, .5)], [TEAL, TEAM, TEAL], seg=18); off(n)

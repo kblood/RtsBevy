@@ -74,8 +74,11 @@ impl Bubble {
         let tones = look.tones();
         let room = 200;
         let parts = [(&t.title, tones.title), (&t.foot, tones.trim), (&t.body, tones.text), (&t.warn, skin::BAD)];
-        let rows: Vec<(String, crate::Ink)> =
-            parts.into_iter().flat_map(|(text, ink)| wrap(text, room).into_iter().map(move |l| (l, ink))).filter(|r| !r.0.is_empty()).collect();
+        let rows: Vec<(String, crate::Ink)> = parts
+            .into_iter()
+            .flat_map(|(text, ink)| wrap(text, room).into_iter().map(move |l| (l, ink)))
+            .filter(|r| !r.0.is_empty())
+            .collect();
         let wide = rows.iter().map(|r| width(&r.0)).max().unwrap_or(0);
         s.begin(wide + 14, rows.len() as i32 * LINE + 11);
         let all = s.canvas.whole();

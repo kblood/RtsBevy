@@ -2,7 +2,7 @@
  "id": "oculus",
  "name": "Oculus",
  "side": "vit",
- "height": 3.1,
+ "height": 3.7,
  "about": "A glass eye on a column. What it looks at for long begins to burn.",
  "clips": {
   "idle": {
@@ -41,8 +41,8 @@
    "bone": "eye",
    "at": [
     0.0,
-    -0.6064515113830566,
-    2.478905200958252
+    -0.7445013523101807,
+    3.0158584117889404
    ],
    "about": "A red beam that is hotter the longer it holds."
   }

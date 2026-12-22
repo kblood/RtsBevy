@@ -88,9 +88,9 @@ def onbag(i, ang, k=.98):
     p, r = Vector(B[i][0]), B[i][1]; d = (Vector(B[i + 1][0]) - Vector(B[i - 1][0])).normalized(); s = Vector((1, 0, 0)); u = d.cross(s); return p + (s * cos(ang) + u * sin(ang)) * r * k
 for i, a, r in ((5, -.75, .11), (5, pi + .75, .11), (6, -.45, .085), (6, pi + .45, .085), (5, pi / 2, .11)): m.ball('mantle' if i < 6 else 'crown', onbag(i, a), (r, r, r), SPOT, seg=5, rings=2, glow=2.0)
 # eyes: big, half shut, bar pupils
-m.ball('eye_l', (.35, -.33, 1.27), .24, EYE, seg=9, rings=5, mirror=True, shade=.05)
-m.ball('eye_l', (.378, -.505, 1.355), (.155, .07, .068), PUP, seg=6, rings=3, rot=rz(8) * rx(25), mirror=True)
-m.lathe('lid_l', (.35, -.33, 1.27), [(.295, .06), (.20, .262)], '#5a3a94', seg=9, rot=rx(42) * ry(10), mirror=True, color2='#7a52bc')
+m.ball('eye_l', (.37, -.37, 1.29), .285, EYE, seg=9, rings=5, mirror=True, shade=.05)
+m.ball('eye_l', (.405, -.585, 1.405), (.165, .075, .085), PUP, seg=6, rings=3, rot=rz(8) * rx(25), mirror=True)
+m.lathe('lid_l', (.35, -.33, 1.27), [(.375, .10), (.25, .36)], '#6f48b0', seg=9, rot=rx(44) * ry(10), mirror=True, color2='#9a74dc')
 m.plate('ear_l', [(-.06, -.12), (.24, -.16), (.50, .04), (.60, .32), (.36, .28), (.12, .22), (-.06, .16)], .07, TEAM, at=(.46, .30, 1.80), rot=rx(38) * ry(-6), mirror=True)
 m.tube([(-.22, -.20, 1.0), (-.36, -.40, .98), (-.44, -.52, 1.00)], [.10, .085, .115], CORAL, 'siphon', seg=6); m.ball('siphon', (-.445, -.53, 1.0), (.08, .05, .08), INK, seg=4, rings=3)
 # ---- arms
@@ -110,7 +110,7 @@ for j, (a, b) in enumerate(al):
 m.sheet(V, [f for j in range(q) for f in ([4 * j, 4 * j + 1, 4 * j + 3, 4 * j + 2], [4 * j + 2, 4 * j + 3, (4 * j + 5) % (4 * q), (4 * j + 4) % (4 * q)])], W, TEAM)
 # ---- ink
 for i, bl in ((1, ((0, -.5, .35, .62), (.75, -.05, .3, .55))), (2, ((-.7, -.1, .4, .6), (.1, .7, .35, .62)))):
-    for x, y, z, r in bl: m.ball(f'ink{i}', (x, y, z), (r, r, r * .8), INK, seg=8, rings=4, color2='#3f2872', jitter=.04)
+    for x, y, z, r in bl: m.ball(f'ink{i}', (x, y, z), (r, r, r * .8), INK, seg=8, rings=3, color2='#3f2872', jitter=.04)
 
 # ---- motion
 LEGS = [dict(u=f'u{i}{s}', l=f'l{i}{s}', f=f't{i}{s}', phase=ph, bend=tuple(polar(ANG[i] * k, .5, 1))) for s, k, phs in (('_l', 1, (0, .5, 0)), ('_r', -1, (.5, 0, .5))) for i, ph in zip((1, 2, 3), phs)]
@@ -120,7 +120,7 @@ def feet(p, off=(0, 0), tip=None, wob=0, t=0):
         k = 1 if j < 3 else -1; a = ANG[j % 3 + 1] * k; h = m.bones[g['l']][1]
         m.reach(p, g['u'], g['l'], h + polar(a, off[0], off[1]), g['bend'], last=g['f'], last_pose=out(a, tip(j) if tip else 5 + 6 * wave(t, j * .29)))
     return p
-def lids(k, sly=0): return {'lid_l': rx(-80 * k + sly), 'lid_r': rx(-80 * k - sly)}
+def lids(k, sly=0): e = size(1 - .14 * ramp(k, .3, 1)); return {'lid_l': rx(-104 * k + sly), 'lid_r': rx(-104 * k - sly), 'eye_l': e, 'eye_r': e}
 def ears(a, b=None): return {'ear_l': ry(-a), 'ear_r': ry(a if b is None else b)}
 def look(y, p=0): return {'eye_l': rz(y) * rx(p), 'eye_r': rz(y) * rx(p)}
 def fronts(l, r=None):

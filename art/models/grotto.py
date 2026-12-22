@@ -99,7 +99,7 @@ for s in (-1, 1): m.ball('eyes', (MX + s * .27, -.02, 1.02), (.19, .16, .24), '#
 # ---- wet ground, reef stones, coral
 N = 24; rk = lambda j, k: 1 + .07 * sin(4 * j + k)
 G = lambda r, z, k: [Vector((r * rk(j, k) * cos(2 * pi * j / N), r * rk(j, k) * sin(2 * pi * j / N), z)) for j in range(N)]
-m.ball('ground', (-1.05, .15, .10), (1.12, 1.25, .98), VIOLET, seg=10, rings=6, color2=VIOLET2)
+m.ball('ground', (-1.05, .15, .10), (1.12, 1.25, .62), VIOLET, seg=10, rings=6, color2=VIOLET2)
 m.rings('ground', [G(2.52, 0, 1), G(2.36, .10, 1), G(1.4, .12, 2)], VIOLET, color2='#6a48a0', top=True)
 P = lambda k, z: [Vector((MX + 1.02 * k * cos(2 * pi * j / 14), -1.45 + 1.12 * k * sin(2 * pi * j / 14), z)) for j in range(14)]
 m.rings('ground', [P(1, .10), P(.94, .15), P(.62, .155)], TEAL, top=True, shade=0); m.rings('ground', [P(.62, .165), P(.50, .17)], TEAL2, shade=0)
@@ -135,7 +135,7 @@ def build(t):
     return merge(idle(0), g)
 def death(t):
     a, b = clamp(t / .55) ** 2, ramp(t, .30, .85); jolt = .5 * sin(40 * t) * (1 - t)
-    g = {'w0': ry(-10 * b + 2 * jolt) * rx(4 * b) * size(1 + .10 * b, None, 1 - .66 * b) * move(0, 0, -.30 * b), 'w1': ry(-34 * b) * rz(30 * b) * move(-.85 * b, -.95 * b, -.55 * b) * size(1, None, 1 + .9 * b)      # the top breaks off and rolls to the front
+    g = {'w0': ry(-10 * b + 2 * jolt) * rx(4 * b) * size(1 + .10 * b, None, 1 - .50 * b) * move(0, 0, -.42 * b), 'w1': ry(-34 * b) * rz(30 * b) * move(-.85 * b, -.95 * b, -.55 * b) * size(1, None, 1 + .9 * b)      # the top breaks off and rolls to the front
          , 'w2': ry(-62 * ramp(t, .2, .8)) * move(-.55 * b, -.2 * b, -.35 * b), 'lip': size(1 + .12 * b, 1, 1 - .25 * b), 'eyes': size(1 - ramp(t, .05, .18)), 'ground': size(1, None, 1 - .3 * b)}
     for q, k in (('l', 1), ('r', -1)): d = ramp(t, .15, .6); g['stalk_' + q] = ry((-74 if k > 0 else -78) * d) * rx(-14 * d); g['bulb_' + q] = size(1 - .6 * d)
     return merge(idle(0), g)

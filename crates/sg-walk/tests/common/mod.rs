@@ -5,7 +5,12 @@ use sg_contract::*;
 
 /// Free land, 48 x 48, two players.
 pub fn field() -> (World, Rules) {
-    let mut w = World { seed: 7, map: Map::new(48, 48), players: vec![Player::default(), Player { team: 1, ..Player::default() }], ..World::default() };
+    let mut w = World {
+        seed: 7,
+        map: Map::new(48, 48),
+        players: vec![Player::default(), Player { team: 1, ..Player::default() }],
+        ..World::default()
+    };
     w.map.changes = 1;
     let mut rules = sg_rules::rules();
     for (key, holds) in [("boxcar", 8), ("lantern", 4)] {

@@ -161,10 +161,6 @@ pub fn make_rounds(mut give: impl FnMut(Cue, Vec<u8>) -> bool) {
 }
 
 impl Cue {
-    /// Goes round for ever.
-    pub fn round(self) -> bool {
-        matches!(self, Cue::Shore | Cue::Title | Cue::Calm(_) | Cue::Fight(_))
-    }
     /// Seconds until the same may be heard again, never below 0.04, and how many of it at a time.
     pub fn limits(self) -> (f64, usize) {
         match self {
@@ -193,11 +189,11 @@ mod tests {
     /// Nothing clips, nothing is silent, all are about equally loud to an ear. `examples/listen.rs` prints the numbers.
     #[test]
     fn every_sound_is_heard_and_none_clips() {
-        let check = |cue: Cue, file: Vec<u8>| {
+        let check = |round: bool, cue: Cue, file: Vec<u8>| {
             let wave: Wave = file[44..].chunks_exact(2).map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])) / 32_000.0).collect();
             let peak = wave.iter().fold(0.0f32, |a, x| a.max(x.abs()));
             assert!(peak < 0.75, "{cue:?} reaches {peak}");
-            if cue.round() {
+            if round {
                 // Both ends join: no larger step there than anywhere else.
                 let usual = wave.windows(3).map(|w| (w[2] - w[0]).abs()).fold(0.0, f32::max);
                 assert!((wave[wave.len() - 2] - wave[0]).abs() <= usual, "{cue:?} clicks");
@@ -206,7 +202,7 @@ mod tests {
             }
             true
         };
-        make_sounds(check);
-        make_rounds(check);
+        make_sounds(|cue, file| check(false, cue, file));
+        make_rounds(|cue, file| check(true, cue, file));
     }
 }

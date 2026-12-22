@@ -134,8 +134,8 @@ fn march(all: &mut [Body]) {
     for (i, nr) in of {
         let t = &troops[nr];
         // Nobody is slowed down for the last steps.
-        if left(&all[i]) + 2 * i64::from(ONE) < t.left / t.many && left(&all[i]) > 3 * i64::from(ONE) {
-            all[i].pace = all[i].pace.min(t.pace.max(all[i].pace / 3));
+        if left(&all[i]) + i64::from(ONE) < t.left / t.many && left(&all[i]) > 3 * i64::from(ONE) {
+            all[i].pace = all[i].pace.min(t.pace * 4 / 5 + 1);
         }
     }
 }
@@ -209,10 +209,12 @@ fn walk(w: &World, atlas: &Atlas, all: &mut [Body], i: usize, near: &[u32], crow
     let (dx, dy) = (way.x - at.x, way.y - at.y);
     let side = if me.walk.side == 0 { if me.id.0.is_multiple_of(2) { 1 } else { -1 } } else { i32::from(me.walk.side) };
     let mut stood = false;
+    // A second row round a building stands and waits, and only looks for a gap now and then.
+    let waits = me.walk.direct && me.walk.stuck > HZ && matches!(me.go, Go::Near(..)) && !(now / 16 + me.id.0).is_multiple_of(4);
     let mut to = None;
     'turns: for (n, (sin, cos)) in TURNS.iter().enumerate() {
         for s in [side, -side] {
-            if n == 0 && s != side {
+            if (n == 0 && s != side) || (n > 0 && waits) {
                 continue;
             }
             let (sin, cos) = (i64::from(sin * s), i64::from(*cos));
@@ -257,14 +259,18 @@ fn walk(w: &World, atlas: &Atlas, all: &mut [Body], i: usize, near: &[u32], crow
     }
     let me = &mut all[i];
     if stood {
-        if let Go::To(goal, _) = me.go {
-            me.arrive(goal);
-        }
+        me.arrive(if let Go::To(goal, _) = me.go { goal } else { at });
         return;
     }
     if let Some((p, s)) = to {
         // Straight on for a while: the side is free again.
-        me.walk.side = if s != 0 { s as i8 } else if me.walk.stuck == 0 && now.is_multiple_of(16) { 0 } else { me.walk.side };
+        me.walk.side = if s != 0 {
+            s as i8
+        } else if me.walk.stuck == 0 && now.is_multiple_of(16) {
+            0
+        } else {
+            me.walk.side
+        };
         turn(me, p);
         me.at = p;
     }
@@ -272,10 +278,15 @@ fn walk(w: &World, atlas: &Atlas, all: &mut [Body], i: usize, near: &[u32], crow
 
 /// Is `o` one of those who already stand at my goal, and am I at the edge of their crowd?
 fn lined_up(me: &Body, o: &Body, crowd: &Crowd) -> bool {
-    let Go::To(goal, near) = me.go else { return false };
     if !me.easy {
         return false;
     }
+    let (goal, near) = match me.go {
+        Go::To(goal, near) => (goal, near),
+        // Those who follow the same friend.
+        Go::Near(who, _) => return o.team == me.team && !me.hunts && o.walk.there && matches!(o.walk.of, Go::Near(x, _) if x == who),
+        _ => return false,
+    };
     let left = me.at.dist(goal);
     // Somebody just stands on the place.
     if left <= near + me.radius + o.radius && o.at.dist(goal) < o.radius {
@@ -441,7 +452,7 @@ pub fn settle(atlas: &Atlas, now: u32, all: &mut [Body]) {
                 b.walk.side = -b.walk.side;
             }
             // Round an enemy's building there is nothing to go through to: only on the march.
-            if b.walk.stuck.is_multiple_of(LOCKED) && !b.walk.direct {
+            if b.walk.stuck.is_multiple_of(LOCKED) && !(b.walk.direct && matches!(b.go, Go::Near(..))) {
                 b.walk.through = now + THROUGH;
             }
         }

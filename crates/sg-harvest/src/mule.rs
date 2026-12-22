@@ -5,7 +5,7 @@ use crate::{board::*, *};
 /// A box, and the time the crane takes to lift it.
 const LOAD: i32 = 8;
 const LIFT: u32 = 44;
-/// A flask of Glow (three Mules bring 166 a minute, a Bloom 67, a Still 46 or 92: the same for what each costs), and the time inside the pump. One at a time.
+/// A flask of Glow (three Mules bring 166 a minute, a Bloom 74, a Still 46 or 92: the same for what each costs), and the time inside the pump. One at a time.
 const FLASK: i32 = 4;
 const FILL: u32 = 28;
 /// From edge to edge when it unloads or steps into the pump.
@@ -21,6 +21,10 @@ pub fn step(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &m
     if u.harvest.load > 0 && u.inside.is_none() {
         board.stops(id);
         if carry(w, rules, board, id, out) {
+            // Harvesting has no end: whatever is queued behind it comes after this box.
+            if w.units.get(id).is_some_and(|u| u.orders.len() > 1) {
+                return give_up(w, board, id);
+            }
             follow_yard(w, board, id, order);
         }
         return;

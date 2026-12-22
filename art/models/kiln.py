@@ -126,7 +126,7 @@ def chapel(b, a, c):
     arch = [(-.66, .1), (-.66, 1.25), (0, 2.30), (.66, 1.25), (.66, .1)]
     for (x0, z0), (x1, z1), glass in zip(arch, arch[1:], (0, 1, 1, 0)):
         q = [at(x1, 2.40, z1), at(x0, 2.40, z0), at(x0, 1.15, z0), at(x1, 1.15, z1)][::-1]
-        if glass: m.pane(b, q, c, lead=.09, thick=.10, glow=2)
+        if glass: m.pane(b, q, c, lead=.09, thick=.10, glow=1.2)
         else: m.slab(b, q, .12, WHITE)
     m.slab(b, [at(x, 2.34, z) for x, z in arch][::-1], .06, '#fff0c4', glow=3)
     big = [(-.78, .0), (-.78, 1.32), (-.52, 1.98), (0, 2.5), (.52, 1.98), (.78, 1.32), (.78, .0)]
@@ -136,7 +136,7 @@ def chapel(b, a, c):
     m.raw(v, [f[::-1] for f in fs], b, GOLD, metal=True)
     m.box(b, at(0, 2.44, .1), (1.0, .56, .2), WHITE, rot=rz(a + 90))
     leaf = [(-.56, .2), (-.56, 1.12), (-.36, 1.70), (0, 2.13), (.36, 1.70), (.56, 1.12), (.56, .2)]
-    m.pane(b + '_leaf', [at(x, 2.45, z) for x, z in leaf][::-1], c, lead=.06, thick=.08, glow=2)
+    m.pane(b + '_leaf', [at(x, 2.45, z) for x, z in leaf][::-1], c, lead=.06, thick=.08, glow=1.2)
 for n, a, c in DOORS: chapel(n, a, c)
 # ---- crown, halo in the player's colour, the gather of molten glass
 m.lathe('halo', (0, 0, 2.92), [(.92, 0), (.98, .16), (.72, .24)], GOLD, seg=12, metal=True)
@@ -170,6 +170,7 @@ ORDER = ['petal1', ['petal0', 'petal2'], ['petal3', 'petal4', 'petal5'], ['red',
 FALL = dict(drop=(0, .5, 0, 0), halo=(.10, .5, 14, 40), pipe=(.04, .3, 60, 30), red=(.22, -1.3, 80, 14), blu=(.28, -1.2, 80, -16), yel=(.18, -1.0, 88, 6),
             red_leaf=(.05, -.1, 89, 20), blu_leaf=(.1, -.2, 89, -25), yel_leaf=(.02, .1, 89, 30))
 for i in range(6): FALL[f'petal{i}'] = (.10 + .04 * ((i * 5) % 6), -1.35 + .15 * (i % 3), 82 + 3 * i, 12 * (-1) ** i) if i % 2 else (.14 + .02 * i, .2, -70 - 4 * i, 10)
+FALL['petal1'] = (.12, .5, -76, 24)          # the rear leaf falls in, too: outside it stood up like a spire
 def death(t):
     p = m.shatter(t, 1.5, idle(0), FALL, {'drop': (.25, .6)}); k = ramp(t, .15, .8); p['core'] = size(1 + .15 * k, 1 + .15 * k, 1 - .93 * k); return m.ground(p)
 m.clip('idle', 3.0, idle)

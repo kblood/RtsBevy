@@ -23,7 +23,7 @@ pub fn duel(rules: &Rules, args: &Args) -> Result<bool, String> {
         let sides = if turned { [&b, &a] } else { [&a, &b] };
         let r = duel::fight(rules, sides, seed + u64::from(nr), learnt, |w, e| story.hear(w, rules, e));
         if args.flag("--story") {
-            story.lines.iter().for_each(|l| println!("{l}"));
+            story.lines().iter().for_each(|l| println!("{l}"));
         }
         let (first, second) = if turned { (1, 0) } else { (0, 1) };
         sum += r.left[first] - r.left[second];

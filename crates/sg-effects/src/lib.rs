@@ -4,7 +4,6 @@
 //! behind it, one adds its light. Only the bodies of shots are entities, taken from a stock. Nothing here is ever read by the simulation.
 
 #![forbid(unsafe_code)]
-#![allow(clippy::too_many_arguments)]
 
 mod basics;
 mod draw;

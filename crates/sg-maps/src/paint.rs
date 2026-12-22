@@ -202,7 +202,7 @@ impl Painter {
             b.salt = salt;
         }
     }
-    /// One crystal alone, or a vent on its own.
+    /// One crystal alone.
     pub fn crystal(&mut self, at: (i32, i32), salt: i32) {
         self.loose.push((at, salt));
     }

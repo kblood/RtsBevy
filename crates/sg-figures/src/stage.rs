@@ -220,7 +220,7 @@ pub fn census(
             coming.push(Entry { who, kind: w.kind, player: w.player, seed: id.0, at: place(w.at) });
         }
     }
-    let memories = sim.known.get(usize::from(game.me.0)).map_or(&[][..], |k| &k.remembered);
+    let memories = sim.known.get(usize::from(game.me.0)).map_or(&[][..], |k| &k.remembered[..]);
     for r in memories.iter().filter(|_| !game.all_seeing) {
         let who = Who::Memory(r.unit);
         if !stage.by.contains_key(&who) && remembered(&game, r.unit) && sees(&lens, &models, r.kind, ground(&game, r.at)) {
@@ -270,7 +270,7 @@ fn ground(game: &Game, at: Pos) -> Vec3 {
 }
 /// In the list, and not to be seen itself.
 fn remembered(game: &Game, id: UnitId) -> bool {
-    let list = game.sim.known.get(usize::from(game.me.0)).map_or(&[][..], |k| &k.remembered);
+    let list = game.sim.known.get(usize::from(game.me.0)).map_or(&[][..], |k| &k.remembered[..]);
     !game.all_seeing && list.iter().any(|r| r.unit == id) && !game.sim.units.get(id).is_some_and(|u| game.shows(u))
 }
 /// What becomes of the model of one who is gone.

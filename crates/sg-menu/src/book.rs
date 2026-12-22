@@ -357,7 +357,8 @@ impl Book {
     }
     /// The table as it was when the program was last used.
     pub fn sit_as(&mut self, setup: &Setup) {
-        if let Some(at) = self.maps().position(|l| l.key == setup.level) {
+        let at = self.maps().position(|l| l.key == setup.level);
+        if let Some(at) = at {
             self.level = at;
         }
         for (i, c) in self.chairs.iter_mut().enumerate() {

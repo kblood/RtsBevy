@@ -79,7 +79,12 @@ fn opening(p: People, steps: &[&str]) -> u32 {
         }
         // One more worker at once, then the first house, then workers all the time; but there must be room for what is to come.
         let keep: i32 = steps[next..].iter().map(|s| r.kind(r.named(s)).room).sum();
-        if (next > 0 || workers + coming.len() as i32 <= WORKERS) && workers < 20 && used + keep < room && free(&busy, main) && buy(worker, &mut used) {
+        if (next > 0 || workers + coming.len() as i32 <= WORKERS)
+            && workers < 20
+            && used + keep < room
+            && free(&busy, main)
+            && buy(worker, &mut used)
+        {
             let ready = now + r.kind(worker).time * 100 / pace / HZ;
             busy.push((main, ready));
             coming.push((ready, worker));
@@ -100,10 +105,25 @@ const OPENINGS: [(People, &[&str], u32, u32); 12] = [
     (People::Brine, &["broodpool", "ventbloom", "kelpbed", "grotto", "kelpbed", "driftnest", "puffer"], 170, 270),
     (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "atelier", "glint", "glint"], 175, 270),
     // giants, straight for them
-    (People::Rig, &["crewhall", "gluepump", "bunkhouse", "garage", "foundry", "bunkhouse", "gluepump", "signal", "slip", "landship"], 330, 480),
-    (People::Brine, &["broodpool", "ventbloom", "kelpbed", "grotto", "moonaltar", "kelpbed", "ventbloom", "driftnest", "abyss", "leviathan"], 330, 480),
+    (
+        People::Rig,
+        &["crewhall", "gluepump", "bunkhouse", "garage", "foundry", "bunkhouse", "gluepump", "signal", "slip", "landship"],
+        330,
+        480,
+    ),
+    (
+        People::Brine,
+        &["broodpool", "ventbloom", "kelpbed", "grotto", "moonaltar", "kelpbed", "ventbloom", "driftnest", "abyss", "leviathan"],
+        330,
+        480,
+    ),
     (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "still", "atelier", "basilica", "rosewindow"], 330, 480),
-    (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "still", "atelier", "basilica", "flint", "glint", "gloss"], 255, 480),
+    (
+        People::Vit,
+        &["kiln", "still", "heliostat", "crucible", "heliostat", "still", "atelier", "basilica", "flint", "glint", "gloss"],
+        255,
+        480,
+    ),
 ];
 
 #[test]

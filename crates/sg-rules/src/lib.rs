@@ -23,8 +23,10 @@ use std::path::Path;
 
 /// The tables alone, without any file. For the simulation, the tests and the match program.
 pub fn rules() -> Rules {
-    let rows: Vec<row::Row> =
-        [rig::units(), brine::units(), vit::units(), rig::buildings(), brine::buildings(), vit::buildings()].into_iter().flatten().collect();
+    let rows: Vec<row::Row> = [rig::units(), brine::units(), vit::units(), rig::buildings(), brine::buildings(), vit::buildings()]
+        .into_iter()
+        .flatten()
+        .collect();
     let mut rules = Rules { kinds: rows.iter().map(|r| r.kind.clone()).collect(), abilities: abilities::abilities(), ..Rules::default() };
     for (i, r) in rows.iter().enumerate() {
         let made_by = (!r.by.is_empty()).then(|| rules.named(r.by));

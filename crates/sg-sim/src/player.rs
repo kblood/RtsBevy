@@ -10,7 +10,7 @@ use sg_contract::*;
 /// Ticks between two thoughts.
 const BEAT: u32 = HZ / 2;
 /// More workers than this don't pay.
-const WORKERS: usize = 22;
+const WORKERS: usize = 34;
 /// Enemies this near to a building of ours are answered.
 const HOME: i32 = 16 * ONE;
 /// Value of the first wave, and how much more each following one must have.
@@ -186,7 +186,7 @@ impl Person {
         // Before the first soldiers' house workers come first; the later ones wait for an army.
         let worth: u32 = m.army.iter().filter_map(|id| w.units.get(*id)).map(|u| cost(rules, u.kind)).sum();
         let built = m.houses.len() as u32;
-        if kind != bed && (m.workers.len() + reefs(rules, m) < 8 || (built > 5 && worth < 100 * built)) {
+        if kind != bed && (m.workers.len() + reefs(rules, m) < 8 || (built > 5 && worth < 60 * built && purse.0 < 500)) {
             return;
         }
         if coming(kind) > 0 && kind != bed || self.waits > w.tick || !w.has_all(self.id, &k.needs) {
@@ -204,6 +204,7 @@ impl Person {
                 self.waits = w.tick + secs(6);
             } else if place.is_none() {
                 self.waits = w.tick + secs(10);
+                return;
             }
         }
         // Put by, so that soldiers don't eat it.
@@ -256,7 +257,8 @@ impl Person {
         let me = w.player(self.id);
         let worker = rules.worker_of(me.people);
         let gatherers = m.workers.len() + reefs(rules, m);
-        let mains = m.houses.iter().filter(|h| rules.kind(h.1).main).count();
+        // As many as the salt and the pumps can take, and some for the next base.
+        let useful = sg_harvest::need(w, rules, self.id).iter().map(|n| (n.salt_most + n.glow_most) as usize).sum::<usize>() + 2;
         let mut room = me.room - me.room_used;
         for (id, kind, _, _) in m.houses.iter().filter(|h| h.3) {
             let Some(u) = w.units.get(*id).filter(|u| !u.rig.packed) else { continue };
@@ -273,15 +275,14 @@ impl Person {
                     continue;
                 }
             }
-            if u.base.queue.len() + u.brine.eggs.len() >= if me.people == People::Brine { 4 } else { 2 } {
+            if u.base.queue.len() + u.brine.eggs.len() >= if me.people == People::Brine || purse.0 > 400 { 4 } else { 2 } {
                 continue;
             }
             let have = |k: KindId| m.army.iter().filter(|id| w.units.get(**id).is_some_and(|u| u.kind == k)).count() as u32;
             let choice = rules.made_by(*kind).filter(|k| rules.kind(*k).size.is_none() && sg_base::may_make(w, rules, self.id, *k).is_ok());
             // Whatever there is least of, by value: a bit of everything.
-            let best = choice
-                .filter(|k| *k != worker || gatherers < (mains * 12).min(WORKERS))
-                .min_by_key(|k| ((have(*k) + 1) * cost(rules, *k), k.0));
+            let best =
+                choice.filter(|k| *k != worker || gatherers < useful.min(WORKERS)).min_by_key(|k| ((have(*k) + 1) * cost(rules, *k), k.0));
             let Some(kind) = best else { continue };
             let k = rules.kind(kind);
             let need = k.room * i32::from(k.brood.max(1));

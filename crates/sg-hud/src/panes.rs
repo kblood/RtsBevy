@@ -87,6 +87,9 @@ impl Pane {
             self.stale = true;
         }
     }
+    pub fn card(&self) -> Option<&Card<Do>> {
+        if let Some(Model::Card(card)) = &self.model { Some(card) } else { None }
+    }
     pub fn light(&mut self, lit: Option<usize>) -> bool {
         let new = self.sheet.lit != lit;
         if new {
@@ -147,7 +150,8 @@ impl Panes {
     /// Lays them out on a screen of `w` by `h` dots.
     fn lay(&mut self, w: i32, h: i32, mouse: Option<IVec2>) {
         let size = |b: Board| self.pane(b).map_or((0, 0), |p| (p.wide(), p.high()));
-        let (goods, tide, plot, chosen, card) = (size(Board::Goods), size(Board::Tide), size(Board::Plot), size(Board::Chosen), size(Board::Card));
+        let (goods, tide, plot, chosen, card) =
+            (size(Board::Goods), size(Board::Tide), size(Board::Plot), size(Board::Chosen), size(Board::Card));
         let (switch, said, tip) = (size(Board::Switch), size(Board::Said), size(Board::Tip));
         for pane in &mut self.all {
             pane.at = match pane.board {
@@ -158,7 +162,9 @@ impl Panes {
                 Board::Chosen => IVec2::new(2 + plot.0 + 2, h - chosen.1 - 2),
                 Board::Card => IVec2::new(w - card.0 - 2, h - card.1 - 2),
                 Board::Switch => IVec2::new(w - switch.0 - 2, h - card.1 - switch.1 - 4),
-                Board::Said => IVec2::new((w - said.0) / 2, h - sg_canvas::HIGH - said.1 - 10 - if switch.0 + said.0 / 2 > w / 2 { 24 } else { 0 }),
+                Board::Said => {
+                    IVec2::new((w - said.0) / 2, h - sg_canvas::HIGH - said.1 - 10 - if switch.0 + said.0 / 2 > w / 2 { 24 } else { 0 })
+                }
                 Board::Tip => {
                     let m = mouse.unwrap_or(IVec2::new(w / 2, h / 2));
                     let y = if m.y > h / 2 { m.y - tip.1 - 6 } else { m.y + 16 };
@@ -206,13 +212,7 @@ pub(crate) fn hang(mut commands: Commands, mut panes: ResMut<Panes>, mut images:
 type Sprites<'w, 's> = Query<'w, 's, (&'static mut Transform, &'static mut Sprite, &'static mut Visibility), With<Board>>;
 
 /// Paints what is stale and puts everything in its place.
-pub(crate) fn hang_up(
-    panes: &mut Panes,
-    screen: UVec2,
-    mouse: Option<Vec2>,
-    images: &mut Assets<Image>,
-    sprites: &mut Sprites,
-) {
+pub(crate) fn hang_up(panes: &mut Panes, screen: UVec2, mouse: Option<Vec2>, images: &mut Assets<Image>, sprites: &mut Sprites) {
     let dot = panes.dot.max(1);
     let mut painted = [false; BOARDS.len()];
     for (pane, new) in panes.all.iter_mut().zip(&mut painted) {

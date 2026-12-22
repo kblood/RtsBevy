@@ -83,7 +83,7 @@ slab([(.16, -.22, .26, .60), (.62, -.26, .20, .86), (.98, -.08, .24, .76)], .08,
 slab([(.74, -.22, .24, .83), (1.02, -.09, .27, .755)], .15, ORANGE, wing)
 slab([(.98, -.08, .24, .76), (1.38, .18, .36, .58)], .07, BLACK, wing)
 m.tube([(.40, -.52, .62), (.40, .10, .62)], .055, DARK, 'wing_l', seg=4, mirror=True)
-m.spike('flash_l', (.40, -.52, .62), (.40, -1.16, .60), .17, '#ffb43a', glow=4, mirror=True)
+m.spike('flash_l', (.40, -.52, .62), (.40, -1.62, .58), .30, '#ffb43a', glow=4, mirror=True)
 # ---- tail feathers, legs
 for a, c in ((-26, WHITE), (0, TEAM), (26, WHITE)): m.box('tail', (.26 * sin(math.radians(a)), .85 + .28 * cos(math.radians(a)), .69 - .0), (.20, .54, .05), c, rot=rz(-a), taper=1)
 m.tube([(.14, .10, .36), (.18, .16, .06)], .04, ORANGE, 'leg_l', seg=4, mirror=True)

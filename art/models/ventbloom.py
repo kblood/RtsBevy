@@ -58,6 +58,7 @@ for i in range(2): m.bone(f'puff{i}', (.06 - .12 * i, -.05, .85), (.06 - .12 * i
 N = 14; q = lambda j, k: 1 + .09 * sin(3 * j + k) + .05 * sin(7 * j)
 G = lambda r, z, k: [polar(r * q(j, k), 2 * pi * j / N, z) for j in range(N)]
 m.rings('rock', [G(1.62, 0, 0), G(1.42, .16, 0), G(.86, .30, 1), G(.60, .70, 1), G(.52, .86, 1), G(.38, .84, 1), G(.34, .62, 1)], '#35225c', color2=VIOLET2, shade=.2)
+m.rings('rock', [G(.40, .60, 1), G(.2, .58, 1)], '#1d1230', top=True, shade=0)      # the dark throat under the light
 m.rings('lamp', [G(.38, .70, 1), G(.2, .76, 1)], LIGHT, top=True, glow=4)
 for d, l in ((8, 1.42), (62, 1.30), (104, 1.2), (205, 1.2), (262, 1.30), (345, 1.35)):      # shining cracks
     a = F + rad(d); s = polar(1, a + pi / 2, 0); m.raw([polar(.62, a, .73) + s * .07, polar(.90, a, .35) + s * .09, polar(l, a, .23), polar(.90, a, .35) - s * .05, polar(.62, a, .73) - s * .05], [[4, 3, 2, 1, 0], [0, 1, 2, 3, 4]], 'lamp', LIGHT, glow=3)
@@ -72,7 +73,7 @@ for i, (d, r, h, w) in enumerate(WO):
     n = 7; s = w / .27 * .88
     for j in range(n):
         c = 2 * pi * (j + .5 * (i % 2)) / n; u = polar(1, c, 0); v = polar(1, c + pi / 2, 0); up = Vector((0, 0, 1))
-        m.leaf([b + u * .12 * s, b + u * .24 * s + up * .40 * s, b + u * .54 * s + up * .74 * s, b + u * .84 * s + up * .80 * s], [.08 * s, .16 * s, .22 * s, .05 * s], v, '#b3264a', f'p{i}', thick=.05, color2='#ff8272', shade=.10)
+        m.leaf([b + u * .12 * s, b + u * .24 * s + up * .40 * s, b + u * .54 * s + up * .74 * s, b + u * .84 * s + up * .80 * s], [.08 * s, .16 * s, .22 * s, .05 * s], v, '#7a45b8', f'p{i}', thick=.05, color2='#e6b8ff', shade=.10)      # lilac: on coral a red player's bands were lost
     m.ball(f'p{i}', b + Vector((0, 0, .22 * s)), (.17 * s, .17 * s, .28 * s), LIGHT, seg=7, rings=5, glow=3)
 for i, r in enumerate((.26, .22)): m.ball(f'puff{i}', m.bones[f'puff{i}'][0], r, LIGHT, seg=8, rings=6, glow=2.5)
 

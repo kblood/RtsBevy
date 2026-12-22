@@ -4,8 +4,8 @@ use crate::ground::spot;
 use sg_base::may_build;
 use sg_contract::*;
 
-/// Ticks to fold up or to unfold, for the picture: it ends at `RigPart::folding`.
-pub const FOLD: u32 = secs(4);
+/// To fold up or to unfold; with `greased_hinges` half of it.
+const FOLD: u32 = secs(4);
 /// One more third of all damage while it is packed.
 const PACKED_PART: i32 = 3;
 /// A packed building is narrower than one that stands, in percent, so that it gets through a pass.
@@ -22,6 +22,10 @@ const LOST: u32 = secs(10);
 /// Without a place it looks so many tiles round itself.
 const LOOK: i32 = 4;
 
+/// Ticks this player's buildings need to fold up or to unfold; it ends at `RigPart::folding`.
+pub fn fold_time(rules: &Rules, by: &Player) -> u32 {
+    if by.knows(rules, "greased_hinges") { FOLD / 2 } else { FOLD }
+}
 /// Can this kind fold up?
 pub fn packs(k: &Kind) -> bool {
     k.people == People::Rig && k.size.is_some()
@@ -124,7 +128,7 @@ fn follow_order(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) 
     };
     match order {
         Some(Order::Cast(Ability::Pack, to)) if !busy => match (packed, to) {
-            (false, _) => fold(w, id, out),
+            (false, _) => fold(w, rules, id, out),
             (true, Target::Place(p)) => unfold_at(w, rules, out, id, middle(p)),
             (true, Target::Unit(_)) => finish(w, id, None, out),
             (true, Target::None) => match place_near(w, rules, player, kind, middle(at)) {
@@ -142,7 +146,7 @@ fn follow_order(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) 
             {
                 finish(w, id, Some(why), out);
             } else {
-                fold(w, id, out);
+                fold(w, rules, id, out);
             }
         }
         // Sent away while it stands (or unfolds): first it packs up.
@@ -151,7 +155,7 @@ fn follow_order(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) 
                 u.orders.insert(0, Order::Cast(Ability::Pack, Target::None));
             }
             if !busy {
-                fold(w, id, out);
+                fold(w, rules, id, out);
             }
         }
         _ => {}
@@ -180,10 +184,11 @@ fn place_near(w: &World, rules: &Rules, by: PlayerId, kind: KindId, from: Tile) 
     tiles.find(|t| may_build(w, rules, by, kind, *t).is_ok())
 }
 
-fn fold(w: &mut World, id: UnitId, out: &mut Vec<Event>) {
+fn fold(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     let now = w.tick;
+    let Some(time) = w.units.get(id).map(|u| fold_time(rules, w.player(u.player))) else { return };
     let Some(u) = w.units.get_mut(id) else { return };
-    u.rig.folding = Some(now + FOLD);
+    u.rig.folding = Some(now + time);
     u.rig.closing = true;
     u.rig.overtime = false;
     u.go = Go::Stay;
@@ -242,13 +247,14 @@ fn unfold_at(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId, t: 
     {
         f.used_by = Some(id);
     }
+    let time = fold_time(rules, w.player(player));
     if let Some(u) = w.units.get_mut(id) {
         u.done();
         u.at = to;
         u.radius = k.radius;
         u.rig.packed = false;
         u.rig.closing = false;
-        u.rig.folding = Some(now + FOLD);
+        u.rig.folding = Some(now + time);
         u.play_again(Clip::Build, now);
     }
     w.block(to, size, true);

@@ -4,6 +4,7 @@ use crate::{
     aim, drive,
     land::{self, arcs},
     settle::Strike,
+    think,
 };
 use sg_contract::*;
 
@@ -39,7 +40,7 @@ pub fn begin(w: &mut World, rules: &Rules, id: UnitId) {
         let worth = |x: &Weapon| (x.damage + x.bonus.filter(|y| y.0 == body).map_or(0, |y| y.1) - armour).max(1);
         found = arms.iter().filter(|a| a.fits(high) && a.spans(far)).max_by_key(|a| worth(a.weapon)).map(|a| (a.nr, t, None));
         // The other barrels look for somebody of their own.
-        if found.is_none() && rules.kind(u.kind).weapons.len() > 1 && (tick + id.0).is_multiple_of(drive::LOOK) {
+        if found.is_none() && rules.kind(u.kind).weapons.len() > 1 && (tick + id.0).is_multiple_of(think::LOOK) {
             let range = arms.iter().map(|a| a.reach).max().unwrap_or(0);
             let wish = aim::Wish { range, reached: true, leash: None, not: Some(t) };
             found = aim::find(w, rules, id, u, &arms, wish).and_then(|t| {

@@ -176,7 +176,7 @@ fn tell(
 ) -> String {
     let mut s = String::new();
     if plan.story {
-        for line in &story.lines {
+        for line in story.lines() {
             let _ = writeln!(s, "{line}");
         }
     }

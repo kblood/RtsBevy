@@ -84,8 +84,4 @@ impl Hand {
             }
         }
     }
-    #[cfg(test)]
-    pub fn words(&self) -> &[(Vec<UnitId>, What)] {
-        &self.said
-    }
 }

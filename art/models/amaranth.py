@@ -142,9 +142,9 @@ m.cloth([[(w * x, y - .10 * x * x * (1 + i * .3) + (.035 if abs(x) == .5 else 0)
 m.tube([(.13, 0, 1.38), (.28, .012, 1.35), (.42, .02, 1.32)], [.06, .055, .045], PORC, 'arm_l', seg=6, mirror=True)
 m.gem('fore_l', (.36, .025, 1.32), (.68, -.045, 1.32), .062, LILAC, n=5, mid=.4, mirror=True)
 m.ball('dag_l', (.66, -.04, 1.32), (.055, .055, .065), GOLD, seg=6, rings=4, mirror=True, metal=True)
-B = [(.0, .02), (.10, .10), (.17, .28), (.17, .47), (.08, .68), (.055, .48), (.03, .28), (-.045, .10)]
-m.pane('dag_l', B[::1], (.66, -.04, 1.32), rim=.022, thick=.045, bulge=.01, glass=(('#cf9bff', 1.2),), frame=VIOLET, metal=False, apex=(.09, .36))
-m.pane('dag_r', [(-x, z) for x, z in reversed(B)], (-.66, -.04, 1.32), rim=.022, thick=.045, bulge=.01, glass=(('#cf9bff', 1.2),), frame=VIOLET, metal=False, apex=(-.09, .36))
+B = [(.0, .02), (.15, .10), (.27, .28), (.27, .48), (.11, .76), (.075, .50), (.03, .28), (-.07, .10)]
+m.pane('dag_l', B[::1], (.66, -.04, 1.32), rim=.03, thick=.055, bulge=.012, glass=(('#cf9bff', 1.2),), frame=VIOLET, metal=False, apex=(.14, .36))
+m.pane('dag_r', [(-x, z) for x, z in reversed(B)], (-.66, -.04, 1.32), rim=.03, thick=.055, bulge=.012, glass=(('#cf9bff', 1.2),), frame=VIOLET, metal=False, apex=(-.14, .36))
 # ---- effects: the two sweeps of the pirouette, the slit in space
 for s in (0, pi):
     g = [[(r * sin(s + a), -r * cos(s + a), 1.25 + .05 * (r - .9)) for r in (1.18 - .32 * k, 1.20)] for k, a in ((i / 8, -i * .26) for i in range(9))]

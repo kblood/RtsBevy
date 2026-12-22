@@ -20,7 +20,7 @@ const FACET_REST: u32 = 8;
 /// Fire where a Flare has struck: size, time, health for each half second.
 const FIRE: i32 = ONE;
 const BURNS: u32 = secs(3);
-const FIRE_HURTS: i32 = 3;
+const FIRE_HURTS: i32 = 2;
 
 pub fn step(w: &mut World, rules: &Rules, keys: &Keys, _out: &mut Vec<Event>) {
     let now = w.tick;

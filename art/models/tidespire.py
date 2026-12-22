@@ -73,7 +73,7 @@ for j in range(4):
     pts, rad = [], []
     for i in range(K):
         k = i / (K - 1); a = 2 * pi * (j / 4 + 1.3 * k); w = .23 * (1 - k) ** .7 + .05; pts.append(C[i] + FR[i][0] * w * cos(a) + FR[i][1] * w * sin(a)); rad.append(.235 * (1 - k) ** .7 + .07)
-    m.tube(pts, rad, CORAL if j % 2 == 0 else '#c23a52', ['trunk', 'mid', 'high', 'fingers'], seg=5, color2='#ffb3a0' if j % 2 == 0 else CORAL2, shade=.16)
+    m.tube(pts, rad, '#f58a78' if j % 2 == 0 else '#d9604f', ['trunk', 'mid', 'high', 'fingers'], seg=5, color2='#ffd8c8' if j % 2 == 0 else '#ffae9c', shade=.16)
 m.ball('fingers', C[-1], .13, SPOT, seg=8, rings=5, glow=2)
 for i in (6, 8, 10):     # lights along the back of the curl
     o = (C[i] - Vector((C[7].x, C[7].y, 0)) - D * .42 - Vector((0, 0, 3.16))); o = -D if i < 8 else o.normalized(); m.ball('fingers' if i > 8 else 'high', C[i] + o * (.30 - .012 * i), .085, SPOT, seg=6, rings=4, glow=3)

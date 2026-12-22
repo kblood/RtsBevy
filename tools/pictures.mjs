@@ -22,6 +22,9 @@ const args = process.argv.slice(2);
 const has = (name) => args.includes(name);
 const value = (name) => (has(name) ? args[args.indexOf(name) + 1] : undefined);
 const VALUED = ['--repo', '--run', '--branch', '--only', '--lines'];
+// Called with `| head`: enough is enough.
+process.stdout.on('error', () => process.exit());
+
 const API = `https://api.github.com/repos/${value('--repo') ?? 'kblood/RtsBevy'}`;
 const workflow = args.find((a, i) => !a.startsWith('--') && !VALUED.includes(args[i - 1])) ?? 'build.yml';
 const most = Number(value('--lines') ?? 40);
@@ -89,7 +92,7 @@ function errors(log) {
   // The script of a step is printed in light blue before it runs: no error, though it speaks of them.
   const lines = log.split(/\r?\n/).filter((l) => !l.includes('\x1b[36;1m')).map((l) => l.replace(/^\uFEFF?\d{4}-\d\d-\d\dT[\d:.]+Z ?/, '').replace(/\x1b\[[0-9;]*m/g, ''));
   const bad = /(^|\s)(error(\[E\d+\])?:|error\[E)|^##\[error\]|panicked at|BROKEN|test result: FAILED|^---- .* stdout ----|FAILED$|: exit \d+|fatal:/;
-  const dull = /could not compile|aborting due to|For more information about|Process completed with exit code|build failed, waiting/;
+  const dull = /to rerun pass|targets? failed|\.\.\. FAILED$|test result: FAILED|could not compile|aborting due to|For more information about|Process completed with exit code|build failed, waiting/;
   const seen = new Set();
   const found = [];
   lines.forEach((line, i) => {
@@ -97,7 +100,7 @@ function errors(log) {
     seen.add(line);
     found.push(line);
     // What it says stands below it.
-    if (/panicked at/.test(line)) found.push(...lines.slice(i + 1, i + 3).map((l) => `    ${l}`));
+    if (/panicked at/.test(line)) found.push(...lines.slice(i + 1, i + 5).filter((l) => l.trim() && !l.startsWith('note:') && !bad.test(l)).map((l) => `    ${l}`));
   });
   return found.length ? found : lines.filter((l) => l.trim()).slice(-15);
 }

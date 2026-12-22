@@ -103,14 +103,17 @@ pub(crate) fn mouse(
         }
         return;
     }
+    // Wherever the mouse is: a panel does nothing with it while there is a tool in the hand.
+    if right && *tool != Tool::Select {
+        *tool = Tool::Select;
+        ring.write(Ring::Close);
+        return;
+    }
     if pointer.on_panel || !(left || right) {
         return;
     }
     if right {
-        if *tool != Tool::Select {
-            *tool = Tool::Select;
-            ring.write(Ring::Close);
-        } else if let Some(deed) = sense::right(&game, &chosen, &pointer, &under, input.shift()) {
+        if let Some(deed) = sense::right(&game, &chosen, &pointer, &under, input.shift()) {
             send(&mut game, &mut marked, deed);
         }
         return;

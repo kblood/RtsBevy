@@ -100,7 +100,15 @@ fn the_boards_fit_a_small_screen() {
             .zip(["M", "S", "H", "P", "A"])
             .map(|(o, k)| Some(button(&format!("order.{o}"), k)))
             .collect();
-        card.extend((0..5).map(|i| Some(Choice { label: (50 * i).to_string(), off: i == 3, on: i == 1, rest: if i == 4 { 600 } else { 0 }, ..button(&kind(i), "Q") })));
+        card.extend((0..5).map(|i| {
+            Some(Choice {
+                label: (50 * i).to_string(),
+                off: i == 3,
+                on: i == 1,
+                rest: if i == 4 { 600 } else { 0 },
+                ..button(&kind(i), "Q")
+            })
+        }));
         card.extend([None, Some(button("can.Set", "D")), Some(button("up.keen_edges", "D")), None, Some(button("order.teardown", "X"))]);
         Card { places: card }.draw(&mut s);
         let right = lay(&mut screen, &s, 638 - s.canvas.width as i32, 358 - s.canvas.height as i32);
@@ -137,7 +145,8 @@ fn the_boards_fit_a_small_screen() {
         one.draw(&mut s);
         places.push(lay(&mut screen, &s, left.x + left.w + 2, 358 - s.canvas.height as i32));
 
-        let gauge = |icon: &str, text: &str, below: &str, ink| Gauge { icon: icon.into(), text: text.into(), below: below.into(), ink, tip: tip() };
+        let gauge =
+            |icon: &str, text: &str, below: &str, ink| Gauge { icon: icon.into(), text: text.into(), below: below.into(), ink, tip: tip() };
         Goods {
             gauges: vec![
                 gauge("ui.salt", "12500", "+1240", skin::SALT),
@@ -147,16 +156,8 @@ fn the_boards_fit_a_small_screen() {
         }
         .draw(&mut s);
         places.push(lay(&mut screen, &s, 638 - s.canvas.width as i32, 2));
-        let mut clock = TideClock {
-            high: false,
-            level: 0,
-            share: 300,
-            seconds: 31,
-            word: "Lavvande".into(),
-            alarm: false,
-            beat: false,
-            tip: tip(),
-        };
+        let mut clock =
+            TideClock { high: false, level: 0, share: 300, seconds: 31, word: "Lavvande".into(), alarm: false, beat: false, tip: tip() };
         clock.draw(&mut s);
         places.push(lay(&mut screen, &s, (640 - s.canvas.width as i32) / 2, 2));
         clock = TideClock { level: 0, share: 930, seconds: 3, alarm: true, beat: true, ..clock };
@@ -185,7 +186,8 @@ fn the_boards_fit_a_small_screen() {
         .draw(&mut s);
         places.push(lay(&mut screen, &s, 2, 2));
         let word = |icon: &str, label: &str, on| Choice { label: label.into(), on, ..button(icon, "") };
-        Switch { choices: vec![word("ui.Kiln", "Ovnen", true), word("ui.Ward", "Værnet", false), word("ui.Edge", "Æggen", false)] }.draw(&mut s);
+        Switch { choices: vec![word("ui.Kiln", "Ovnen", true), word("ui.Ward", "Værnet", false), word("ui.Edge", "Æggen", false)] }
+            .draw(&mut s);
         places.push(lay(&mut screen, &s, 638 - s.canvas.width as i32, right.y - 24));
         Said { text: "Der mangler salt.".into(), bad: true }.draw(&mut s);
         lay(&mut screen, &s, 280, right.y - 18);

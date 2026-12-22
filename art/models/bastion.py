@@ -190,7 +190,7 @@ def death(t):
     for i in range(8):
         u = i - 3.5; t0 = .20 + .03 * ((i * 5) % 8); k = clamp((t - t0) / .34) ** 2; b = f'wing{i}'
         if k > 0:
-            ang = u * lerp(26, 40, k); tip = 97 * k; s = (KX * (1 + 1.5 * k), KY * (1 - .72 * k), KZ * (1 - .38 * k)); q = rz(ang).q @ rx(tip).q @ rz((170 if i % 2 else -170) * k).q; rim = Vector((0, ROW[0][0] * s[1], ROW[0][1] * s[2])); foot = rz(ang).q @ Vector((0, lerp(rim.y, .60 + .18 * (i % 3), k), lerp(p['body'].loc.z + UP + rim.z, .08, k)))
+            ang = u * lerp(26, 40, k); tip = 97 * k; s = (KX * (1 + 2.0 * k), KY * (1 - .75 * k), KZ * (1 - .62 * k)); q = rz(ang).q @ rx(tip).q @ rz((170 if i % 2 else -170) * k).q; rim = Vector((0, ROW[0][0] * s[1], ROW[0][1] * s[2])); foot = rz(ang).q @ Vector((0, lerp(rim.y, .60 + .18 * (i % 3), k), lerp(p['body'].loc.z + UP + rim.z, .08, k)))
             p[b] = Pose(q, foot - q @ rim, s)
     k = clamp((t - .22) / .30); f = lambda t0, L=.32: clamp((t - t0) / L)
     for b, to, rot, t0 in (('west', (-.62, -1.05, .10), lambda k: rz(16 * k) * rx(-84 * k), .34), ('east', (.66, -1.0, .14), lambda k: rz(-22 * k) * rx(-80 * k), .40), ('rose', (.02, -1.55, .16), lambda k: rz(6 * k) * rx(-87 * k), .36), ('crown', (.95, .75, .10), lambda k: rz(80 * k) * rx(150 * k), .28)):

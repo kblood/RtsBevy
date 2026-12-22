@@ -115,7 +115,8 @@ impl Stage<'_> {
             let mid = t.middle();
             let level = k.flies || self.w.map.get(*t).map(|c| c.level) == level;
             let units = self.w.units.iter().filter(|(_, u)| self.rules.kind(u.kind).size.is_none());
-            let alone = units.map(|(_, u)| (u.at, u.radius)).chain(self.w.wrecks.iter().map(|(_, x)| (x.at, self.rules.kind(x.kind).radius)));
+            let alone =
+                units.map(|(_, u)| (u.at, u.radius)).chain(self.w.wrecks.iter().map(|(_, x)| (x.at, self.rules.kind(x.kind).radius)));
             level && self.w.map.open_to(*t, k.moves) && alone.into_iter().all(|(p, r)| p.dist(mid) >= r + k.radius)
         };
         self.near(at).into_iter().find(free)

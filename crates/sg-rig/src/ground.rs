@@ -1,4 +1,4 @@
-//! Where somebody can be put down.
+//! Where somebody can be put down, and whether it is quiet there.
 
 use sg_contract::*;
 
@@ -33,4 +33,12 @@ pub fn spot(map: &Map, at: Pos, way: usize, far: i32, moves: Moves) -> Option<Po
         }
     }
     other
+}
+
+/// No armed enemy that its player can see within `far`.
+pub fn calm(w: &World, rules: &Rules, u: &Unit, far: i32) -> bool {
+    w.around(u.at, far)
+        .into_iter()
+        .filter_map(|id| w.units.get(id))
+        .all(|e| e.gone.is_some() || !w.enemies(u.player, e.player) || !w.sees(u.player, e) || rules.kind(e.kind).weapons.is_empty())
 }

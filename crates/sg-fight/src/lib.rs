@@ -1,7 +1,8 @@
 //! Combat: orders that move and fight, looking for enemies, blows, shots, afflictions, death. Answers `Asks::hurt`, `heal` and `ail`.
 //!
 //! Owner: lane `fight`, see docs/PLAN.md.
-//! `aim` who can hit whom and whom to choose; `drive` what the orders do; `blow` from windup to strike; `land` what a strike touches;
+//! `aim` who can hit whom and whom to choose; `drive` who may act; `orders` what each order does; `think` keeping and finding
+//! targets; `blow` from windup to strike; `land` what a strike touches;
 //! `settle` what that does to health; `clips` how it looks.
 
 #![forbid(unsafe_code)]
@@ -11,7 +12,9 @@ mod blow;
 mod clips;
 mod drive;
 mod land;
+mod orders;
 mod settle;
+mod think;
 
 pub use aim::{can_hit, in_reach};
 use sg_contract::*;

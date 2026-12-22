@@ -45,7 +45,7 @@ pub fn rig_calm() -> Wave {
         let start = bar as f32 * 4.0;
         road_bass(&mut t, bar, 0.44);
         for beat in [1.0, 3.0] {
-            road_chord(&mut t, bar, beat, 0.34, 0.15);
+            road_chord(&mut t, bar, beat, 0.34, 0.19);
             if beat > 2.0 {
                 road_chord(&mut t, bar, beat + 0.64, 0.2, 0.09);
             }
@@ -72,13 +72,13 @@ pub fn rig_calm() -> Wave {
         (14., 0., 0.6, 2), (14., 0.64, 0.4, 1), (14., 1., 1.6, 1), (14., 3., 0.6, -1), (15., 0., 2.8, 0),
     ];
     for (bar, beat, long, step) in song {
-        t.reed(bar * 4.0 + beat, *long, hz(392.0, &MIXOLYDIAN, *step), 0.24, 0.2);
+        t.reed(bar * 4.0 + beat, *long, hz(392.0, &MIXOLYDIAN, *step), 0.34, 0.2);
     }
     t.done(0.22, -14.0)
 }
 pub fn rig_fight() -> Wave {
     let mut t = Tape::new(64.0, SHUFFLE);
-    for bar in 0..16 {
+    for (bar, chord) in ROAD.into_iter().enumerate() {
         let start = bar as f32 * 4.0;
         // Oil drums, an anvil, and a riff of reeds in the cellar.
         for (at, strong) in [(0.0, 1.0), (1.64, 0.6), (2.0, 0.9), (2.64, 0.5), (3.64, 0.7)] {
@@ -92,7 +92,7 @@ pub fn rig_fight() -> Wave {
             t.chain(start + swing(half), 0.3, -0.45);
             t.metal(start + swing(half), if half % 4 == 2 { 2400.0 } else { 3100.0 }, 0.07, 0.07, 0.5);
         }
-        let root = ROAD[bar] - 7;
+        let root = chord - 7;
         for (half, step) in [(0, 0), (1, 0), (2, 7), (3, 0), (4, 6), (5, 0), (6, 4), (7, 6)] {
             let low = hz(98.0, &MIXOLYDIAN, root + step);
             t.reed(start + swing(half), if half % 2 == 0 { 0.5 } else { 0.28 }, low, 0.3, -0.25);
@@ -116,14 +116,15 @@ const DEEP: [i32; 16] = [0, 0, 1, 0, 5, 5, 1, 0, 3, 3, 2, 1, 5, 6, 1, 0];
 pub fn brine_calm() -> Wave {
     let mut t = Tape::new(112.0, QUAVER);
     let e = 82.4;
-    for bar in 0..16 {
+    for (bar, root) in DEEP.into_iter().enumerate() {
         let start = bar as f32 * 7.0;
-        let root = DEEP[bar];
         if bar % 2 == 0 {
             t.surf(start, 13.0, 0.16, if bar % 4 == 0 { -0.6 } else { 0.6 });
         }
         // Low horns: root and fifth, breathing over the bar line.
-        t.deep_horn(start, 8.0, hz(e, &PHRYGIAN, root - 7), 0.36, -0.1);
+        // The octave below is felt more than heard: small loudspeakers have nothing down there.
+        t.deep_horn(start, 8.0, hz(e, &PHRYGIAN, root - 7), 0.2, -0.1);
+        t.deep_horn(start, 8.0, hz(e, &PHRYGIAN, root), 0.26, -0.1);
         t.deep_horn(start + 3.0, 6.5, hz(e, &PHRYGIAN, root - 3), 0.26, 0.3);
         t.deep_horn(start + 0.5, 7.5, hz(e, &PHRYGIAN, root + 2), 0.17, -0.4);
         // Drops: two, two, three.
@@ -155,9 +156,8 @@ pub fn brine_calm() -> Wave {
 pub fn brine_fight() -> Wave {
     let mut t = Tape::new(112.0, QUAVER);
     let e = 82.4;
-    for bar in 0..16 {
+    for (bar, root) in DEEP.into_iter().enumerate() {
         let start = bar as f32 * 7.0;
-        let root = DEEP[bar];
         // Skins: two, two, three, and a run into every fourth bar.
         for (at, strong, low) in
             [(0.0, 1.0, 50.0), (1.0, 0.4, 74.0), (2.0, 0.85, 56.0), (3.0, 0.4, 74.0), (4.0, 1.0, 50.0), (5.0, 0.5, 66.0), (6.0, 0.65, 74.0)]
@@ -276,7 +276,8 @@ pub fn title() -> Wave {
     for (bar, root) in roots.into_iter().enumerate() {
         let start = bar as f32 * 3.0;
         let low = root - if root > 3 { 7 } else { 0 };
-        t.deep_horn(start, 3.6, hz(g * 0.5, &MIXOLYDIAN, low), 0.28, -0.1);
+        t.deep_horn(start, 3.6, hz(g * 0.5, &MIXOLYDIAN, low), 0.15, -0.1);
+        t.deep_horn(start, 3.6, hz(g, &MIXOLYDIAN, low), 0.2, -0.1);
         t.deep_horn(start + 0.5, 3.2, hz(g, &MIXOLYDIAN, low + 4), 0.2, 0.3);
         if bar % 3 == 0 {
             t.surf(start, 8.5, 0.15, if bar % 2 == 0 { -0.5 } else { 0.5 });

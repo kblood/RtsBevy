@@ -59,7 +59,10 @@ fn fuse(e: &Eyes, mind: &Mind, hand: &mut Hand) {
     for (_, u) in &parts {
         have[usize::from(u.kind.0)] += 1;
     }
-    let mix = make::mix(e, mind);
+    let mut mix = make::mix(e, mind);
+    // Shards the plan has no use for become something all the same: alone they are weak.
+    let others: Vec<KindId> = e.rules.ids().filter(|k| !e.rules.kind(*k).fused_of.is_empty() && !mix.iter().any(|m| m.0 == *k)).collect();
+    mix.extend(others.into_iter().map(|k| (k, 20)));
     let list = make::fuse(e, &mix, &mut have, |k| sg_vit::unlocked(e.w, e.rules, e.me, k));
     for kind in list.into_iter().take(6) {
         let mut group: Vec<Seen> = Vec::new();

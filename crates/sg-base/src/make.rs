@@ -138,13 +138,14 @@ pub(crate) fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
         let time = time_of(rules, &first);
         let done = u.base.done + work(now, pace(w, rules, u));
         let ripe = done >= time;
-        let came = ripe && match first {
-            Making::Unit(kind) => send(w, rules, id, kind),
-            Making::Upgrade(up) => {
-                learn(w, out, by, up);
-                true
-            }
-        };
+        let came = ripe
+            && match first {
+                Making::Unit(kind) => send(w, rules, id, kind),
+                Making::Upgrade(up) => {
+                    learn(w, out, by, up);
+                    true
+                }
+            };
         if let Some(u) = w.units.get_mut(id) {
             u.base.stuck = ripe && !came;
             u.base.done = if came { 0 } else { done.min(time) };

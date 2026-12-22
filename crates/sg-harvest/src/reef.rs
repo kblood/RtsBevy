@@ -17,6 +17,10 @@ pub fn siphon(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: 
         refuse(w, id, Refusal::Target, out);
         return give_up(w, board, id);
     };
+    if u.orders.len() > 1 {
+        // Planting itself is the last thing it does.
+        return give_up(w, board, id);
+    }
     if u.harvest.field != Some(f) || u.harvest.near.is_none() {
         // Vents are not for snails.
         let good = w.fields.get(f).map(|x| x.good);

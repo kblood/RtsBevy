@@ -1,7 +1,7 @@
 //! What falls leaves a wreck, its crew climbs out, and any crew member can start it again.
 
 use crate::{
-    ground::{beside, spot},
+    ground::{beside, calm, spot},
     wagon,
 };
 use sg_contract::*;
@@ -22,6 +22,10 @@ const PICKED_OVER: i32 = 15;
 const MOST_ROOM: i32 = 200;
 /// Crew that finds its wreck taken looks so far for another one.
 const NEXT: i32 = 5 * ONE;
+/// Who climbed out and was left alone for so long gets in again, if no enemy is this near and the wreck is not far.
+const AFTER: u32 = secs(4);
+const QUIET: i32 = 9 * ONE;
+const OWN: i32 = 4 * ONE;
 /// Gives up when it can't get there for so long.
 const LOST: u32 = secs(4);
 
@@ -53,6 +57,7 @@ pub fn may_man(w: &World, rules: &Rules, unit: UnitId, wreck: WreckId) -> Result
 
 pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let now = w.tick;
+    back_in(w, rules);
     let ids = w.units.iter().filter(|(_, u)| matches!(u.order(), Some(Order::Man(_))) && u.here()).map(|r| r.0);
     let mut taken: Vec<(PlayerId, WreckId)> = Vec::new();
     let mut at_work: Vec<(WreckId, UnitId)> = Vec::new();
@@ -78,6 +83,38 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     }
     // One that is being started doesn't rust away under the hands of the crew.
     w.wrecks.retain(|_, x| x.hp > 0 && x.salt > 0 && (x.by.is_some() || now < x.since + LIES));
+}
+
+/// Idle crew that climbed out of a machine goes back to it by itself as soon as it is quiet. Whoever was sent somewhere stays there.
+fn back_in(w: &mut World, rules: &Rules) {
+    let now = w.tick;
+    let due: Vec<WreckId> = w
+        .wrecks
+        .iter()
+        .filter(|(id, x)| {
+            x.by.is_none() && now >= x.since + AFTER && (now + id.0).is_multiple_of(HZ / 2) && rules.kind(x.kind).size.is_none()
+        })
+        .map(|r| r.0)
+        .collect();
+    for wreck in due {
+        let Some(x) = w.wrecks.get(wreck) else { continue };
+        let near: Vec<(UnitId, &Unit)> = w.around(x.at, OWN).into_iter().filter_map(|id| w.units.get(id).map(|u| (id, u))).collect();
+        if near.iter().any(|(_, u)| u.order() == Some(&Order::Man(wreck))) {
+            continue;
+        }
+        // Born in the tick in which it fell: its own crew.
+        let own = near.into_iter().find(|(id, u)| {
+            u.born == x.since
+                && u.player == x.player
+                && u.orders.is_empty()
+                && u.fight.target.is_none()
+                && may_man(w, rules, *id, wreck).is_ok()
+                && calm(w, rules, u, QUIET)
+        });
+        if let Some(u) = own.map(|o| o.0).and_then(|id| w.units.get_mut(id)) {
+            u.orders.push(Order::Man(wreck));
+        }
+    }
 }
 
 /// Goes there. The wreck, once it has its hands on it.

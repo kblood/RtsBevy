@@ -13,9 +13,9 @@ mod wreck;
 #[cfg(test)]
 mod tests;
 
-pub use crew::SET;
+pub use crew::{SET, reach_of};
 pub use mend::can_mend;
-pub use wagon::{FOLD, overtime_can, packs};
+pub use wagon::{fold_time, overtime_can, packs};
 pub use wreck::{LIES, START, may_man, wreck_near};
 
 use sg_contract::*;

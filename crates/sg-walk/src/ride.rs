@@ -156,7 +156,15 @@ fn unload(w: &mut World, rules: &Rules, atlas: &mut Atlas, id: UnitId, at: Pos, 
 }
 
 /// The nearest place without anybody on it where such a one can stand; `door`: one can walk there from this tile.
-pub fn place_for(w: &World, atlas: &mut Atlas, k: &Kind, radius: i32, at: Pos, door: Option<Tile>, taken: &mut Vec<(Pos, i32)>) -> Option<Pos> {
+pub fn place_for(
+    w: &World,
+    atlas: &mut Atlas,
+    k: &Kind,
+    radius: i32,
+    at: Pos,
+    door: Option<Tile>,
+    taken: &mut Vec<(Pos, i32)>,
+) -> Option<Pos> {
     if k.flies {
         return Some(at);
     }
@@ -198,8 +206,12 @@ pub fn place_for(w: &World, atlas: &mut Atlas, k: &Kind, radius: i32, at: Pos, d
 
 /// Passengers travel with their carrier.
 pub fn along(w: &mut World, rules: &Rules) {
-    let moved: Vec<(UnitId, Pos)> =
-        w.units.iter().filter(|(_, u)| !u.cargo.is_empty() && !is_house(rules, u)).flat_map(|(_, c)| c.cargo.iter().map(|p| (*p, c.at))).collect();
+    let moved: Vec<(UnitId, Pos)> = w
+        .units
+        .iter()
+        .filter(|(_, u)| !u.cargo.is_empty() && !is_house(rules, u))
+        .flat_map(|(_, c)| c.cargo.iter().map(|p| (*p, c.at)))
+        .collect();
     for (id, at) in moved {
         if let Some(u) = w.units.get_mut(id)
             && u.inside.is_some()

@@ -6,12 +6,14 @@
 //! - `wait 5`
 //! - `at <place>` moves the mouse; `click <place>`, `double <place>`, `right <place>`: the same and presses. Without a place: where it is.
 //! - `box <x> <y> <x> <y>` draws a box from dot to dot, `box tiles <x> <y> <x> <y>` over tiles; `down`, `up` hold and let go of the button
-//! - `key A`, `key ctrl+1`, `key shift+tab` pressed and let go; `hold shift`, `free shift`. Names: letters, digits, or as in Bevy's KeyCode
+//! - `key A`, `key ctrl+1`, `key shift+tab` pressed and let go; `hold shift`, `free shift`. Names: letters, digits,
+//!   `up` and so on for the arrows, or as in Bevy's KeyCode
 //! - `wheel -3`; `go <place>` moves the camera there, as a click on the minimap does
 //! - `shot <name>` takes a picture; `tell` notes in smoke.json what the player has and has chosen
 //!
-//! A place is `640 360` (dots), `tile 40 52`, `unit <key>` and `building <key>` (mine), `enemy` or `enemy <key>` (in sight), `mine` (a soldier),
-//! `worker`, `base`, `salt`, `vent` (both the nearest to my base), `wreck`. Of several it is the one nearest to the middle of the picture.
+//! A place is `640 360` (dots), `tile 40 52`, `unit <key>` and `building <key>` (mine), `enemy` or `enemy <key>` (in sight), `mine` (a
+//! soldier), `worker`, `base`, `salt`, `vent` (both the nearest to my base), `wreck`. Of several it is the one nearest to
+//! the middle of the picture.
 //!
 //! Owner: lane `play`.
 
@@ -227,6 +229,7 @@ fn code(name: &str) -> Option<KeyCode> {
         "ctrl" => "ControlLeft".into(),
         "alt" => "AltLeft".into(),
         "esc" => "Escape".into(),
+        "up" | "down" | "left" | "right" => format!("Arrow{name}"),
         other => other.to_owned(),
     };
     LETTERS
@@ -379,7 +382,8 @@ fn point(
         Some(dot) if dot.cmpge(Vec2::splat(3.0)).all() && dot.cmple(size - 4.0).all() => mouse.0 = Some(dot),
         _ => {
             // A person can't point at that either.
-            hands.notes.push(format!("{:.1} s: {on:?} is not in the picture", hands.clock));
+            let note = format!("{:.1} s: {on:?} is not in the picture", hands.clock);
+            hands.notes.push(note);
             hands.on = None;
         }
     }

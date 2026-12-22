@@ -17,7 +17,6 @@ mod sketch;
 #[cfg(test)]
 mod tests;
 
-pub use battle::shore;
 pub use out::step;
 pub use save::{load, save};
 pub use sketch::sketch;
@@ -49,7 +48,7 @@ const LEVELS: [Level; 8] = [
         "Rigfolk. Saltet her er næsten brugt op, men bag porten ligger maskiner og ruster: mandskab kan starte dem igen. Pak så sammen, og kør til et bedre sted."] },
     Level { key: "m2brine", seats: 1, name: ["When the Sea Comes In", "Når havet kommer ind"], about: [
         "The Brine. Your brood hatches with the tide. Strike while the enemy wades, or swim round to where no gate is.",
-        "Lagefolket. Dit kuld klækkes med tidevandet. Slå til, mens fjenden vader, eller svøm udenom, hvor der ingen port er."] },
+        "Havfolket. Dit kuld klækkes med tidevandet. Slå til, mens fjenden vader, eller svøm udenom, hvor der ingen port er."] },
     Level { key: "m3vit", seats: 1, name: ["Red, Yellow, Blue", "Rød, gul, blå"], about: [
         "The Vitrine. Fuse your shards into something greater. A mirror already stands on the shelf in the north, where no path leads up.",
         "Vitrinerne. Smelt dine skår sammen til noget større. På hylden mod nord, hvor ingen sti fører op, står der allerede et spejl."] },
@@ -103,6 +102,8 @@ pub fn start(setup: &Setup, rules: &Rules) -> World {
                 "fourtides" => battle::fourtides(),
                 _ => battle::twinbay(),
             };
+            // Free starts are bases like any other: nobody looks for an opponent there.
+            w.map.starts.truncate(seats.len());
             home::seat(&mut w, setup, &seats, rules);
             for (p, h) in w.player_ids().zip(&homes) {
                 home::settle(&mut w, rules, p, h);

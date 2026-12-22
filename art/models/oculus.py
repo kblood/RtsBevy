@@ -108,7 +108,7 @@ m.ring('iris', F(0, 0, .42), .51, .09, POR, seg=10, rot=LOOK)
 m.ring('ring', E, .72 * BIG, .09, GOLD, seg=16, rot=LOOK, metal=True)
 for i in range(2):
     a = i * pi; m.crystal('ring', F(.72 * cos(a), .72 * sin(a)), .17, .64, IRIS, seg=4, rot=LOOK, glow=2)
-m.crystal('flash', F(0, 0, .85), .46, .95, '#ffb09a', seg=6, waist=.25, rot=LOOK, glow=4)
+m.crystal('flash', F(0, 0, .85), .46, .95, '#ff5638', seg=6, waist=.25, rot=LOOK, glow=4)
 for i in range(3):
     a = pi / 2 + i * 2 * pi / 3; m.crystal('sh', (.52 * cos(a), .52 * sin(a), .95), .10, .5, '#8fd0f0', seg=4)
 

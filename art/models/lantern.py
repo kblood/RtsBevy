@@ -139,7 +139,7 @@ def scoop(t):
     return merge({'hub': move(0, 0, -.22 * o + .16 * g) * ry(2 * w)}, pulse(-.8 * o + .9 * g), lids(.1 + .6 * g), {'core': size(1 + .25 * g)}, arms(lambda i, j: (34, 12, -12, -30)[j] * o + (-10, 6, 24, 48)[j] * g + 2 * w))
 def death(t):
     s = bump(t, 0, .14, .32); d = track(t, (.12, 0), (.55, 1), (.64, .92), (.74, 1), (1, 1)); e = ramp(t, .35, .8); fl = 1 - ramp(t, .1, .5) * .75 + .3 * wave(t, 0, 9) * bump(t, .05, .2, .5)
-    return merge({'hub': move(0, 0, .12 * s - 1.22 * d) * ry(9 * d)}, {'bell': size(1 + .12 * d, 1 + .12 * d, 1 - .52 * e) * ry(6 * e) * move(0, 0, -.05 * e), 'rim': size(1 - .2 * s + .16 * e, 1 - .2 * s + .16 * e, 1 - .3 * e)}, lids(.2 - .3 * s + .85 * e), {'core': size(max(fl, .2)), 'shine': size(1 - .16 * ramp(t, .3, .7) + .06 * bump(t, .5, .55, .6))},
+    return merge({'hub': move(0, 0, .12 * s - 1.22 * d) * ry(9 * d)}, {'bell': size(1 + .10 * d, 1 + .10 * d, 1 - .42 * e) * ry(158 * ramp(t, .16, .60) + 8 * bump(t, .58, .68, .82)) * rx(-12 * e) * move(0, 0, .10 * e), 'rim': size(1 - .2 * s + .16 * e, 1 - .2 * s + .16 * e, 1 - .3 * e)}, lids(.2 - .3 * s + .85 * e), {'core': size(max(fl, .2)) * ry(70 * e) * move(.25 * e, -.35 * e, .25 * e), 'shine': size(1 - .16 * ramp(t, .3, .7) + .06 * bump(t, .5, .55, .6))},
                  arms(lambda i, j: -8 * s + (80, 0, -70, -70)[j] * d + (6 * (-1) ** i if j else 0) * d))
 def spawn(t):
     # a closed bud that opens like an umbrella

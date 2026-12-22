@@ -2,15 +2,13 @@
 
 use crate::{basics::*, hits, looks::*, pool::*, stage::*};
 use bevy::{light::NotShadowCaster, prelude::*};
-use sg_contract::{HZ, KindId, ShotId, ShotKind, UnitId};
+use sg_contract::{HZ, ShotId, ShotKind};
 use sg_shape::{Ink, Shape, shade};
 use sg_view::{AIR, Game, Mode, Paints, Rig, between, mesh, metres};
 
 #[derive(Clone, Debug)]
 pub struct Flight {
     pub shot: ShotKind,
-    pub kind: KindId,
-    pub by: UnitId,
     /// The barrel it left, and the place on the ground from which its way is counted.
     pub start: Vec3,
     pub first: Vec3,
@@ -141,10 +139,7 @@ fn leaves(fx: &mut Effects, stage: &Stage, bones: &mut Bones, id: ShotId) {
     let start = hand.filter(|h| Vec2::new(h.x - first.x, h.z - first.z).length() < 6.0).unwrap_or(first + Vec3::Y * (lift + 1.0));
     let scale = look.map_or(1.0, |l| (0.75 + l.tall * 0.12).clamp(0.8, 1.5));
     let ink = look.map_or([1.0, 0.8, 0.5, 1.0], |l| l.ink());
-    fx.flights.insert(
-        id,
-        Flight { shot: s.shot, kind: s.kind, by: s.from_unit, start, first, ink, at: start, go: to - start, age: 0.0, scale, entity: None },
-    );
+    fx.flights.insert(id, Flight { shot: s.shot, start, first, ink, at: start, go: to - start, age: 0.0, scale, entity: None });
 }
 
 pub fn fly(

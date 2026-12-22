@@ -70,7 +70,7 @@ m.span('root', (-.55, -2.1, .42), (.55, 2.2, .74), DARK, metal=True)
 # wagon: orange box, cream belt, barrel roof with hoops
 m.span('body', (-.95, -2.1, .74), (.95, 2.2, 1.55), ORANGE); m.span('body', (-.93, -2.08, 1.55), (.93, 2.18, 2.62), CREAM)
 m.prism('lamp', arch(1.08, .5, 2.6, 6), -2.3, 2.4, CREAM)        # the roof rides on `lamp`, so that it can come off
-m.prism('lamp', arch(1.12, .54, 2.6, 6), .5, 1.75, TEAM)
+m.prism('lamp', arch(1.12, .54, 2.6, 6), .75, 1.5, TEAM)
 m.span('body', (-.88, -2.0, 2.6), (.88, 2.1, 2.64), BLACK)      # what one sees when the roof is gone
 for y, a in ((-1.2, 25), (.2, -18), (1.3, 32)): m.box('body', (0, y, 2.68), (1.7, .22, .12), WOOD, rot=rz(a))
 for y in (-2.36, 2.3): m.prism('lamp', arch(1.14, .56, 2.56, 6), y, y + .16, ORANGE)

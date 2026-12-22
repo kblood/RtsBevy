@@ -81,8 +81,9 @@ pub(crate) fn marks(
         Tool::Cast(a) if !pointer.on_panel => Some(a),
         _ => None,
     };
-    let ways =
-        input.shift() && *tool == Tool::Select || matches!(*tool, Tool::Rally) || chosen.lead.is_some_and(|k| sense::makes(&game, k));
+    let ways = input.shift() && matches!(*tool, Tool::Select | Tool::Build(_))
+        || matches!(*tool, Tool::Rally)
+        || chosen.lead.is_some_and(|k| sense::makes(&game, k));
     if !live.on || chosen.units.is_empty() || !(ways || spell.is_some() || chosen.ghost.is_some()) {
         seen.set_if_neq(Visibility::Hidden);
         drawn.key = None;
@@ -243,7 +244,14 @@ fn orders(s: &mut Sketch, game: &Game, u: &Unit, all: bool) {
         let Some(to) = to.map(place) else { continue };
         let c = ink(if hostile { hue::BAD } else { hue::GOOD });
         s.way(from, to, alpha(c, 0.6));
-        s.ring(to, [0.22, 0.36], (1, 1), [alpha(c, 0.8); 2]);
+        if let Order::Build(k, _) = o
+            && let Some((w, h)) = game.rules.kind(*k).size
+        {
+            let half = Vec3::new(f32::from(w), 0.0, f32::from(h)) * TILE * 0.5;
+            s.frame([to.x - half.x, to.x + half.x], [to.z - half.z, to.z + half.z], s.down(to), 0.1, alpha(c, 0.8));
+        } else {
+            s.ring(to, [0.22, 0.36], (1, 1), [alpha(c, 0.8); 2]);
+        }
         from = to;
     }
 }

@@ -45,7 +45,10 @@ pub fn stands(p: &mut Pool, looks: &Looks, kind: KindId, at: Vec3, e: &Event) {
             match l.people {
                 People::Rig => {
                     sparks(p, at + Vec3::Y * l.tall * 0.6, Vec3::Y, GOLD, 26.0, 6.0);
-                    p.burst(12.0, |x| puff(x, at + x.disc(r) + Vec3::Y * l.tall * 0.4, 2.4, [0.92, 0.92, 0.95, 0.45]));
+                    p.burst(12.0, |x| {
+                        let from = at + x.disc(r) + Vec3::Y * l.tall * 0.4;
+                        puff(x, from, 2.4, [0.92, 0.92, 0.95, 0.45])
+                    });
                 }
                 People::Brine => {
                     splash(p, at, r, 24.0);
@@ -115,7 +118,10 @@ pub fn cast(fx: &mut Effects, stage: &Stage, bones: &mut Bones, a: Ability, unit
                 ..Mark::default()
             });
             shock(p, ground, r, GOLD);
-            p.burst(14.0, |x| puff(x, feet + x.disc(r * 0.8) + Vec3::Y * 0.5, 2.6, [0.92, 0.92, 0.95, 0.45]));
+            p.burst(14.0, |x| {
+                let from = feet + x.disc(r * 0.8) + Vec3::Y * 0.5;
+                puff(x, from, 2.6, [0.92, 0.92, 0.95, 0.45])
+            });
         }
         Ability::Flare => {
             flash(p, hand, GOLD, 0.7);
@@ -138,7 +144,10 @@ pub fn cast(fx: &mut Effects, stage: &Stage, bones: &mut Bones, a: Ability, unit
         }
         Ability::Puff => {
             shock(p, ground, 3.0, ACID);
-            p.burst(26.0, |r| puff(r, feet + Vec3::Y * 0.7 + r.dir() * 0.4, 1.4, thin(shade(ACID, 0.5), 0.5)));
+            p.burst(26.0, |r| {
+                let from = feet + Vec3::Y * 0.7 + r.dir() * 0.4;
+                puff(r, from, 1.4, thin(shade(ACID, 0.5), 0.5))
+            });
             p.lamp(feet + Vec3::Y, ACID, 1.4, 6.0, 0.5);
         }
         Ability::Swallow => {

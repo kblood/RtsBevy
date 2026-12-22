@@ -4,21 +4,38 @@ use sg_contract::{Affliction, Clip, Order, Refusal, Words};
 
 pub(crate) const MOVE: [Words; 2] = [["Move", "Gå"], ["Go there without looking round.", "Gå derhen uden at se sig om."]];
 pub(crate) const STOP: [Words; 2] = [["Stop", "Stop"], ["Forget all orders.", "Glem alle ordrer."]];
-pub(crate) const HOLD: [Words; 2] = [["Hold", "Hold stillingen"], ["Stay, and shoot at whoever comes near.", "Bliv stående, og skyd på dem, der kommer nær."]];
-pub(crate) const PATROL: [Words; 2] = [["Patrol", "Patruljer"], ["To and fro between here and there.", "Frem og tilbage mellem her og der."]];
-pub(crate) const ATTACK: [Words; 2] =
-    [["Attack", "Angrib"], ["Click on somebody, or on the ground: they fight whoever they meet on the way.", "Klik på nogen eller på jorden: de slås med dem, de møder på vejen."]];
+pub(crate) const HOLD: [Words; 2] =
+    [["Hold", "Hold stillingen"], ["Stay, and shoot at whoever comes near.", "Bliv stående, og skyd på dem, der kommer nær."]];
+pub(crate) const PATROL: [Words; 2] =
+    [["Patrol", "Patruljer"], ["To and fro between here and there.", "Frem og tilbage mellem her og der."]];
+pub(crate) const ATTACK: [Words; 2] = [
+    ["Attack", "Angrib"],
+    [
+        "Click on somebody, or on the ground: they fight whoever they meet on the way.",
+        "Klik på nogen eller på jorden: de slås med dem, de møder på vejen.",
+    ],
+];
 pub(crate) const HARVEST: [Words; 2] = [["Harvest", "Høst"], ["Bring home salt, Glow or a wreck.", "Hent salt, glød eller et vrag hjem."]];
-pub(crate) const MEND: [Words; 2] = [["Mend", "Reparer"], ["Mends machines and buildings, for a little salt.", "Reparerer maskiner og bygninger for lidt salt."]];
+pub(crate) const MEND: [Words; 2] =
+    [["Mend", "Reparer"], ["Mends machines and buildings, for a little salt.", "Reparerer maskiner og bygninger for lidt salt."]];
 pub(crate) const UNLOAD: [Words; 2] = [["Unload", "Sæt af"], ["Go there and let everybody out.", "Kør derhen, og luk alle ud."]];
 pub(crate) const BUILD: [Words; 2] = [["Build", "Byg"], ["Show the buildings.", "Vis bygningerne."]];
 pub(crate) const BACK: [Words; 2] = [["Back", "Tilbage"], ["To the orders.", "Til ordrerne."]];
-pub(crate) const RALLY: [Words; 2] = [["Meeting place", "Samlingssted"], ["New ones go there: to a place, a field or a transport.", "Nye går derhen: til et sted, et felt eller en transport."]];
+pub(crate) const RALLY: [Words; 2] = [
+    ["Meeting place", "Samlingssted"],
+    ["New ones go there: to a place, a field or a transport.", "Nye går derhen: til et sted, et felt eller en transport."],
+];
 pub(crate) const TEAR_DOWN: [Words; 2] = [["Tear down", "Riv ned"], ["Gives a part of the price back.", "Giver en del af prisen tilbage."]];
-pub(crate) const GIVE_UP: [Words; 2] = [["Give up", "Opgiv"], ["Three quarters of the price come back.", "Tre fjerdedele af prisen kommer tilbage."]];
+pub(crate) const GIVE_UP: [Words; 2] =
+    [["Give up", "Opgiv"], ["Three quarters of the price come back.", "Tre fjerdedele af prisen kommer tilbage."]];
 pub(crate) const UNFOLD: [Words; 2] = [["Unfold", "Slå op"], ["Drive there and become a house again.", "Kør derhen, og bliv et hus igen."]];
-pub(crate) const OVERTIME: [Words; 2] =
-    [["Overtime", "Overarbejde"], ["Twice as fast, but the house loses 1 % health a second. Again to stop.", "Dobbelt så hurtigt, men huset taber 1 % helbred i sekundet. Igen for at stoppe."]];
+pub(crate) const OVERTIME: [Words; 2] = [
+    ["Overtime", "Overarbejde"],
+    [
+        "Twice as fast, but the house loses 1 % health a second. Again to stop.",
+        "Dobbelt så hurtigt, men huset taber 1 % helbred i sekundet. Igen for at stoppe.",
+    ],
+];
 
 pub(crate) const PRESS: Words = ["Key", "Tast"];
 pub(crate) const NEEDS: Words = ["Needs", "Kræver"];
@@ -27,8 +44,12 @@ pub(crate) const LEVEL: Words = ["Level", "Trin"];
 pub(crate) const LEARNT: Words = ["All learnt.", "Alt er lært."];
 pub(crate) const ENERGY: Words = ["energy", "energi"];
 pub(crate) const INCOME: Words = ["came in during the last minute", "er kommet ind i det sidste minut"];
-pub(crate) const SALT_ABOUT: Words = ["Workers bring it home from the white crystals. Wrecks hold some, too.", "Arbejderne henter det i de hvide krystaller. Der er også noget i vrag."];
-pub(crate) const GLOW_ABOUT: Words = ["Comes from the vents in the ground, through a building on top.", "Kommer fra sprækkerne i jorden gennem en bygning oven på."];
+pub(crate) const SALT_ABOUT: Words = [
+    "Workers bring it home from the white crystals. Wrecks hold some, too.",
+    "Arbejderne henter det i de hvide krystaller. Der er også noget i vrag.",
+];
+pub(crate) const GLOW_ABOUT: Words =
+    ["Comes from the vents in the ground, through a building on top.", "Kommer fra sprækkerne i jorden gennem en bygning oven på."];
 pub(crate) const ROOM_ABOUT: [Words; 3] = [
     ["Everybody needs a bunk. Bunkhouses and Yards have more of them.", "Alle skal have en køje. Bygninger med køjer giver flere."],
     ["Everybody eats. Kelp and main buildings give more.", "Alle skal spise. Tang og hovedbygninger giver mere."],
@@ -42,17 +63,28 @@ pub(crate) const TIDE_ABOUT: Words = [
     "Ved højvande fyldes bassinerne: Havfolket er hurtigere der, og alle modne æg klækkes. Den våde jord vokser.",
 ];
 pub(crate) const IDLE: [Words; 2] = [["Idle workers", "Ledige arbejdere"], ["Click for the next one (F1).", "Klik for den næste (F1)."]];
-pub(crate) const CLOCK: [Words; 2] = [["Time played", "Spilletid"], ["F5 to F8 change the pace, F9 stops the clock.", "F5 til F8 ændrer farten, F9 stopper uret."]];
+pub(crate) const CLOCK: [Words; 2] =
+    [["Time played", "Spilletid"], ["F5 to F8 change the pace, F9 stops the clock.", "F5 til F8 ændrer farten, F9 stopper uret."]];
 pub(crate) const MAP: [Words; 2] =
     [["Map", "Kort"], ["Left: look there. Right: send the chosen ones there.", "Venstre: se derhen. Højre: send de valgte derhen."]];
-pub(crate) const EGGS: [Words; 2] = [["Eggs", "Æg"], ["They hatch when they are ripe and the sea is in.", "De klækkes, når de er modne, og havet er inde."]];
-pub(crate) const WRECKS: [Words; 2] = [["Wrecks", "Vrag"], ["Take them apart for salt, or let a crew start them again.", "Skil dem ad for salt, eller lad et mandskab starte dem igen."]];
+pub(crate) const EGGS: [Words; 2] =
+    [["Eggs", "Æg"], ["They hatch when they are ripe and the sea is in.", "De klækkes, når de er modne, og havet er inde."]];
+pub(crate) const WRECKS: [Words; 2] = [
+    ["Wrecks", "Vrag"],
+    ["Take them apart for salt, or let a crew start them again.", "Skil dem ad for salt, eller lad et mandskab starte dem igen."],
+];
 pub(crate) const WORKS_LATE: Words = ["Houses on overtime lose health.", "Huse på overarbejde taber helbred."];
 pub(crate) const HEALTH: Words = ["Health", "Helbred"];
-pub(crate) const SHIELD: [Words; 2] = [["Shield", "Skjold"], ["Comes back by itself after a while without hits.", "Kommer igen af sig selv efter lidt tid uden træffere."]];
+pub(crate) const SHIELD: [Words; 2] =
+    [["Shield", "Skjold"], ["Comes back by itself after a while without hits.", "Kommer igen af sig selv efter lidt tid uden træffere."]];
 pub(crate) const POWER: Words = ["Energy", "Energi"];
-pub(crate) const GROWTH: [Words; 2] =
-    [["Growth", "Vækst"], ["Grows with time, faster on wet ground and by fighting. Only fighters become Elders.", "Vokser med tiden, hurtigere på våd jord og i kamp. Kun de, der har kæmpet, bliver gamle."]];
+pub(crate) const GROWTH: [Words; 2] = [
+    ["Growth", "Vækst"],
+    [
+        "Grows with time, faster on wet ground and by fighting. Only fighters become Elders.",
+        "Vokser med tiden, hurtigere på våd jord og i kamp. Kun de, der har kæmpet, bliver gamle.",
+    ],
+];
 pub(crate) const ARMOUR: [Words; 2] = [["Armour", "Panser"], ["Taken off every hit.", "Trækkes fra hver træffer."]];
 pub(crate) const KILLS: Words = ["fallen", "nedlagt"];
 pub(crate) const FIELDS: Words = ["tiles", "felter"];
@@ -93,7 +125,8 @@ pub(crate) const HATCHED: Words = ["eggs have hatched", "æg er klækket"];
 pub(crate) const HATCHED_ONE: Words = ["An egg has hatched", "Et æg er klækket"];
 pub(crate) const GROWN: Words = ["is now", "er nu"];
 pub(crate) const STARTED: Words = ["Runs again", "Kører igen"];
-pub(crate) const EMPTY: [Words; 2] = [["The salt here is used up.", "Saltet her er brugt op."], ["This vent is empty.", "Denne sprække er tom."]];
+pub(crate) const EMPTY: [Words; 2] =
+    [["The salt here is used up.", "Saltet her er brugt op."], ["This vent is empty.", "Denne sprække er tom."]];
 pub(crate) const FELL: Words = ["Lost", "Tabt"];
 pub(crate) const OUT: Words = ["are out of the game", "er ude af spillet"];
 pub(crate) const CALLED: Words = ["Somebody has called the sea!", "Nogen har kaldt på havet!"];

@@ -122,7 +122,16 @@ fn a_dozer_falls_is_started_again_and_falls_again() {
     y.hurt(again[0], 9999);
     y.run(1);
     assert_eq!((y.find("rivet").len(), y.w.wrecks.len()), (1, 1));
-    y.run(secs(60) + 1);
+    // Left alone, the crew climbs in again by itself.
+    y.run(secs(11));
+    let again = y.find("dozer");
+    assert_eq!((again.len(), y.find("rivet").len(), y.w.wrecks.len()), (1, 0, 0));
+    y.hurt(again[0], 9999);
+    y.run(1);
+    y.hurt(y.find("rivet")[0], 9999);
+    y.run(secs(60) - 2);
+    assert_eq!(y.w.wrecks.len(), 1);
+    y.run(3);
     assert!(y.w.wrecks.is_empty(), "rusted away");
 }
 

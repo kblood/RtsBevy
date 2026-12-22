@@ -88,12 +88,12 @@ m.pane('mid', [L(-.27, .1, .06), L(0, .55, .06), L(.27, .1, .06), L(0, -.35, .06
 O = [(-.30, -1.05), (.30, -1.05), (.52, -.80), (.54, .30), (.40, .80), (0, 1.25), (-.40, .80), (-.54, .30), (-.52, -.80)]
 for i in range(9):
     (x0, z0), (x1, z1) = O[i], O[(i + 1) % 9]
-    m.tube([L(x0, z0), L(x1, z1)], .085, GOLD, 'frame', seg=4, metal=True)
+    m.tube([L(x0, z0), L(x1, z1)], .11, GOLD, 'frame', seg=4, metal=True)
 rows = [('low', [(-.28, -1.0), (.28, -1.0), (.47, -.78), (.49, -.35), (-.49, -.60), (-.47, -.78)]), ('mid', [(-.49, -.60), (.49, -.35), (.50, .28), (.46, .45), (-.50, .20)]),
         ('top', [(-.50, .20), (.46, .45), (.37, .77), (0, 1.17), (-.37, .77), (-.50, .28)])]
-for (b, pts), col, c2 in zip(rows, ('#2f6fae', '#5a9fd2', '#9accea'), ('#4488c4', '#86c0e4', '#dff3fc')): m.pane(b, [L(x, z, -.02) for x, z in pts], col, thick=.08, color2=c2, back=LEAD)
+for (b, pts), col, c2 in zip(rows, ('#3f86c6', '#86c4ea', '#cdeafa'), ('#6fb2e2', '#bfe4f8', '#ffffff')): m.pane(b, [L(x, z, -.02) for x, z in pts], col, thick=.08, color2=c2, back='#7f98b8')
 for a, b, n in (((-.50, -.60), (.50, -.35), 'low'), ((-.52, .20), (.48, .45), 'mid')): m.tube([L(*a, -.06), L(*b, -.06)], .045, LEAD, n, seg=4)
-for x, w in ((-.10, .075), (.10, .03)): m.pane('gleam', [L(x - w - .16, -.55, -.10), L(x + w - .16, -.55, -.10), L(x + w + .16, .55, -.10), L(x - w + .16, .55, -.10)], '#e6f6ff', thick=.03, glow=2)
+for x, w in ((-.10, .10), (.13, .045)): m.pane('gleam', [L(x - w - .19, -.62, -.10), L(x + w - .19, -.62, -.10), L(x + w + .19, .62, -.10), L(x - w + .19, .62, -.10)], '#e6f6ff', thick=.03, glow=2)
 m.ring('ripple', L(0, 0, -.12), .42, .07, '#d8f0ff', seg=10, rot=rx(110), deep=.03, glow=3)
 m.crystal('crown', L(0, 1.42), .13, .5, '#3f8cff', glow=3)
 for s in (0,):

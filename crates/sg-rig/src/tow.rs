@@ -22,7 +22,7 @@ pub fn step(w: &mut World, rules: &Rules) {
             Some(Order::Move(p)) => {
                 if let Some(u) = w.units.get_mut(id) {
                     // The way back from mending is nobody's order.
-                    u.rig.sent = Some(p).filter(|_| u.rig.post.is_none());
+                    u.rig.sent = u.rig.post.is_none().then_some(p);
                 }
             }
             None => arrived(w, rules, id),

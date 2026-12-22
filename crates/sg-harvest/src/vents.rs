@@ -2,10 +2,19 @@
 
 use crate::{board::Board, *};
 
-/// What comes at once, and how often.
+/// What comes at once.
 const PUFF: i32 = 4;
-const BLOOM: u32 = 72;
-const STILL: u32 = 104;
+/// Ticks from one to the next, times the salt that was spent on it: whatever the rules ask for a Bloom or a Still, it earns as much for its
+/// price as a pump with three Mules (0.74 Glow a minute for each salt).
+const WORTH: i32 = 6500;
+
+/// How often a building brings Glow by itself.
+fn every(rules: &Rules, k: &Kind) -> u32 {
+    let worker = rules.kind(rules.worker_of(k.people)).salt;
+    // The Siphon is gone, it became the Bloom. The Gleaner beside a Still doubles it, and is paid for by that.
+    let (cost, puffs) = (k.salt + k.glow + worker, if k.people == People::Vit { 2 } else { 1 });
+    (WORTH * puffs / cost.max(1)).clamp(10, 200) as u32
+}
 
 /// `Field::used_by`: pump, Bloom or Still on a vent (sites, too), the first Reef on a crystal.
 pub fn who_stands_on(w: &mut World, rules: &Rules) {
@@ -38,14 +47,12 @@ pub fn step(w: &mut World, rules: &Rules, board: &Board, out: &mut Vec<Event>) {
         let Some(u) = w.units.get_mut(b).filter(|u| u.finished() && u.gone.is_none()) else { continue };
         u.harvest.field = Some(f);
         u.harvest.working = left > 0;
-        let every = match rules.kind(u.kind).people {
-            People::Rig => {
-                u.harvest.working &= board.in_pump.contains(&b);
-                continue;
-            }
-            People::Brine => BLOOM,
-            People::Vit => STILL,
-        };
+        let k = rules.kind(u.kind);
+        if k.people == People::Rig {
+            u.harvest.working &= board.in_pump.contains(&b);
+            continue;
+        }
+        let every = every(rules, k);
         if left <= 0 {
             continue;
         }

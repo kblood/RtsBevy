@@ -402,7 +402,8 @@ fn doors(net: &Net, t: Tile) -> (Vec<u16>, i32) {
         return (vec![net.label(t)], 0);
     }
     for ring in 1..=4 {
-        let of = |r: i32| ring_of(i32::from(t.x), i32::from(t.y), r).filter_map(|(x, y)| net.nr(x, y)).map(|n| net.label[n]).filter(|l| *l != 0);
+        let of =
+            |r: i32| ring_of(i32::from(t.x), i32::from(t.y), r).filter_map(|(x, y)| net.nr(x, y)).map(|n| net.label[n]).filter(|l| *l != 0);
         let mut found: Vec<u16> = of(ring).collect();
         if !found.is_empty() {
             // Even sizes have their far sides one tile further.

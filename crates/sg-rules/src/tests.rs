@@ -144,8 +144,20 @@ fn hides_moves_and_reaches_flyers_as_the_roster_says() {
     assert_eq!(
         those(&|k| k.weapons.iter().any(|w| w.air)),
         [
-            "rivet", "lookout", "kettle", "gull", "snapper", "volt", "manta", "glint", "flare", "aurora", "rosewindow", "nailpost",
-            "stinger", "oculus"
+            "rivet",
+            "lookout",
+            "kettle",
+            "gull",
+            "snapper",
+            "volt",
+            "manta",
+            "glint",
+            "flare",
+            "aurora",
+            "rosewindow",
+            "nailpost",
+            "stinger",
+            "oculus"
         ]
     );
     // Siege stands further off than any tower shoots, and every tower sees as far as it shoots.
@@ -192,12 +204,19 @@ fn the_models_are_there_and_agree_with_the_blows() {
     for (k, sheet) in r.kinds.iter().zip(sheets(assets, &r)) {
         let Some(sheet) = sheet else { continue };
         // The first of a clip; the small guns of Old Bertha share the cannon's.
-        for w in k.weapons.iter().enumerate().filter(|(i, w)| k.weapons[..*i].iter().all(|v| v.clip != w.clip || k.key == "kettle")).map(|x| x.1) {
+        for w in
+            k.weapons.iter().enumerate().filter(|(i, w)| k.weapons[..*i].iter().all(|v| v.clip != w.clip || k.key == "kettle")).map(|x| x.1)
+        {
             let name = if w.clip == Clip::SetAttack { "set_attack" } else { "attack_a" };
             let Some(hit) = sheet.attacks.get(name).and_then(|a| a.hit_at.first()) else { continue };
             // No blow cuts off the one before.
             let length = sheet.clips.get(name).map_or(0.0, |c| f64::from(c.seconds));
-            assert!(f64::from(w.pause) / f64::from(HZ) >= length - 0.051, "{}: {name} lasts {length} s, the pause {} ticks", k.key, w.pause);
+            assert!(
+                f64::from(w.pause) / f64::from(HZ) >= length - 0.051,
+                "{}: {name} lasts {length} s, the pause {} ticks",
+                k.key,
+                w.pause
+            );
             // A tenth of a second is seen.
             let off = (f64::from(*hit) - f64::from(w.windup) / f64::from(HZ)).abs();
             assert!(off < 0.11, "{}: {name} strikes at {hit} s, the rules say {} ticks", k.key, w.windup);

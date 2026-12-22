@@ -180,7 +180,7 @@ def spawn(t):
     """First only the periscope comes up and looks about, then all of him."""
     z = track(t, (0, -1.80), (.18, -1.42), (.52, -1.42), (.80, .10), (.90, 0), (1, 0)); p = idle(0)
     look = track(t, (.14, 0), (.26, 80), (.36, 80), (.48, -80), (.54, -80), (.66, 0)); sq = bump(t, .84, .92, 1)
-    p.update(root=move(0, 0, z), eye=rz(look)); p['hips'] = move(0, 0, -.10 * sq) * p['hips']; p['scope'] = move(0, 0, .10 * bump(t, .1, .3, .7)); p['hat'] = move(0, 0, .07 * bump(t, .74, .86, 1))
+    p.update(root=move(0, 0, z), eye=rz(look)); p['hips'] = move(0, 0, -.10 * sq) * p['hips']; p['scope'] = move(0, 0, .10 * bump(t, .1, .3, .7)); p['hat'] = move(0, 0, .07 * bump(t, .74, .86, 1)); p['harp'] = size(ramp(t, .52, .62))      # else the harpoon shows before him
     q = {k: v for k, v in p.items() if k[:4] not in ('thig', 'shin', 'foot')}; return hands(m.plant(q, LEGS)) if z >= 0 and t > .8 else p
 m.clip('spawn', 1.2, spawn)
 m.done()

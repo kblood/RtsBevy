@@ -132,7 +132,7 @@ m.ring('head', (0, -.07, 1.49), .135, .03, GOLD, rot=rx(-90), n=9, seg=3, metal=
 m.tube([(0, -.04, 1.64), (0, .10, 1.80), (0, .32, 1.82), (0, .60, 1.62)], [(.05, .07), (.08, .12), (.09, .11), (.02, .02)], TEAM, ['plume', 'plume2'], seg=5, up=(1, 0, 0))
 # ---- shoulders, sash
 for s in (1,):
-    m.gem('arm_l', (.10, .02, 1.22), (.50, .05, 1.36), .135, PORC, k=.35, seg=5, flat=.7, mirror=True)
+    m.gem('arm_l', (.10, .02, 1.22), (.52, .05, 1.36), .165, TEAM, k=.35, seg=5, flat=.7, mirror=True)
     m.tube([(.24, 0, 1.22), (.46, 0, 1.12)], [.045, .04], GOLD, 'arm_l', seg=5, mirror=True)
 m.tube([(.05, .06, .94), (.13, .32, .88), (.19, .66, .72)], [(.05, .025), (.10, .03), (.13, .025)], TEAM, ['sash_l', 'tail_l'], seg=4, up=(1, 0, 0), mirror=True)
 # ---- the blades: long leaves of glass, gold guard

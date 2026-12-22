@@ -322,7 +322,7 @@ fn neighbour(sheet: &pages::Paper, from: Option<usize>, way: (i32, i32)) -> Opti
     sheet.hits.iter().enumerate().filter(|(_, h)| can(&h.act)).filter_map(|(i, h)| Some((cost(h.area)?, i))).min().map(|n| n.1)
 }
 
-fn carry_out(act: Act, menu: &mut Menu, wishes: &mut Wishes, game: &mut Game, mode: &mut Mode, options: &mut Options) {
+fn carry_out(act: Act, menu: &mut Menu, wishes: &mut Wishes, game: &mut Game, mode: &mut Mode, options: &mut ResMut<Options>) {
     menu.stale = true;
     if menu.book.asks(act) {
         wishes.ring.write(Ring::Refused);

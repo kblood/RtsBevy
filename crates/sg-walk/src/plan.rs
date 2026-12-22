@@ -45,8 +45,7 @@ pub fn plan(w: &World, rules: &Rules, atlas: &mut Atlas, all: &mut [Body]) {
     allowed.sort_unstable();
     allowed.dedup();
     let mut waiting: Vec<usize> = Vec::new();
-    for i in 0..all.len() {
-        let b = &mut all[i];
+    for (i, b) in all.iter_mut().enumerate() {
         let changed = !same(b.walk.of, b.go);
         if changed {
             (b.walk.stuck, b.walk.best, b.walk.there) = (0, i32::MAX, false);
@@ -148,6 +147,22 @@ fn shrink(atlas: &mut Atlas, b: &mut Body) {
     let close = matches!(b.go, Go::To(p, _) if net.label(p.tile()) == 0 && b.at.dist(p) < 4 * ONE && atlas.is_open(p.tile(), b.moves));
     if lost || close {
         b.class = 0;
+    } else if b.class == 2 {
+        // Wagons take the wide ways. Where there is none, they squeeze through gaps of two tiles; a yard is never locked in for good.
+        let to = match b.go {
+            Go::To(p, _) => p,
+            _ => return,
+        };
+        atlas.need(b.moves, 1);
+        let meets = |class: u8| {
+            atlas.net(b.moves, class).is_some_and(|net| {
+                let of = |p: Pos| net.nearest(0, p, 4).map(|t| net.label(t));
+                of(b.at) == of(to)
+            })
+        };
+        if !meets(2) && meets(1) {
+            b.class = 1;
+        }
     }
 }
 

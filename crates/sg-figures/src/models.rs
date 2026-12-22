@@ -47,7 +47,6 @@ pub fn load(mut commands: Commands, game: Res<Game>, server: Res<AssetServer>, m
                 gait.seconds[nr] = clip.map_or(1.0, |c| c.seconds);
                 gait.hit[nr] = sheet.attacks.get(*name).and_then(|a| a.hit_at.first()).copied().unwrap_or(gait.seconds[nr] * 0.4);
             }
-            // One that is set up strikes at the same moment as the one that is not, unless its sheet says otherwise.
             gait.walk = sheet.clips.get("walk").and_then(|c| c.speed).unwrap_or(1.0);
         }
         Model {

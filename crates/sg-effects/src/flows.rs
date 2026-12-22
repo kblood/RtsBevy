@@ -3,7 +3,7 @@
 use crate::{basics::*, looks::*, pool::*, stage::*};
 use bevy::math::Vec3;
 use sg_contract::{KindId, People, UnitId};
-use sg_shape::{Ink, shade};
+use sg_shape::shade;
 use std::f32::consts::TAU;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,14 +33,13 @@ pub struct Flow {
     pub kind: KindId,
     /// Metres.
     pub size: f32,
-    pub ink: Ink,
     /// Under 0 it waits.
     pub age: f32,
     pub life: f32,
 }
 impl Flow {
     pub fn new(what: Flowing, at: Vec3, size: f32, life: f32) -> Flow {
-        Flow { what, at, to: at, unit: None, kind: KindId(0), size, ink: [1.0; 4], age: 0.0, life }
+        Flow { what, at, to: at, unit: None, kind: KindId(0), size, age: 0.0, life }
     }
 }
 

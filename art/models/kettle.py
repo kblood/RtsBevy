@@ -84,7 +84,7 @@ for b, x, l in (('pa_l', 1.18, 1.12), ('pb_l', 1.50, .92)):
     m.tube([c - D * .46, c - D * .20], [.17, .19], YELLOW, b, seg=8, mirror=True)
     for s in ('_l', '_r'):
         k = 1 if s == '_l' else -1; e = Vector((x * k, c.y, c.z)) + D * (l + .06); m.bone(f'f{b[:2]}{s}', e, e + D * .2, b[:2] + s, hidden=True)
-        m.spike(f'f{b[:2]}{s}', e, e + D * .95, .34, '#ffb43a', seg=6, glow=4)
+        m.spike(f'f{b[:2]}{s}', e, e + D * 1.5, .56, '#ffb43a', seg=6, glow=4)
 # ---- legs and clogs
 m.tube([(.46, .06, 1.44), (.62, .46, .92)], [.21, .16], ORANGE, 'thigh_l', seg=7, mirror=True)
 m.ball('shank_l', (.62, .46, .92), .20, BRASS, seg=7, rings=5, mirror=True, metal=True)

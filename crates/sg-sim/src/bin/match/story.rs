@@ -37,11 +37,17 @@ pub struct Story {
     at: Tile,
     first: BTreeMap<(PlayerId, KindId), ()>,
     refused: BTreeMap<String, u32>,
-    pub lines: Vec<String>,
+    lines: Vec<(u32, String)>,
 }
 impl Story {
     fn say(&mut self, tick: u32, line: String) {
-        self.lines.push(format!("  {} {line}", clock(tick)));
+        self.lines.push((tick, format!("  {} {line}", clock(tick))));
+    }
+    /// In the order of time: a fight is told when it is over, but belongs to where it began.
+    pub fn lines(&self) -> Vec<&str> {
+        let mut all: Vec<_> = self.lines.iter().collect();
+        all.sort_by_key(|l| l.0);
+        all.into_iter().map(|l| l.1.as_str()).collect()
     }
     pub fn hear(&mut self, w: &World, rules: &Rules, events: &[Event]) {
         let key = |k: KindId| rules.kind(k).key;

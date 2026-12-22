@@ -90,13 +90,16 @@ m.tube([(0, .02, .86), (0, .02, .945)], [(.315, .272), (.318, .272)], INK, 'hips
 m.raw([(-.17, -.255, 1.27), (.17, -.255, 1.27), (.10, -.335, 1.08), (.05, -.29, .95), (-.05, -.29, .95), (-.10, -.335, 1.08), (0, -.33, 1.2)], [[0, 6, 1], [1, 6, 2], [2, 6, 5], [5, 6, 0], [2, 5, 4, 3]], 'chest', CREAM)
 for z in (.62,): gem('hips', (0, -.335 + (z - .52) * .30, z), (.07, .06, .07), BRASS, metal=True)
 for k, s in ((1, '_l'), (-1, '_r')):                       # shoulders, sleeves with cream cuffs, gloves
-    m.raw([(.33 * k + r * cos(a), .01 + r * sin(a), z) for r, z in ((.165, 1.265), (.12, 1.35)) for a in (2 * pi * j / 6 for j in range(6))], [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [[6 + j for j in range(6)]], 'chest', BRASS, metal=True)
+    m.raw([(.33 * k + r * cos(a), .01 + r * sin(a), z) for r, z in ((.165, 1.30), (.12, 1.40)) for a in (2 * pi * j / 6 for j in range(6))], [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j] for j in range(6)] + [[6 + j for j in range(6)]], 'chest', BRASS, metal=True)
     m.tube([(.31 * k, .02, 1.22), (.46 * k, .06, 1.0)], [.125, .115], COAT, 'arm' + s, seg=5, color2='#ff9446', cap=False)
     m.tube([(.46 * k, .06, 1.02), (.442 * k, -.12, .88)], [.115, .12], COAT, 'fore' + s, seg=5, cap=False)
     m.tube([(.445 * k, -.09, .90), (.44 * k, -.16, .855)], [.145, .145], CREAM, 'fore' + s, seg=6)
     m.ball('fore' + s, (.44 * k, -.20, .83), .105, DARK, seg=5, rings=3)
-# scarf in the player's colour, two ends on her back
-m.tube([(.19 * cos(a), -.01 + .18 * sin(a), 1.385) for a in (i * pi / 2.5 for i in range(6))], .09, TEAM, 'chest', seg=4, cap=False)
+# a short cape over the shoulders in the player's colour: from above and in front one sees whose she is
+def capew(x, y, z):
+    a = clamp((abs(x) - .20) / .22) * .5; return {'chest': 1 - a, 'arm_l' if x > 0 else 'arm_r': a} if a else {'chest': 1.0}
+cloth([(1.10, .02, .53, .37), (1.29, .015, .40, .285), (1.40, 0, .16, .16)], capew, TEAM, seg=8, shade=.2)
+# two ends of her scarf on her back
 m.raw([(-.16, .20, 1.36), (.16, .20, 1.36), (.24, .36, .92), (.04, .37, 1.0), (-.04, .37, 1.0), (-.24, .36, .92)], [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0]], 'chest', TEAM)
 # head: chin like an anvil, white bun, a peaked cap
 m.ball('head', (0, -.02, 1.56), (.185, .185, .19), SKIN, seg=8, rings=5)

@@ -8,7 +8,7 @@ use sg_contract::*;
 const REACH: i32 = ONE;
 /// Waits so long at the place for salt that is still on its way, and for those who stand there to go.
 const WAIT_GOODS: u32 = secs(8);
-const WAIT_ROOM: u32 = secs(3);
+const WAIT_ROOM: u32 = secs(5);
 /// So long without getting nearer: there is no way.
 const NO_WAY: u32 = secs(5);
 /// Two more Mules at one site each bring so many percent.

@@ -189,6 +189,31 @@ fn workers_spread_over_the_crystals() {
     }
 }
 #[test]
+fn a_third_worker_brings_a_little_and_queued_orders_get_their_turn() {
+    for people in [People::Rig, People::Vit] {
+        let got: Vec<i32> = [2, 3]
+            .into_iter()
+            .map(|n| {
+                let mut lab = Lab::new(people);
+                let only = lab.salt(0);
+                for f in lab.w.fields.ids().into_iter().filter(|f| *f != only) {
+                    lab.w.fields.get_mut(f).unwrap().left = 0;
+                }
+                let ids: Vec<UnitId> = (0..n).map(|_| lab.worker()).collect();
+                ids.iter().for_each(|id| lab.order(*id, Order::Harvest(only)));
+                lab.run(60);
+                let had = lab.w.player(ME).salt;
+                lab.w.units.get_mut(ids[0]).unwrap().orders.push(Order::Hold);
+                lab.run(10);
+                assert_eq!(lab.w.units.get(ids[0]).unwrap().orders, [Order::Hold], "{people:?}");
+                had
+            })
+            .collect();
+        println!("{people:?}: two at a crystal {}, three {}", got[0], got[1]);
+        assert!(got[1] > got[0] && got[1] * 2 < got[0] * 3, "{people:?} {got:?}");
+    }
+}
+#[test]
 fn mules_follow_their_yard() {
     let mut lab = Lab::new(People::Rig);
     let (id, f) = (lab.worker(), lab.salt(0));

@@ -42,7 +42,8 @@ pub fn make(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
             let at = Tile::new((x + i32::from(wide) / 2) as u8, (top + BUILDINGS - i32::from(high) + i32::from(high) / 2) as u8);
             x += i32::from(wide) + GAP;
             let k = rules.kind(kind);
-            if k.on_vent {
+            // A reef sits beside salt, the others on a vent.
+            if k.on_vent && k.key != "reef" {
                 paint::field(&mut w, Good::Glow, (at.x.into(), at.y.into()), paint::VENT);
             }
             if k.main {

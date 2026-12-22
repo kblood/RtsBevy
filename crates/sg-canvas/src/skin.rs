@@ -254,7 +254,13 @@ fn ball(c: &mut Canvas, x: i32, y: i32, r: i32, ink: Ink, line: Ink) {
             if d <= r * r {
                 let edge = d > (r - 1) * (r - 1);
                 let shine = (i + r / 3 + 1).pow(2) + (j + r / 3 + 1).pow(2);
-                let dot = if edge { line } else if shine <= 1 { [255, 255, 250, 255] } else { shade(ink, 14 - 9 * (i + j)) };
+                let dot = if edge {
+                    line
+                } else if shine <= 1 {
+                    [255, 255, 250, 255]
+                } else {
+                    shade(ink, 14 - 9 * (i + j))
+                };
                 c.dot(x + i, y + j, dot);
             }
         }

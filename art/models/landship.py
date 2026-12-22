@@ -218,7 +218,7 @@ def attack(t):
 def death(t):
     f = ramp(t, .22, .62); g = track(t, (0, 0), (.22, 0), (.55, 1), (.64, .93), (.74, 1), (1, 1)); sh = 2.0 * wave(t, 0, 7) * (1 - ramp(t, .18, .4))
     return merge(blend(still(), {}, f), {'hull': rx(-3 * g) * ry(sh + 4 * g) * move(0, 0, -.22 * g), 'house': size(1 + .12 * g, 1 + .12 * g, 1 - .72 * g) * ry(-4 * g),
-        'attic': move(.95 * g, -.25 * g, -1.42 * g + .35 * bump(t, .05, .2, .4)) * ry(23 * g) * rz(-14 * g), 'gun': move(.95 * g, -.25 * g, -1.45 * g) * rz(-10 * g) * rx(-19 * g),
+        'attic': move(2.15 * g, .15 * g, -1.45 * g + .5 * bump(t, .05, .2, .4)) * rz(-9 * g) * ry(56 * g), 'gun': move(-.25 * g, .1 * g, -1.62 * g) * rz(-32 * g) * rx(-10 * g),          # the roof slides off over the side
         'chim': ry(62 * ramp(t, .45, .72)) * move(.1 * f, 0, -.1 * f), 'pipe': ry(-75 * ramp(t, .4, .66)), 'cap': move(0, 0, .5 * bump(t, .05, .2, .4) - .45 * f), 'paw_l': move(.15 * f, -.1 * f, -.12 * f) * ry(20 * f), 'paw_r': move(-.2 * f, -.2 * f, -.1 * f) * ry(-24 * f), 'pawgun_r': rx(-10 * f),
         'poles': rx(-46 * ramp(t, .35, .7)), 'wash0': rx(35 * f), 'wash1': rx(20 * f), 'wash2': rx(30 * f), 'drumf_l': move(.75 * ramp(t, .3, .8), -.75 * ramp(t, .3, .8), -.05 * f) * rz(-28 * f) * ry(14 * f), 'wheel1_r': move(-.9 * ramp(t, .35, .85), 0, -.80 * ramp(t, .5, .85)) * ry(86 * ramp(t, .5, .85)),
         'puff': move(0, 0, 1.4 * t) * size(1.25 * bump(t, .16, .42, .98)), 'flash': size(0)})

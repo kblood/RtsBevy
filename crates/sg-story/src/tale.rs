@@ -1,8 +1,8 @@
 //! Follows a chapter through the ticks: what is reached, who says something now, which waves go out. Never writes the world.
 
 use crate::{Chapter, Deed, Face, ME, Want, When, Who, chapter, stage::GUARD};
-use sg_contract::*;
 use serde::{Deserialize, Serialize};
+use sg_contract::*;
 
 /// Between two steps, so that one sees that something was reached.
 const BREATH: u32 = secs(2);
@@ -13,7 +13,11 @@ const CURTAIN: u32 = secs(12);
 #[derive(Clone, Debug, PartialEq)]
 pub enum Say {
     /// Somebody speaks; about so many seconds long.
-    Line { who: Face, words: Words, secs: u32 },
+    Line {
+        who: Face,
+        words: Words,
+        secs: u32,
+    },
     /// Into `World::queue`, as it is.
     Order(Command),
     /// Number of the goal in [`Chapter::goals`].
@@ -69,7 +73,9 @@ fn place(at: (u8, u8)) -> Pos {
 }
 fn need(want: &Want) -> i32 {
     match *want {
-        Want::Stand(_, n) | Want::Make(_, n) | Want::Fuse(_, n) | Want::Restart(n) | Want::Hatch(n) | Want::Raze(_, n) | Want::Tides(n) => n,
+        Want::Stand(_, n) | Want::Make(_, n) | Want::Fuse(_, n) | Want::Restart(n) | Want::Hatch(n) | Want::Raze(_, n) | Want::Tides(n) => {
+            n
+        }
         Want::Slay { much, .. } | Want::Bring { much, .. } => much,
         Want::Hold { secs: s, .. } => secs(s) as i32,
         Want::CallTide | Want::Focus(_) => 1,

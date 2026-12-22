@@ -11,7 +11,6 @@ pub mod hue {
     pub const GOOD: u32 = 0x7CE38B;
     pub const BAD: u32 = 0xF0553A;
     pub const SPELL: u32 = 0xB58CFF;
-    pub const PLAIN: u32 = 0xFFE9C2;
     pub const WET: u32 = 0x3FD8D0;
     pub const GUN: u32 = 0xFFC24A;
 }

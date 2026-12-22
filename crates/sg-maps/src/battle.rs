@@ -4,7 +4,7 @@ use crate::{
     home::Home,
     paint::{Paint::*, Painter, Side, Turns},
 };
-use sg_contract::{Ground, World};
+use sg_contract::World;
 
 const SEA: crate::paint::Paint = Deep;
 
@@ -104,9 +104,4 @@ pub fn fourtides() -> (World, Vec<Home>) {
     p.rect((34, 76), (38, 91), Free);
     p.band(&[(47, 68), (52, 80)], 4, Basin);
     p.finish()
-}
-
-/// Is there deep water beside this tile? Swimmers come ashore here.
-pub fn shore(w: &World, t: sg_contract::Tile) -> bool {
-    crate::paint::sides(&w.map, t).any(|n| w.map[n].ground == Ground::Deep)
 }

@@ -98,7 +98,9 @@ fn mark_vents(w: &mut World, rules: &Rules) {
     let pumps: Vec<(Pos, UnitId)> = w
         .units
         .iter()
-        .filter(|(_, u)| u.gone.is_none() && !u.rig.packed && !u.rig.closing && rules.kind(u.kind).on_vent && rules.kind(u.kind).size == Some((2, 2)))
+        .filter(|(_, u)| {
+            u.gone.is_none() && !u.rig.packed && !u.rig.closing && rules.kind(u.kind).on_vent && rules.kind(u.kind).size == Some((2, 2))
+        })
         .map(|(id, u)| (u.at, id))
         .collect();
     for (_, f) in w.fields.iter_mut().filter(|(_, f)| f.good == Good::Glow) {

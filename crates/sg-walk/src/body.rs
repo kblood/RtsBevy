@@ -37,6 +37,8 @@ pub struct Body {
     pub go: Go,
     /// Its order is content with "as near as one gets, beside the others".
     pub easy: bool,
+    /// Goes for an enemy.
+    pub hunts: bool,
     /// Attacks with others: keeps with them.
     pub march: bool,
     /// Workers on their rounds walk through their own people.
@@ -112,6 +114,7 @@ pub fn pace_of(w: &World, rules: &Rules, u: &Unit) -> i32 {
 
 pub fn bodies(w: &World, rules: &Rules, atlas: &mut Atlas) -> Vec<Body> {
     let now = w.tick;
+    let team = |p: PlayerId| w.players.get(usize::from(p.0)).map_or(0, |p| p.team);
     let mut all = Vec::with_capacity(w.units.len());
     for (id, u) in w.units.iter() {
         if !u.here() || is_house(rules, u) {
@@ -123,10 +126,8 @@ pub fn bodies(w: &World, rules: &Rules, atlas: &mut Atlas) -> Vec<Body> {
             atlas.need(k.moves, class);
         }
         let order = u.order();
-        let easy = matches!(
-            order,
-            None | Some(Order::Move(_) | Order::AttackMove(_) | Order::Patrol(..) | Order::Follow(_) | Order::Unload(_))
-        );
+        let easy =
+            matches!(order, None | Some(Order::Move(_) | Order::AttackMove(_) | Order::Patrol(..) | Order::Follow(_) | Order::Unload(_)));
         let rounds = k.worker && matches!(order, Some(Order::Harvest(_) | Order::Return | Order::Scrap(_)));
         let works = u.harvest.working || (!easy && !matches!(order, Some(Order::Hold | Order::Attack(_) | Order::Board(_))));
         let pace = pace_of(w, rules, u);
@@ -136,13 +137,16 @@ pub fn bodies(w: &World, rules: &Rules, atlas: &mut Atlas) -> Vec<Body> {
             _ if u.set && k.hides => Mood::Ghost,
             _ if u.set || u.busy_until > now || u.rig.folding.is_some() || matches!(order, Some(Order::Hold)) => Mood::Fixed,
             Go::To(..) | Go::Near(..) if pace > 0 => Mood::Moving,
-            _ if works || u.fight.blow.is_some() || (u.fight.last_blow > 0 && now < u.fight.last_blow + 2 * HZ) => Mood::Busy,
+            // A transport waits for those who want in.
+            _ if works || k.holds > 0 || u.fight.blow.is_some() || (u.fight.last_blow > 0 && now < u.fight.last_blow + 2 * HZ) => {
+                Mood::Busy
+            }
             _ => Mood::Idle,
         };
         all.push(Body {
             id,
             player: u.player,
-            team: w.players.get(usize::from(u.player.0)).map_or(0, |p| p.team),
+            team: team(u.player),
             from: u.at,
             at: u.at,
             face: u.face,
@@ -155,6 +159,7 @@ pub fn bodies(w: &World, rules: &Rules, atlas: &mut Atlas) -> Vec<Body> {
             pace,
             go: u.go,
             easy,
+            hunts: matches!(u.go, Go::Near(t, _) if w.units.get(t).is_some_and(|t| team(t.player) != team(u.player))),
             march: matches!(order, Some(Order::AttackMove(_) | Order::Patrol(..))),
             rounds,
             wants: false,

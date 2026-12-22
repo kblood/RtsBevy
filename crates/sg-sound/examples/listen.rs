@@ -33,14 +33,14 @@ fn main() {
     let mut bytes = 0;
     let mut last = Instant::now();
     println!("{:<28} {:>6} {:>6} {:>6} {:>6}  low  mid  high  air", "sound", "s", "peak", "ear", "ms");
-    let mut show = |cue: bank::Cue, file: Vec<u8>| {
+    let mut show = |round: bool, cue: bank::Cue, file: Vec<u8>| {
         let took = last.elapsed().as_secs_f32();
         spent += took;
         bytes += file.len();
         let nr = takes.entry(cue).or_insert(0);
         *nr += 1;
-        let channels = if cue.round() { 2 } else { 1 };
-        let rate = if cue.round() { MUSIC } else { RATE };
+        let channels = if round { 2 } else { 1 };
+        let rate = if round { MUSIC } else { RATE };
         let one: Vec<f32> = file[44..].chunks_exact(2 * channels).map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])) / 32_000.0).collect();
         let peak = file[44..].chunks_exact(2).map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])).abs() / 32_000.0).fold(0.0, f32::max);
         let mut cuts = [Filter::new(rate), Filter::new(rate), Filter::new(rate)];
@@ -68,7 +68,7 @@ fn main() {
         last = Instant::now();
         true
     };
-    bank::make_sounds(&mut show);
-    bank::make_rounds(&mut show);
+    bank::make_sounds(|cue, file| show(false, cue, file));
+    bank::make_rounds(|cue, file| show(true, cue, file));
     println!("{} sounds, {:.1} MB, in {spent:.1} s", takes.values().sum::<i32>(), bytes as f32 / 1e6);
 }

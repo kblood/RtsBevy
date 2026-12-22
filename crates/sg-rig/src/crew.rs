@@ -16,6 +16,8 @@ const OVERTIME: u32 = secs(10);
 const CALLS: i32 = 3 * ONE;
 const FLARE: u32 = secs(12);
 const LIT: i32 = 5 * ONE;
+/// `long_cables`: the hook flies so much further.
+const CABLES: i32 = 3 * ONE;
 /// Without a row in the rules: energy, pause, reach.
 const USUAL: (i32, u32, i32) = (50, HZ, 7 * ONE);
 /// The arm is up for so long after a call.
@@ -93,10 +95,16 @@ fn legs(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) {
     }
 }
 
+/// How far this player's ability reaches, with what has been learnt; for the circle round the unit.
+pub fn reach_of(rules: &Rules, by: &Player, a: Ability) -> i32 {
+    let more = if a == Ability::Hook && by.knows(rules, "long_cables") { CABLES } else { 0 };
+    more + rules.ability(a).map_or(USUAL.2, |r| r.reach)
+}
 fn cast(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId, a: Ability, target: Target) {
     let now = w.tick;
-    let (energy, rest, reach) = rules.ability(a).map_or(USUAL, |r| (r.energy, r.rest, r.reach));
+    let (energy, rest) = rules.ability(a).map_or((USUAL.0, USUAL.1), |r| (r.energy, r.rest));
     let Some(u) = w.units.get(id) else { return };
+    let reach = reach_of(rules, w.player(u.player), a);
     if u.has(Affliction::Stunned, now) || u.rig.rest_until > now || u.busy_until > now {
         return;
     }
@@ -109,7 +117,7 @@ fn cast(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId, a: Abili
     let (at, player, stuck) = (u.at, u.player, u.walk.stuck);
     let to = match (a, target) {
         (Ability::Overtime, _) => {
-            overtime(w, rules, player, at, if reach > 0 { reach } else { CALLS });
+            overtime(w, rules, player, at);
             at
         }
         (Ability::Flare, Target::Place(p)) if in_map(&w.map, p) => {
@@ -180,9 +188,9 @@ fn hook(w: &mut World, rules: &Rules, id: UnitId, t: UnitId) {
         u.rig.hook = Some((t, until));
     }
 }
-fn overtime(w: &mut World, rules: &Rules, by: PlayerId, at: Pos, reach: i32) {
+fn overtime(w: &mut World, rules: &Rules, by: PlayerId, at: Pos) {
     let until = w.tick + OVERTIME;
-    for f in w.around(at, reach) {
+    for f in w.around(at, CALLS) {
         let Some(x) = w.units.get(f) else { continue };
         if x.here() && !w.enemies(by, x.player) && rules.kind(x.kind).size.is_none() {
             w.asks.ail.push((f, Ailment { what: Affliction::Overtime, until, by }));

@@ -178,8 +178,9 @@ def death(t):
     f = ramp(t, .08, .62); s = track(t, (0, 1), (.08, 1.12), (.5, .42), (.7, .20), (1, .16)); w = lerp(1, 1.16, f)
     z = track(t, (0, 0), (.15, .35), (.5, .10), (.62, .22), (.75, 0), (1, 0))
     fizz = 9 * wave(t, 0, 5) * (1 - ramp(t, .4, .7))
-    return merge(base(0), {'ship': move(.1 * f, 0, z + .04 * f) * rx(track(t, (0, 0), (.3, 11), (.5, -12), (.75, -3), (1, -3))) * ry(track(t, (0, 0), (.3, -8), (.7, 17), (.85, 12), (1, 13))),
-        'bag': move(.16 * f, 0, -.10 * f) * ry(fizz * .5 + 6 * f) * rz(fizz), 'bag_f': size(w, 1.0, s * 1.25) * move(.1 * f, .1 * f, -.12 * f), 'bag_m': size(w * 1.08, 1, s), 'bag_b': size(w, 1, s * .9) * move(-.1 * f, 0, -.42 * f),
+    return merge(base(0), {'ship': move(.1 * f, 0, z + .04 * f) * rx(track(t, (0, 0), (.3, 11), (.5, -12), (.75, -3), (1, -3))) * ry(track(t, (0, 0), (.3, -8), (.7, 30), (.85, 24), (1, 26))),
+        'bag': move(1.05 * f, .1 * f, -.42 * f) * ry(fizz * .5 + 12 * f) * rz(fizz + 20 * f),          # slides off and uncovers the barge
+        'bag_f': size(w, 1.0, s * 1.25) * move(.1 * f, .1 * f, -.12 * f), 'bag_m': size(w * 1.08, 1, s), 'bag_b': size(w, 1, s * .9) * move(-.1 * f, 0, -.42 * f),
         'tail': move(.05, .1 * f, -1.15 * f) * rx(track(t, (0, 0), (.6, 20), (.8, -22), (1, -18))) * rz(16 * f), 'prop_l': ry(260 * smooth(t)), 'prop_r': ry(-300 * smooth(t)),
         'pod_l': ry(18 * ramp(t, .55, .7)), 'pod_r': ry(16 * ramp(t, .5, .66)), 'boom': rx(-22 * ramp(t, .4, .66)), 'cable': rx(24 * ramp(t, .4, .66)) * ry(20 * f),
         'claw_l': ry(-50 * ramp(t, .5, .65)), 'claw_r': ry(65 * ramp(t, .5, .65)), 'bomb': move(.25 * f, -.3 * f, -.02), 'skip': move(0, .1, 0) * rx(20 * f) * size(1), 'head': rx(-30 * f),

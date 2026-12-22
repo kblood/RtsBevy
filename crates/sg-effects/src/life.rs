@@ -78,6 +78,17 @@ fn walks(p: &mut Pool, stage: &Stage, u: &Unit, l: &Look, feet: Vec3) {
             }
         });
         p.rate(3.0 + 4.0 * size, |r| water_drop(foot, size, r));
+        p.rate(1.6, |r| Bit {
+            form: Form::Ripple,
+            at: foot + r.disc(size * 0.4) + Vec3::Y * 0.04,
+            life: 1.1,
+            size: 0.2 + 0.4 * size,
+            grow: 0.9 + 1.1 * size,
+            ink: thin(FOAM, 0.35),
+            end: clear(FOAM),
+            add: false,
+            ..Bit::default()
+        });
     } else if stage.is_damp(feet) {
         p.rate(2.0 + 3.0 * size, |r| water_drop(foot, size * 0.7, r));
     } else if l.people == People::Vit {

@@ -87,7 +87,7 @@ def antler(b, at, a, h, r, seed):
     for i in range(n):
         g = rad((i - (n - 1) / 2) * 25 + q.uniform(-5, 5)); l = h * (1.06 - .10 * abs(i - 2) ** 1.3) * q.uniform(.92, 1.06); d = side * sin(g) + up * cos(g); w = r * 1.18; o = .05 * (i % 2)
         pts = [foot, at + d * l * .36 + out * (.24 + o) * oh, at + d * l * .70 + out * (.36 + o) * oh, at + d * l * .93 + out * (.30 + o) * oh, at + d * l * 1.02 + out * (.22 + o) * oh]
-        m.tube(pts, [(w * .8, .12), (w * .95, .11), (w * 1.30, .10), (w * 1.02, .09), (w * .38, .05)], ('#b8324a', '#c93d4c')[i % 2], b, seg=4, up=side * cos(g) - up * sin(g), color2='#ff8573', shade=.12)
+        m.tube(pts, [(w * .8, .12), (w * .95, .11), (w * 1.30, .10), (w * 1.02, .09), (w * .38, .05)], ('#cf5c5c', '#dd6c62')[i % 2], b, seg=4, up=side * cos(g) - up * sin(g), color2='#ffaa94', shade=.12)      # pale, so that a red player's mantle stands out
 for i, (d, h) in enumerate(CO):
     a = F + rad(d); antler(f'c{i}', polar(2.06, a, .42), a, h, .10 + .085 * h, i)
     b = a + rad(19 if i < 3 else -19 if i > 3 else 17)
@@ -136,7 +136,7 @@ def build(t):
 def death(t):
     g = {'water': move(0, 0, -.30 * ramp(t, .3, 1)) * size(1 - .25 * ramp(t, .4, 1), None, 1), 'frill': size(1 + .05 * ramp(t, .2, .8), None, 1 - .85 * ramp(t, .2, .8)) * move(0, 0, -.12 * ramp(t, .2, .8)), 'bed': size(1, None, 1 - .55 * ramp(t, .35, 1))}
     for i, (d, h) in enumerate(CO): a = .10 + .05 * ((i * 3) % 7); k = clamp((t - a) / .45) ** 2; g[f'c{i}'] = lean(F + rad(d + 9 * (i % 3 - 1)), (62 + 6 * (i % 3)) * k) * move(0, 0, -.22 * k) * size(1 - .42 * k)
-    for i in range(5): a = .08 * i; s = bump(t, a, a + .12, a + .26); k = ramp(t, a + .10, a + .30); g[f'e{i}'] = size(1 + .18 * s + .35 * k, None, 1 + .15 * s - .86 * k)
+    for i in range(5): a = .08 * i; s = bump(t, a, a + .12, a + .26); k = ramp(t, a + .10, a + .30); g[f'e{i}'] = size(1 + .18 * s - .12 * k, None, 1 + .15 * s - (.80, .93, .62, .92, .70)[i] * k) * ry((-14, 16, -18, 12, 20)[i] * k)
     k = ramp(t, .1, .35); g['cap'] = rx(50 * k) * move(0, .15 * k, 0); g['baby'] = size(1 - ramp(t, .1, .2)); return merge(calm(0), g)
 m.clip('idle', 4.0, calm); m.clip('work', 3.0, work); m.clip('build', 3.0, build); m.clip('death', 1.5, death)
 m.done()

@@ -61,7 +61,7 @@ pub fn units() -> Vec<Row> {
         flyer("flare", 'F', ["Flare", "Ildfugl"],
             ["Red and yellow. A bird of hot panes that dives and leaves the ground on fire. Workers hate it.",
              "Rød og gul. En fugl af varme ruder, der dykker og sætter ild til jorden. Arbejdere hader den."])
-            .body(Soft, 90, 48, 0).cost(0, 0, 4, 0).pace(450, 70, 10).fused(&["flint", "glint"], &["crucible", "atelier"])
+            .body(Soft, 85, 45, 0).cost(0, 0, 4, 0).pace(450, 70, 10).fused(&["flint", "glint"], &["crucible", "atelier"])
             .arms([w(Fire, 19, 120, 140, 56).plus(Soft, 9).splash(80).air().gives(Burning, 10)]),
         u("viridian", 'V', ["Viridian", "Viridian"],
             ["Yellow and blue. Waters friends with light until they are whole. Enemies in the same light walk as if in honey.",
@@ -96,7 +96,7 @@ pub fn units() -> Vec<Row> {
             ["A church window that left the church. Turns slowly and rains shards on everything, near and high.",
              "Et kirkevindue, der gik ud af kirken. Drejer langsomt og lader det regne med skår på alt, lavt og højt."])
             .body(Huge, 370, 220, 2).cost(375, 230, 8, 110).pace(170, 200, 10).from("basilica", &[])
-            .arms([w(Shard, 27, 550, 110, 52).air().fly(2000).splash(60).jumps(1)]),
+            .arms([w(Shard, 28, 550, 120, 52).air().fly(2000).splash(60).jumps(1)]),
     ]
 }
 

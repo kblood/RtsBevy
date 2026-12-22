@@ -1,6 +1,7 @@
 //! Mending: Torchers, Hoists and Mules bring machines and buildings back to full health for a little salt. Idle Torchers and Hoists do
 //! it by themselves.
 
+use crate::ground::calm;
 use sg_contract::*;
 
 /// One stroke of work every half second.
@@ -82,22 +83,16 @@ fn leave(w: &mut World, id: UnitId) {
     }
 }
 
-fn calm(w: &World, rules: &Rules, u: &Unit) -> bool {
-    w.around(u.at, DANGER)
-        .into_iter()
-        .filter_map(|id| w.units.get(id))
-        .all(|e| e.gone.is_some() || !w.enemies(u.player, e.player) || !w.sees(u.player, e) || rules.kind(e.kind).weapons.is_empty())
-}
 fn stays_with(w: &World, rules: &Rules, id: UnitId, t: UnitId) -> bool {
     let (Some(u), Some(t)) = (w.units.get(id), w.units.get(t)) else { return false };
-    t.at.dist(u.rig.post.unwrap_or(u.at)) <= LEASH + t.radius && calm(w, rules, u)
+    t.at.dist(u.rig.post.unwrap_or(u.at)) <= LEASH + t.radius && calm(w, rules, u, DANGER)
 }
 
 fn look_round(w: &mut World, rules: &Rules, id: UnitId) {
     let Some(u) = w.units.get(id) else { return };
     let post = u.rig.post.unwrap_or(u.at);
     let ready = u.fight.target.is_none() && w.player(u.player).salt >= PURSE && !u.has(Affliction::Stunned, w.tick);
-    let found = if ready && calm(w, rules, u) {
+    let found = if ready && calm(w, rules, u, DANGER) {
         let near = w
             .around(post, LOOK)
             .into_iter()

@@ -185,7 +185,10 @@ pub fn lands(p: &mut Pool, shot: ShotKind, at: Vec3, way: Vec3, splash: f32, ink
         ShotKind::Flak => {
             // Black puffs with a hot heart.
             flash(p, at, FIRE, 0.6);
-            p.burst(7.0, |r| cloud(r, at, r_dir(r) * 1.2, 0.34, [0.07, 0.06, 0.065, 0.75], 1.2));
+            p.burst(7.0, |r| {
+                let way = r_dir(r) * 1.2;
+                cloud(r, at, way, 0.34, [0.07, 0.06, 0.065, 0.75], 1.2)
+            });
             sparks(p, at, Vec3::ZERO, GOLD, 8.0, 5.0);
             p.lamp(at, FIRE, 1.0, 6.0, 0.14);
         }

@@ -35,9 +35,12 @@ pub fn need(w: &World, rules: &Rules, player: PlayerId) -> Vec<Need> {
         let near = all.iter().enumerate().min_by_key(|(_, n)| n.at.dist2(at))?;
         (near.1.at.dist(at) <= HOME_LAND).then_some(near.0)
     };
+    let mut at_field: Vec<FieldId> =
+        w.units.iter().filter(|(_, u)| u.gone.is_none() && u.player == player).filter_map(|(_, u)| field_of(reef, u)).collect();
+    at_field.sort_unstable();
     for (f, x) in w.fields.iter().filter(|(_, x)| x.left > 0) {
         let Some(nr) = whose(&all, x.middle()) else { continue };
-        let here = w.units.iter().filter(|(_, u)| u.gone.is_none() && u.player == player && field_of(reef, u) == Some(f)).count() as i32;
+        let here = (at_field.partition_point(|a| *a <= f) - at_field.partition_point(|a| *a < f)) as i32;
         if x.good == Good::Salt {
             all[nr].salt += here;
             all[nr].salt_most += AT_CRYSTAL;

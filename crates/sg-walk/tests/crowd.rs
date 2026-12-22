@@ -106,3 +106,26 @@ fn a_hunt_round_a_wall_and_a_saved_game() {
     let end = |w: &World| w.units.iter().map(|(_, u)| (u.at, u.walk.way)).collect::<Vec<_>>();
     assert_eq!(end(&w), end(&again));
 }
+
+#[test]
+fn an_attack_arrives_together() {
+    let (mut w, rules) = pass(3);
+    let goal = at(420, 400);
+    let ids: Vec<UnitId> =
+        (0..16).map(|i| put(&mut w, &rules, ["rivet", "skipjack"][i as usize % 2], at(40 + 9 * (i % 4), 60 + 9 * (i / 4)))).collect();
+    let far = |w: &World| ids.iter().filter_map(|id| w.units.get(*id)).map(|u| u.at.dist(goal)).collect::<Vec<_>>();
+    for id in &ids {
+        if let Some(u) = w.units.get_mut(*id) {
+            u.orders = vec![Order::AttackMove(goal)];
+            u.go = Go::To(goal, ONE);
+        }
+    }
+    let mut ticks = 0;
+    while far(&w).into_iter().min().unwrap_or(0) > 8 * ONE && ticks < 900 {
+        run(&mut w, &rules, 1);
+        ticks += 1;
+    }
+    let last = far(&w).into_iter().max().unwrap_or(0) * 10 / ONE;
+    println!("the first is there after {ticks} ticks, the last is {last} tenths away");
+    assert!(last < 170 && ticks < 900);
+}

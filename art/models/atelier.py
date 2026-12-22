@@ -157,7 +157,7 @@ def death(t):
     for i in range(NP):
         a = PA[i]; g = fall(t, .12 + .04 * (i * 5 % 6), .30); p[f'p{i}'] = move(.7 * cos(a) * g, .35 * sin(a) * g, (-2.9, -2.2, -.6, -2.2, -.6, -2.9)[i] * g) * rx(-70 * sin(a) * g) * ry(70 * cos(a) * g) * rz(50 * g)
     g = fall(t, .22, .4); p['roof'] = move(-.55 * g, -.35 * g, -1.75 * g) * rx(58 * g) * ry(-17 * g) * rz(16 * g); s = 1 - .86 * g; p['shed'] = size(1, 1, s)
-    g = fall(t, .16, .46); p['roof_b'] = move(.75 * g, -.95 * g, -.62 * g) * ry(38 * g) * rz(-34 * g)
+    g = fall(t, .16, .46); p['roof_b'] = move(1.35 * g, -1.42 * g, -1.63 * g) * ry(9 * g) * Pose(Quaternion((0, -.774, .633), math.radians(-52 * g)))
     g = fall(t, .30, .4); p['table'] = size(1, 1, 1 - .5 * g) * ry(-6 * g); p['piece'] = move(.5 * g, -.6 * g, -.7 * g) * rx(-80 * -g) * rz(30 * g); p['arm_l'] = ry(50 * g); p['arm_r'] = ry(-60 * g)
     p['rack'] = size(1, 1, 1 - .6 * fall(t, .35, .4)) * rx(-5 * g)
     return merge(swing(0, 1 - g), p)

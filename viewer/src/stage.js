@@ -11,7 +11,7 @@ function crust(flat, bend, far) {
   for (let r = 0; r <= rings; r++) { const row = []; for (let t = 0; t < turns; t++) {
     const d = r ? far * (r / rings) ** 1.9 : 0, a = (t + (r % 2) * .5) / turns * Math.PI * 2, over = Math.max(0, d - flat), j = over ? .05 * Math.min(3, over) : 0, crater = -.28 * Math.exp(-(((d - flat * 2.3) * 1.1) ** 2)) * (.5 + .5 * Math.sin(a * 3 + 1));
     row.push([Math.cos(a) * d + (rnd() - .5) * j * 3, -over * over / (2 * bend) + (rnd() - .5) * j * 1.6 + (over ? crater : 0), Math.sin(a) * d + (rnd() - .5) * j * 3]); } at.push(row); }
-  const face = (...p) => { const l = rnd(); c.setHSL(.03 + l * .05, .16, .70 + l * .075); for (const q of p) { pos.push(...q); col.push(c.r, c.g, c.b); } };
+  const face = (...p) => { const l = Math.hypot(p[0][0], p[0][2]) < flat ? .5 + rnd() * .15 : rnd(); c.setHSL(.045 + l * .03, .13, .69 + l * .08); for (const q of p) { pos.push(...q); col.push(c.r, c.g, c.b); } };
   for (let r = 0; r < rings; r++) for (let t = 0; t < turns; t++) { const n = (t + 1) % turns, [a, b] = [at[r][t], at[r][n]], [d, e] = [at[r + 1][t], at[r + 1][n]]; if (r % 2) { face(a, e, d); face(a, b, e); } else { face(a, b, d); face(b, e, d); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
 }
@@ -20,10 +20,10 @@ export class Stage {
   constructor(canvas) {
     this.canvas = canvas; const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
     r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    const s = this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(30, 1, .05, 900); this.actors = []; this.mode = 'one'; this.yaw = .6; this.pitch = .26; this.zoom = 1; this.at = 0; this.spin = true; this.ticket = 0;
+    const s = this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(30, 1, .05, 900); this.actors = []; this.mode = 'one'; this.yaw = .6; this.pitch = .26; this.zoom = 1; this.at = 0; this.spin = true; this.ticket = 0; this.count = 0;
     const room = new THREE.Scene(); room.add(new THREE.Mesh(new THREE.SphereGeometry(20), new THREE.MeshBasicMaterial({ color: 0x4a4d66, side: THREE.BackSide })));
     for (const [x, y, z, w, c, k] of [[-8, 9, 7, 6, 0xffe2c0, 7], [9, 5, -6, 5, 0x8fb0ff, 3], [0, -9, 0, 12, 0xe8d8d4, .8]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, w, w), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); room.add(m); }
-    const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(room, .05).texture; s.environmentIntensity = .42; pm.dispose();
+    const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(room, .03).texture; s.environmentIntensity = .42; pm.dispose();
     s.add(new THREE.HemisphereLight(0xb9c4ff, 0xd8b8ac, .75)); const key = this.key = new THREE.DirectionalLight(0xffe0bd, 2.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0005; key.shadow.normalBias = .02; key.shadow.radius = 3; s.add(key, key.target);
     this.rim = new THREE.DirectionalLight(0xffffff, 1.5); s.add(this.rim, this.rim.target);
     this.ground = new THREE.Group(); s.add(this.ground); const salt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95, flatShading: true });
@@ -32,18 +32,23 @@ export class Stage {
     for (let i = 0; i < n; i++) { const nest = Math.floor(i / 6), a = nest * 2.4 + .5 + rnd() * .16, d = 3.3 + (nest % 5) * 1.5 + rnd() * .7, over = d - 1.7; o.position.set(Math.cos(a) * d, -over * over / 52 - .06, Math.sin(a) * d); o.rotation.set((rnd() - .5) * 1.1, rnd() * 6, (rnd() - .5) * 1.1); o.scale.setScalar(.5 + rnd() * 1.1); o.updateMatrix(); gem.setMatrixAt(i, o.matrix); }
     gem.castShadow = gem.receiveShadow = true; this.ground.add(gem);
     // the row stands on a level salt flat with a line for each tile of two metres
-    this.flat = new THREE.Group(); const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc9b6b2, roughness: .96 })); floor.receiveShadow = true; this.flat.add(floor);
-    const grid = new THREE.GridHelper(600, 300, 0x8d7a86, 0xa8949a); grid.position.y = .015; grid.material.transparent = true; grid.material.opacity = .5; this.flat.add(grid); s.add(this.flat);
+    this.flat = new THREE.Group(); const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xddcfc8, roughness: .96, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 })); floor.receiveShadow = true; this.flat.add(floor);
+    const grid = new THREE.GridHelper(600, 300, 0x6d5a6c, 0x7d6a78); grid.position.y = .02; grid.material.transparent = true; grid.material.opacity = .5; this.flat.add(grid); s.add(this.flat);
     this.stick = new THREE.Group(); for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.14, 1, .14), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xf4f1ea : 0xc9443a, roughness: .8 })); m.position.y = i + .5; m.castShadow = true; this.stick.add(m); } s.add(this.stick);
-    const stars = new Float32Array(1500); for (let i = 0; i < 1500; i += 3) { const a = rnd() * 6.283, h = rnd() * .9 + .02, w = Math.sqrt(1 - h * h); stars.set([Math.cos(a) * w * 700, h * 700, Math.sin(a) * w * 700], i); }
+    const stars = new Float32Array(1500); for (let i = 0; i < 1500; i += 3) { const a = rnd() * 6.283, h = rnd() * 1.5 - .6, w = Math.sqrt(1 - h * h); stars.set([Math.cos(a) * w * 700, h * 700, Math.sin(a) * w * 700], i); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(stars, 3)); this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff1dc, size: 1.8, sizeAttenuation: false, transparent: true, opacity: .75, fog: false })); s.add(this.stars);
     s.fog = new THREE.Fog(0, 1, 2); this.input(); this.last = 0; new ResizeObserver(() => this.fit()).observe(canvas.parentElement); this.fit();
-    const frame = t => { requestAnimationFrame(frame); const dt = Math.min(.05, (t - this.last) / 1000); this.last = t; if (!document.hidden && this.seen()) this.draw(dt); }; requestAnimationFrame(frame);
+    const frame = t => { requestAnimationFrame(frame); if (this.last && t > this.last) this.pacing(t - this.last); const dt = Math.min(.05, (t - this.last) / 1000); this.last = t; if (!document.hidden && this.seen()) this.draw(dt); }; requestAnimationFrame(frame);
+  }
+  /** On a weak graphics card: fewer dots, then no shadows, instead of jerks. */
+  pacing(ms) {
+    if (ms > 400) return; this.slow = (this.slow ?? 16) * .95 + ms * .05; if (++this.count < 45 || this.slow < 40) return; this.count = 0; this.slow = 16; const now = this.sharp ?? Math.min(2, devicePixelRatio || 1);
+    if (now > .75) { this.sharp = Math.max(.75, now * .7); this.fit(); } else if (this.key.castShadow) this.key.castShadow = false;
   }
   seen() { const r = this.canvas.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; }
   colour(rgb) { TEAM.color.setRGB(...rgb, THREE.SRGBColorSpace); }
   tint(people) { const [sky, rim] = SKY[people] || SKY.all; this.scene.fog.color.setHex(sky); this.rim.color.setHex(rim); }
-  fit() { const b = this.canvas.parentElement.getBoundingClientRect(); if (!b.width) return; this.renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); this.renderer.setSize(b.width, b.height, false); this.camera.aspect = b.width / b.height; this.camera.updateProjectionMatrix(); }
+  fit() { const b = this.canvas.parentElement.getBoundingClientRect(); if (!b.width) return; this.renderer.setPixelRatio(this.sharp ?? Math.min(2, devicePixelRatio || 1)); this.renderer.setSize(b.width, b.height, false); this.camera.aspect = b.width / b.height; this.camera.updateProjectionMatrix(); }
   clear() { for (const a of this.actors) { a.root.removeFromParent(); a.root.position.set(0, 0, 0); a.rate = 1; a.after = null; } this.actors = []; }
 
   async one(id, people, flies) {
@@ -61,9 +66,11 @@ export class Stage {
   }
   light(size, x, y) { const c = this.key.shadow.camera; c.left = c.bottom = -size; c.right = c.top = size; c.near = .1; c.far = size * 8; c.updateProjectionMatrix(); this.key.target.position.set(x, y, 0); this.key.position.set(x - size * 1.5, y + size * 2.6, size * 2.3); this.key.shadow.normalBias = size * .006; this.rim.target.position.set(x, y, 0); this.rim.position.set(x + size * 2, y + size, -size * 2.4); }
   /** Metres seen from left to right in the row, and how far one can go. */
-  span() { const tall = Math.max(...this.actors.map(a => a.high), 2); return Math.max(5, Math.min(this.long * 1.05, tall * 2.1 * this.camera.aspect, 40)) / this.zoom; }
+  span() { const tall = Math.max(...this.actors.map(a => a.high), 2); return Math.max(5, Math.min(this.long * 1.05, tall * 1.5 * this.camera.aspect, 40)) / this.zoom; }
   draw(dt) {
-    if (this.spin && this.mode === 'one' && !this.held) this.yaw += dt * .28; for (const a of this.actors) a.update(dt); const c = this.camera, [a] = this.actors; if (!a) return;
+    if (this.spin && this.mode === 'one' && !this.held) this.yaw += dt * .28; const c = this.camera, [a] = this.actors; if (!a) return;
+    // in a long row only those that are seen move and are drawn
+    const sees = this.mode === 'row' ? this.span() / 2 + 2 : 1e9; for (const b of this.actors) { b.root.visible = Math.abs(b.root.position.x - this.at) < sees + b.wide / 2 || this.mode === 'one'; if (b.root.visible) b.update(dt); }
     if (this.mode === 'one') {
       const h = a.high + this.lift, mid = h * .47, half = Math.tan(c.fov * Math.PI / 360), d = Math.max(h * .66 / half, a.radius * 1.5 / half / Math.min(1.7, c.aspect)) / this.zoom + a.radius * .6;
       if (this.lift) a.root.position.y = this.lift + Math.sin(this.last / 700) * a.high * .03;

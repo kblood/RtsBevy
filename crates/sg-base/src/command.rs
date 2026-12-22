@@ -65,7 +65,8 @@ fn make(w: &mut World, rules: &Rules, out: &mut Vec<Event>, c: &Command, at: Kin
     let mut all = w.own(c);
     all.retain(|id| w.units.get(*id).is_some_and(|u| u.kind == at && u.finished() && !u.rig.packed && u.rig.folding.is_none()));
     if one {
-        let long = |id: &UnitId| w.units.get(*id).map_or(0, |u| if lays(rules, u, &what) { u.brine.eggs.len() } else { u.base.queue.len() });
+        let long =
+            |id: &UnitId| w.units.get(*id).map_or(0, |u| if lays(rules, u, &what) { u.brine.eggs.len() } else { u.base.queue.len() });
         all = all.iter().copied().min_by_key(long).into_iter().collect();
     }
     let mut why = Err(Refusal::Needs);

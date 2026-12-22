@@ -17,11 +17,25 @@ fn march(goals: impl Fn(i32) -> Pos) -> (World, Rules, u32) {
     for (i, id) in ids.iter().enumerate() {
         send(&mut w, *id, Go::To(goals(i as i32), ONE / 4));
     }
-    let mut ticks = 0;
+    let (mut ticks, mut turns, mut steps) = (0, 0, 0);
+    let mut last: Vec<Pos> = vec![Pos::default(); 50];
     while all_there(&w) < 50 && ticks < 1500 {
-        run(&mut w, &rules, 20);
-        ticks += 20;
+        run(&mut w, &rules, 1);
+        ticks += 1;
+        for (old, (_, u)) in last.iter_mut().zip(w.units.iter()) {
+            let s = u.walk.speed;
+            let size = |p: Pos| p.x * p.x + p.y * p.y;
+            if size(s) > 900 && size(*old) > 900 {
+                steps += 1;
+                // More than 60 degrees from one tick to the next.
+                let dot = i64::from(s.x * old.x + s.y * old.y);
+                turns += i32::from(dot < 0 || 4 * dot * dot < i64::from(size(s)) * i64::from(size(*old)));
+            }
+            *old = s;
+        }
     }
+    println!("sharp turns: {turns} in {steps} steps");
+    assert!(turns * 25 < steps, "they dance: {turns} in {steps}");
     run(&mut w, &rules, 60);
     (w, rules, ticks)
 }
@@ -143,8 +157,8 @@ fn in_and_out_of_a_truck() {
 }
 
 #[test]
-fn a_wagon_needs_three_tiles() {
-    for (wide, gets) in [(2, false), (3, true)] {
+fn a_wagon_needs_room() {
+    for (wide, gets) in [(1, false), (2, true), (3, true)] {
         let (mut w, rules) = terrace(wide);
         let yard = put(&mut w, &rules, "yard", at(100, 100));
         if let (Some(size), Some(u)) = (rules.kind(rules.named("yard")).size, w.units.get_mut(yard)) {
@@ -187,8 +201,9 @@ fn four_hundred() {
             w.map[Tile::new(x, y)].blocked = x % 9 < 5;
         }
     }
-    let ids: Vec<UnitId> = (0..400).map(|i| put(&mut w, &rules, MIX[i as usize % 6], at(20 + 20 * (i % 10) + 250 * (i % 2), 20 + 11 * (i / 10)))).collect();
-    let (mut most, mut sum) = (0, 0);
+    let ids: Vec<UnitId> =
+        (0..400).map(|i| put(&mut w, &rules, MIX[i as usize % 6], at(20 + 20 * (i % 10) + 250 * (i % 2), 20 + 11 * (i / 10)))).collect();
+    let mut took: Vec<(u128, u32)> = Vec::new();
     const TICKS: u32 = 400;
     for tick in 0..TICKS {
         if tick % 100 == 0 {
@@ -200,12 +215,12 @@ fn four_hundred() {
         w.begin();
         let from = std::time::Instant::now();
         sg_walk::step(&mut w, &rules, &mut Vec::new());
-        let took = from.elapsed().as_micros();
+        took.push((from.elapsed().as_micros(), tick));
         w.end(&rules);
-        most = most.max(took);
-        sum += took;
     }
-    println!("400 units: {} us a tick, at most {most}", sum / u128::from(TICKS));
+    took.sort_unstable();
+    println!("400 units, longest ticks: {:?}", &took[395..]);
+    println!("400 units: {} us a tick", took.iter().map(|t| t.0).sum::<u128>() / u128::from(TICKS));
     let mut large = Map::new(128, 128);
     large.tiles().for_each(|t| large[t].blocked = t.x % 16 == 7 && t.y % 32 > 3);
     let w = World { map: large, ..World::default() };

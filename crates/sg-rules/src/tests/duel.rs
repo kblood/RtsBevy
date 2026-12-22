@@ -77,7 +77,8 @@ pub fn duel(r: &Rules, a: &str, b: &str) -> i32 {
                     let d = (target.dist(all[j].at) - foe.radius).max(0);
                     // Beside the line: the area of the triangle over its base.
                     let (x, y, u, v) = (target.x - from.x, target.y - from.y, all[j].at.x - from.x, all[j].at.y - from.y);
-                    let beside = ((i64::from(x) * i64::from(v) - i64::from(y) * i64::from(u)).abs() / i64::from(from.dist(target).max(1))) as i32;
+                    let beside =
+                        ((i64::from(x) * i64::from(v) - i64::from(y) * i64::from(u)).abs() / i64::from(from.dist(target).max(1))) as i32;
                     if w.line && beside <= foe.radius && from.dist(all[j].at) <= w.reach + k.radius + foe.radius {
                         hits.push((j, full));
                     } else if w.splash > 0 && d <= w.splash {
@@ -104,7 +105,9 @@ pub fn duel(r: &Rules, a: &str, b: &str) -> i32 {
                 let crowd = |j: usize| {
                     let round = 6 * (k.radius + foe.radius) / (2 * k.radius);
                     let close = all.iter().enumerate();
-                    close.filter(|(n, o)| *n != i && o.side == me && o.hp > 0 && o.at.dist(all[j].at) < k.radius + foe.radius + ONE / 3).count()
+                    close
+                        .filter(|(n, o)| *n != i && o.side == me && o.hp > 0 && o.at.dist(all[j].at) < k.radius + foe.radius + ONE / 3)
+                        .count()
                         < round as usize
                 };
                 let to = near.iter().find(|x| crowd(x.1)).unwrap_or(&near[0]).1;
@@ -158,7 +161,13 @@ fn row(r: &Rules, id: KindId) -> String {
     let time = if k.time > 0 { format!("{} s", k.time / HZ) } else { "fused".to_owned() };
     let what = k.size.map_or(format!("{:?}", k.body), |s| format!("{}x{}", s.0, s.1));
     let needs = k.needs.iter().map(|n| r.kind(*n).name[0]).collect::<Vec<_>>().join(", ");
-    format!("| {} | {salt} / {glow}{each} | {} | {time} | {what} | {hp} | {} | {arms} | {} | {needs} |", k.name[0], k.room, k.armour, if k.speed > 0 { tenths((k.speed * 10 * HZ as i32 + ONE / 2) / ONE) } else { "-".to_owned() })
+    format!(
+        "| {} | {salt} / {glow}{each} | {} | {time} | {what} | {hp} | {} | {arms} | {} | {needs} |",
+        k.name[0],
+        k.room,
+        k.armour,
+        if k.speed > 0 { tenths((k.speed * 10 * HZ as i32 + ONE / 2) / ONE) } else { "-".to_owned() }
+    )
 }
 
 /// The net of counters: the first beats the second for the same price, by at least 15 % of it.
@@ -222,7 +231,9 @@ fn table() {
     let r = rules();
     for p in People::ALL {
         println!("\n### {p:?}\n");
-        println!("| | Salt / Glow | Room | Time | Body | Health | Armour | Damage a second, reach | Speed | Needs |\n|---|---|---|---|---|---|---|---|---|---|");
+        println!(
+            "| | Salt / Glow | Room | Time | Body | Health | Armour | Damage a second, reach | Speed | Needs |\n|---|---|---|---|---|---|---|---|---|---|"
+        );
         r.ids().filter(|id| r.kind(*id).people == p).for_each(|id| println!("{}", row(&r, id)));
     }
     for (rows, cols) in [(0, 1), (0, 2), (1, 2)] {

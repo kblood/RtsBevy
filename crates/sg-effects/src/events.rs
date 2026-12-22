@@ -138,7 +138,10 @@ fn one(fx: &mut Effects, stage: &Stage, bones: &mut Bones, e: &Event, way: &mut 
                 let p = &mut fx.pool;
                 p.floor = stage.ground(at);
                 hits::ring_of_dust(p, at, wide * 1.4, DUST);
-                p.burst(10.0 + 4.0 * wide, |r| puff(r, at + r.disc(wide) + Vec3::Y * 0.6, 1.8, [0.92, 0.92, 0.95, 0.45]));
+                p.burst(10.0 + 4.0 * wide, |r| {
+                    let from = at + r.disc(wide) + Vec3::Y * 0.6;
+                    puff(r, from, 1.8, [0.92, 0.92, 0.95, 0.45])
+                });
                 p.shake(at, 0.05 * wide);
             }
         }
@@ -331,10 +334,10 @@ fn at_once(fx: &mut Effects, stage: &Stage, bones: &mut Bones, unit: UnitId, act
         }
         _ if shooter(stage, unit).is_none() => {}
         ShotKind::Flame => {
-            fx.flows.push(Flow { to, unit: Some(unit), kind: u.kind, ink, ..Flow::new(Flowing::Cone, from, 1.0, 0.45) });
+            fx.flows.push(Flow { to, unit: Some(unit), kind: u.kind, ..Flow::new(Flowing::Cone, from, 1.0, 0.45) });
         }
         ShotKind::Fire => {
-            fx.flows.push(Flow { to, unit: Some(unit), kind: u.kind, ink, ..Flow::new(Flowing::Whirl, stage.feet(u), reach, 0.4) });
+            fx.flows.push(Flow { to, unit: Some(unit), kind: u.kind, ..Flow::new(Flowing::Whirl, stage.feet(u), reach, 0.4) });
         }
         ShotKind::Sting | ShotKind::Spines | ShotKind::Nail | ShotKind::Shard => {
             // Too fast for a body of its own: a few streaks along its way.

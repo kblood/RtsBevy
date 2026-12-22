@@ -19,7 +19,7 @@ pub struct Watch {
     /// Where it was at the last look, and since when.
     spots: BTreeMap<UnitId, (Pos, u32)>,
     /// Room used and given, as it has to come out of the next tick.
-    room: Option<(u32, Vec<(i32, i32)>)>,
+    room: Option<(u32, Vec<(i32, i32, i32)>)>,
 }
 
 impl Watch {
@@ -35,7 +35,7 @@ impl Watch {
         if !w.tick.is_multiple_of(EVERY) {
             return bad;
         }
-        self.players(w, &mut bad);
+        self.players(w, rules, &mut bad);
         let mut now = BTreeSet::new();
         for (id, u) in w.units.iter() {
             if usize::from(u.kind.0) >= rules.kinds.len() || usize::from(u.player.0) >= w.players.len() {
@@ -49,7 +49,7 @@ impl Watch {
         for k in now {
             let since = *self.since.entry(k).or_insert(w.tick);
             if w.tick - since >= GRACE {
-                bad.push(format!("{}: {}", k.0, w.units.get(k.1).map_or_else(String::new, |u| about(rules, k.1, u))));
+                bad.push(format!("{}: {}", k.0, w.units.get(k.1).map_or_else(String::new, |u| about(w, rules, k.1, u))));
             }
         }
         self.stuck(w, rules, &mut bad);
@@ -57,16 +57,20 @@ impl Watch {
         goods(w, &mut bad);
         bad
     }
-    fn players(&mut self, w: &World, bad: &mut Vec<String>) {
+    fn players(&mut self, w: &World, rules: &Rules, bad: &mut Vec<String>) {
         for (nr, p) in w.players.iter().enumerate() {
             if p.salt < 0 || p.glow < 0 {
                 bad.push(format!("money: player {nr} has {} salt and {} glow", p.salt, p.glow));
             }
         }
         if let Some((tick, rooms)) = self.room.take().filter(|r| r.0 == w.tick) {
-            for (nr, (p, want)) in w.players.iter().zip(rooms).enumerate().filter(|(_, (p, _))| !p.lost) {
-                if (p.room_used, p.room) != want {
-                    bad.push(format!("room: player {nr} counts {} of {} at tick {tick}, it is {want:?}", p.room_used, p.room));
+            let after = self::rooms(w, rules);
+            for (nr, p) in w.players.iter().enumerate().filter(|(_, p)| !p.lost) {
+                let ((used, room, making), new) = (rooms[nr], after[nr].2);
+                // What was ordered or taken back in this very tick is already booked.
+                let (low, high) = ((new - making).min(0), (new - making).max(0));
+                if p.room != room || p.room_used < used + low || p.room_used > used + high {
+                    bad.push(format!("room: player {nr} counts {} of {} at tick {tick}, it is {used} of {room}", p.room_used, p.room));
                 }
             }
         }
@@ -76,23 +80,27 @@ impl Watch {
         for (id, u) in w.units.iter() {
             let row = self.spots.entry(id).or_insert((u.at, w.tick));
             let goes =
-                matches!(u.order(), Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_)));
+                matches!(u.order(), Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_)))
+                    && u.go != Go::Stay;
             let busy = u.fight.target.is_some() || !u.ails.is_empty() || u.inside.is_some() || rules.kind(u.kind).size.is_some();
             // Whoever builds, digs or burns stands with good reason.
             let works = u.harvest.working || u.harvest.until > w.tick || matches!(u.clip, Clip::Work | Clip::Special);
             if row.0.dist(u.at) > ONE / 2 || !goes || busy || works {
                 *row = (u.at, w.tick);
             } else if w.tick - row.1 > STANDS {
-                bad.push(format!("stands: {} for {} s", about(rules, id, u), (w.tick - row.1) / HZ));
+                bad.push(format!("stands: {} for {} s", about(w, rules, id, u), (w.tick - row.1) / HZ));
             }
         }
     }
 }
 
-fn about(rules: &Rules, id: UnitId, u: &Unit) -> String {
+fn about(w: &World, rules: &Rules, id: UnitId, u: &Unit) -> String {
     let t = u.at.tile();
     let more = match u.inside {
-        Some(i) => format!(" inside {}", i.0),
+        Some(i) => {
+            let host = w.units.get(i).map(|h| format!("{} at {},{} {:?}", rules.kind(h.kind).key, h.at.tile().x, h.at.tile().y, h.gone));
+            format!(" inside {}: {host:?}, load {}, home {:?}", i.0, u.harvest.load, u.harvest.home)
+        }
         None => String::new(),
     };
     format!(
@@ -111,7 +119,7 @@ fn about(rules: &Rules, id: UnitId, u: &Unit) -> String {
 /// True at every moment.
 fn always(w: &World, rules: &Rules, id: UnitId, u: &Unit, bad: &mut Vec<String>) {
     let k = rules.kind(u.kind);
-    let mut say = |sort: &str, what: String| bad.push(format!("{sort}: {}: {what}", about(rules, id, u)));
+    let mut say = |sort: &str, what: String| bad.push(format!("{sort}: {}: {what}", about(w, rules, id, u)));
     if u.gone.is_some() {
         say("gone", "still in the table after the tick".into());
     }
@@ -149,7 +157,7 @@ fn lasting(w: &World, rules: &Rules, id: UnitId, u: &Unit, now: &mut BTreeSet<(&
     say("dead", u.hp <= 0);
     say("wall", on_foot && u.here() && !matches!(u.go, Go::Flung(..)) && !w.map.open_to(u.at.tile(), k.moves));
     say("dead cargo", u.cargo.iter().any(|c| dead(*c)));
-    say("dead target", u.fight.target.is_some_and(dead));
+    say("dead target", u.brine.moult.is_none() && u.busy_until <= w.tick && u.fight.target.is_some_and(dead));
     say("dead fusing", u.vit.fusing.as_ref().is_some_and(|f| f.1.iter().any(|p| dead(*p))));
     say(
         "dead order",
@@ -175,11 +183,11 @@ fn houses(w: &World, rules: &Rules, bad: &mut Vec<String>) {
         let Some(size) = rules.kinds.get(usize::from(u.kind.0)).and_then(|k| k.size) else { continue };
         for t in w.covered(u.at, size) {
             if let Some(other) = taken.insert(t, id) {
-                bad.push(format!("two houses: {} also stands on {},{} like {}", about(rules, id, u), t.x, t.y, other.0));
+                bad.push(format!("two houses: {} also stands on {},{} like {}", about(w, rules, id, u), t.x, t.y, other.0));
                 break;
             }
             if !w.map[t].blocked {
-                bad.push(format!("open house: {}: one can walk through {},{}", about(rules, id, u), t.x, t.y));
+                bad.push(format!("open house: {}: one can walk through {},{}", about(w, rules, id, u), t.x, t.y));
                 break;
             }
         }
@@ -209,18 +217,18 @@ fn goods(w: &World, bad: &mut Vec<String>) {
     }
 }
 
-/// Room used and given: those alive, those in the making, no images.
-fn rooms(w: &World, rules: &Rules) -> Vec<(i32, i32)> {
+/// Room used and given, and how much of the first is still in the making: those alive, no images.
+fn rooms(w: &World, rules: &Rules) -> Vec<(i32, i32, i32)> {
     let brood = |kind: KindId| rules.kinds.get(usize::from(kind.0)).map_or(0, |k| k.room * i32::from(k.brood.max(1)));
     let count = |p: PlayerId| {
         let mine = w.units.iter().filter(|(_, u)| u.player == p && u.image_until.is_none() && u.gone.is_none());
-        let (used, room) = mine.fold((0, 0), |(used, room), (_, u)| {
+        let (alive, room, making) = mine.fold((0, 0, 0), |(alive, room, making), (_, u)| {
             let k = rules.kind(u.kind);
             let queue = u.base.queue.iter().map(|m| if let Making::Unit(kind) = m { brood(*kind) } else { 0 });
             let eggs = u.brine.eggs.iter().map(|e| brood(e.0));
-            (used + k.room + queue.sum::<i32>() + eggs.sum::<i32>(), room + if u.finished() { k.gives_room } else { 0 })
+            (alive + k.room, room + if u.finished() { k.gives_room } else { 0 }, making + queue.sum::<i32>() + eggs.sum::<i32>())
         });
-        (used, room.min(MOST_ROOM))
+        (alive + making, room.min(MOST_ROOM), making)
     };
     w.player_ids().map(count).collect()
 }

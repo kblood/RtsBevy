@@ -29,7 +29,7 @@ pub fn units() -> Vec<Row> {
         u("snapper", 'S', ["Snapper", "Pistolreje"],
             ["Snaps its claw so hard that the air breaks. Cracks shells, glass and engine hoods, and shoots at flyers.",
              "Smækker med kloen, så luften går i stykker. Knækker skaller, glas og kølerhjelme og skyder på flyvere."])
-            .body(Soft, 85, 0, 0).cost(75, 0, 2, 18).pace(255, 45, 9).from("broodpool", &[])
+            .body(Soft, 88, 0, 0).cost(75, 0, 2, 18).pace(255, 45, 9).from("broodpool", &[])
             .arms([w(Bubble, 10, 450, 110, 36).plus(Hard, 7).air().fly(1300)]),
         u("urchin", 'U', ["Urchin", "Søpindsvin"],
             ["Rolls up to you, looks at you with both eyes, and bursts. It means it kindly. Aim it at crowds.",
@@ -89,7 +89,7 @@ pub fn units() -> Vec<Row> {
             ["Glides in, turns once on the spot, is gone. The tail does the talking, on the ground and in the air.",
              "Glider ind, drejer én gang på stedet, er væk. Halen fører ordet, på jorden og i luften."])
             .body(Soft, 130, 0, 0).cost(125, 30, 3, 26).pace(450, 80, 10).from("driftnest", &[])
-            .arms([w(Sting, 16, 150, 110, 50).plus(Hard, 5).air().splash(80)])
+            .arms([w(Sting, 16, 150, 110, 50).plus(Soft, 7).air().splash(80)])
             .moves(Flies),
         u("lantern", 'L', ["Lantern", "Lygtegople"],
             ["Whoever stands in her light feels better and hides worse. Carries four in her arms, gently.",
