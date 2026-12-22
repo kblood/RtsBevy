@@ -153,10 +153,12 @@ impl Coast {
         self.base(natural, 0, Side::W);
         let x = h.0 + self.d.between(1, 5);
         self.ramp((x, h.1 + 16), (x + 5, h.1 + 20), Side::N);
-        // A shoulder of rock that makes the second base easier to hold.
+        h
+    }
+    /// A shoulder of rock that makes the second base easier to hold.
+    fn shoulder(&mut self, natural: At) {
         let y = natural.1 + self.d.between(-3, 3);
         self.blob((natural.0 + 14, y), (2, 4), Rock);
-        h
     }
     /// A beach below the plateau that only swimmers and flyers reach, with a narrow way up. The sea lies north of it.
     fn landing(&mut self, h: At) {
@@ -183,6 +185,7 @@ impl Coast {
         let (natural, third, knoll) = (self.near((16, 48), 1), self.near((53, 23), 2), self.near((34, 63), 1));
         self.tidal_middle(0);
         let h = self.corner(natural);
+        self.shoulder(natural);
         self.base(third, 0, Side::N);
         if self.d.chance(600) {
             self.blob(knoll, (11, 9), Land(1));
@@ -208,6 +211,7 @@ impl Coast {
         }
         let (natural, third, fourth) = (self.near((16, 46), 1), self.near((52, 17), 2), (12, 70 + self.d.between(-1, 1)));
         self.corner(natural);
+        self.shoulder(natural);
         self.base(third, 0, Side::N);
         self.base(fourth, 0, Side::W);
         let ear = self.near((40, 32), 2);
@@ -268,8 +272,8 @@ impl Coast {
         match from + self.d.below(3 - from) {
             0 => {
                 // Two pans and a dry ridge between them.
-                let (pan, arm) = (self.near((m - 9, m - 7), 1), self.near((31, 31), 1));
-                let r = (self.d.between(8, 10), self.d.between(6, 8));
+                let (pan, arm) = (self.near((m - 6, m - 9), 1), self.near((37, 31), 1));
+                let r = (self.d.between(7, 9), self.d.between(5, 7));
                 self.band(&[pan, arm], 3, Basin);
                 self.blob(pan, r, Basin);
             }
@@ -305,10 +309,11 @@ impl Coast {
         self.p.round((m, m), (3, 3), 0, Rock);
         let natural = self.near((16, 52), 1);
         self.corner(natural);
+        self.shoulder(natural);
         let third = self.near((31, 69), 1);
         self.base(third, 0, Side::Sw);
         self.rich_knoll();
-        let x = 33 + self.d.between(-3, 2);
+        let x = 25 + self.d.between(-1, 1);
         for paint in [Land(0), Free] {
             self.rect((x, 76), (x + 4, 91), paint);
         }
@@ -324,15 +329,14 @@ impl Coast {
         for at in [(m - 5, m - 2), (m - 5, m), (m - 4, m + 2)] {
             self.p.crystal(at, 2000);
         }
-        let (bay, tip) = (self.near((6, 79), 1), self.near((29, 78), 2));
+        let (bay, tip) = (self.near((6, 78), 1), (17, 77 + self.d.between(-1, 1)));
         self.blob(bay, (17, 9), Basin);
         self.water(&[bay, tip], 3, 2);
         self.blob(bay, (14, 7), Deep);
-        let creek = self.near((41, 74), 1);
-        self.band(&[tip, creek], 2, Basin);
         let natural = self.near((16, 52), 1);
         self.corner(natural);
-        let third = self.near((45, 42), 1);
+        self.shoulder(natural);
+        let third = self.near((50, 39), 1);
         if self.d.chance(500) {
             self.blob(third, (11, 9), Land(1));
             self.base(third, 1, Side::Nw);
@@ -354,6 +358,7 @@ impl Coast {
         self.p.round((m, m), (isle, isle), 2, Rock);
         let natural = self.near((16, 52), 1);
         self.corner(natural);
+        self.shoulder(natural);
         let third = self.near((35, 64), 1);
         self.base(third, 0, Side::W);
         self.rich_knoll();
@@ -364,13 +369,13 @@ impl Coast {
     }
     /// Four rich crystals over the way to the middle: by the ramp, or over the cliff for those who climb.
     fn rich_knoll(&mut self) {
-        let k = self.near((42, 40), 1);
-        self.blob(k, (9, 8), Land(1));
-        for (dx, dy) in [(-2, -4), (-1, -5), (1, -5), (2, -4)] {
+        let k = self.near((46, 38), 1);
+        self.blob(k, (7, 6), Land(1));
+        for (dx, dy) in [(-3, -2), (-1, -3), (1, -3), (3, -2)] {
             let at = self.lay((k.0 + dx, k.1 + dy), 1);
             self.p.crystal(at, 2000);
         }
-        self.ramp((k.0 - 2, k.1 + 7), (k.0 + 1, k.1 + 10), Side::N);
+        self.ramp((k.0 - 2, k.1 + 6), (k.0 + 1, k.1 + 8), Side::N);
     }
 
     // --- Crags and pools on open ground, all lying the same way, as if one tide had made them.
