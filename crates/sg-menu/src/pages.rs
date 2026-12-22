@@ -76,6 +76,9 @@ pub fn label_on(c: &mut Canvas, a: Area, label: &str, sign: &str, scale: i32, st
             x = a.x + 19;
         }
     }
+    if label.is_empty() {
+        return;
+    }
     let ink = match state {
         State::Off => look::QUIET,
         State::Lit | State::On => look::SAND_LIGHT,
@@ -83,7 +86,7 @@ pub fn label_on(c: &mut Canvas, a: Area, label: &str, sign: &str, scale: i32, st
     };
     let room = a.x + a.w - 5 - x;
     // What does not fit in large letters is written in small ones.
-    let scale = if width(label) * scale <= room { scale } else { 1 };
+    let scale = if width(label) * scale <= room && a.h >= 20 { scale } else { 1 };
     let label = cut(label, room / scale);
     let x = if sign.is_empty() { a.x + (a.w - width(&label) * scale) / 2 } else { x };
     look::carved(c, x, a.y + (a.h - 7 * scale) / 2, &label, scale, ink);

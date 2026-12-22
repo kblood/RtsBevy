@@ -33,8 +33,12 @@ pub fn works_at(u: &Unit) -> Option<FieldId> {
         _ => None,
     }
 }
+/// A Reef has no order: it sits there until the crystal is empty.
+pub fn sits_at(e: &Eyes, u: &Unit) -> Option<FieldId> {
+    if e.is(u, "reef") { u.harvest.field.or(works_at(u)) } else { None }
+}
 fn at_field(e: &Eyes, f: FieldId) -> usize {
-    e.mine.iter().filter(|(_, u)| works_at(u) == Some(f)).count()
+    e.mine.iter().filter(|(_, u)| works_at(u) == Some(f) || sits_at(e, u) == Some(f)).count()
 }
 fn on_salt(e: &Eyes, u: &Unit) -> bool {
     works_at(u).and_then(|f| e.w.fields.get(f)).is_some_and(|f| f.good == Good::Salt)

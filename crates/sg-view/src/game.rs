@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use std::path::PathBuf;
 use sg_contract::{Command, Event, HZ, KindId, Known, Map, Player, PlayerId, Rules, Setup, Tile, Unit, UnitId, What};
 use sg_rules::Sheet;
+use sg_story::{Say, Tale};
 
 /// Everybody reads it. Written only here and through [`Game::order`].
 #[derive(Resource)]
@@ -18,6 +19,10 @@ pub struct Game {
     pub all_seeing: bool,
     /// What happened in the ticks of this frame, in order.
     pub events: Vec<Event>,
+    /// A lesson or chapter; `None` in every other game.
+    pub tale: Option<Tale>,
+    /// What it said in the ticks of this frame; its orders are already in the queue.
+    pub says: Vec<Say>,
     /// 0 to 1: how far the time of the picture is between the last tick and the next, for [`crate::between`].
     pub part: f32,
     /// Hundredths: 0 stands still (orders are carried out when it goes on), 50, 100, 200, 300.
@@ -42,6 +47,8 @@ impl Game {
             me: PlayerId(0),
             all_seeing: false,
             events: Vec::new(),
+            tale: None,
+            says: Vec::new(),
             part: 0.0,
             speed: 100,
             round: 0,
@@ -81,10 +88,12 @@ impl Game {
     pub fn sheet(&self, kind: KindId) -> Option<&Sheet> {
         self.sheets.get(usize::from(kind.0))?.as_ref()
     }
-    fn begin(&mut self, sim: sg_contract::World) {
+    fn begin(&mut self, sim: sg_contract::World, tale: Option<Tale>) {
         self.level.clone_from(&sim.level);
         self.sim = sim;
+        self.tale = tale;
         self.events.clear();
+        self.says.clear();
         self.played.clear();
         (self.part, self.ahead, self.speed) = (0.0, 0.0, 100);
         self.round += 1;
@@ -107,6 +116,9 @@ pub fn in_game(mode: Res<Mode>) -> bool {
 
 #[derive(Message, Clone, Debug)]
 pub struct StartGame(pub Setup);
+/// Key of a lesson or chapter of `sg-story`, and the number of the game.
+#[derive(Message, Clone, Copy, Debug)]
+pub struct StartChapter(pub &'static str, pub u64);
 /// Slots 0 to 9; 0 is the quick save.
 #[derive(Message, Clone, Copy, Debug)]
 pub struct SaveGame(pub u8);
@@ -125,6 +137,10 @@ impl Folder {
     pub fn slot(&self, nr: u8) -> Option<PathBuf> {
         Some(self.0.as_ref()?.join(format!("save-{nr}.json")))
     }
+    /// How far the chapter is, beside the world. Not there for other games.
+    fn tale(&self, nr: u8) -> Option<PathBuf> {
+        Some(self.0.as_ref()?.join(format!("save-{nr}.tale.json")))
+    }
 }
 
 pub(crate) fn manage(
@@ -132,6 +148,7 @@ pub(crate) fn manage(
     mut mode: ResMut<Mode>,
     folder: Res<Folder>,
     mut start: MessageReader<StartGame>,
+    mut chapter: MessageReader<StartChapter>,
     mut save: MessageReader<SaveGame>,
     mut load: MessageReader<LoadGame>,
     mut quit: MessageReader<QuitToTitle>,
@@ -141,7 +158,13 @@ pub(crate) fn manage(
         let sim = sg_maps::start(&s.0, &game.rules);
         // Nobody at the screen: a game of computers to look at.
         game.all_seeing = s.0.seats.iter().all(|s| s.computer.is_some());
-        game.begin(sim);
+        game.begin(sim, None);
+        *mode = Mode::Play;
+    }
+    for StartChapter(key, seed) in chapter.read() {
+        let Some((sim, tale)) = sg_story::begin(key, *seed, &game.rules) else { continue };
+        game.all_seeing = false;
+        game.begin(sim, Some(tale));
         *mode = Mode::Play;
     }
     for s in save.read() {
@@ -149,13 +172,21 @@ pub(crate) fn manage(
             let _ = file.parent().map(std::fs::create_dir_all);
             std::fs::write(file, sg_maps::save(&game.sim)).is_ok()
         });
+        if let Some(file) = folder.tale(s.0).filter(|_| done) {
+            // An old one must not tell its story in another game.
+            let _ = match game.tale.as_ref().and_then(|t| serde_json::to_vec(t).ok()) {
+                Some(tale) => std::fs::write(file, tale),
+                None => std::fs::remove_file(file),
+            };
+        }
         notice.write(Notice(if done { "notice.saved" } else { "notice.save-failed" }.into()));
     }
     for l in load.read() {
         let read = folder.slot(l.0).and_then(|f| std::fs::read(f).ok()).ok_or(String::new()).and_then(|b| sg_maps::load(&b));
         match read {
             Ok(sim) => {
-                game.begin(sim);
+                let tale = folder.tale(l.0).and_then(|f| std::fs::read(f).ok()).and_then(|b| serde_json::from_slice(&b).ok());
+                game.begin(sim, tale);
                 *mode = Mode::Play;
             }
             Err(_) => {
@@ -172,13 +203,25 @@ pub(crate) fn manage(
 pub(crate) fn tick(mut game: ResMut<Game>, mut mode: ResMut<Mode>, time: Res<Time>) {
     let game = &mut *game;
     game.events.clear();
+    game.says.clear();
     if *mode != Mode::Play {
         return;
     }
     game.ahead += time.delta_secs().min(0.15) * game.speed as f32 / 100.0 * HZ as f32;
     while game.ahead >= 1.0 {
         game.ahead -= 1.0;
-        game.events.extend(sg_sim::step(&mut game.sim, &game.rules));
+        let events = sg_sim::step(&mut game.sim, &game.rules);
+        let says = game.tale.as_mut().map(|t| t.watch(&game.sim, &game.rules, &events)).unwrap_or_default();
+        for say in says {
+            match say {
+                Say::Order(command) => {
+                    game.played.push(command.clone());
+                    game.sim.queue.push(command);
+                }
+                say => game.says.push(say),
+            }
+        }
+        game.events.extend(events);
     }
     game.part = game.ahead;
     if game.sim.over.is_some() {

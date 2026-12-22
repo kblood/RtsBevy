@@ -1,7 +1,7 @@
 //! Small things on the ground by `Cell::decor`, and rubble under the cliffs. All of it goes into the mesh of its chunk.
 
 use crate::land::Land;
-use crate::look::{BED, blend, chalk, hash, outside, smooth};
+use crate::look::{BED, blend, chalk, grown, hash, outside, smooth};
 use bevy::math::{Quat, Vec3};
 use sg_contract::Ground;
 use sg_maps::decor;
@@ -67,6 +67,10 @@ pub fn tile(land: &Land, x: i32, z: i32, solid: &mut Shape) {
     }
     if lot.cell.ground == Ground::Land && !lot.cell.ramp && !lot.cell.blocked {
         rubble(land, x, z, &mut s, &mut luck, &on);
+        // Where the sand is painted green something grows, whatever the map says.
+        if lot.decor() == decor::NONE && !lot.cell.keep_free && luck.next() < 0.8 * grown(middle.x, middle.z, lot.cell.level) {
+            grass(&mut s, &mut luck, &on);
+        }
     }
     if s.is_empty() {
         return;
@@ -112,7 +116,7 @@ fn grass(s: &mut Shape, luck: &mut Luck, on: &impl Fn(Vec3) -> Vec3) {
     let (low, high) = (ink(0x6F7F45), luck.pick(&[0xBFC07A, 0xD9C883, 0xA9B878, 0xE0B98A]));
     for _ in 0..luck.count(2, 4) {
         let off = luck.way() * luck.between(0.0, 0.8);
-        let (at, big) = (on(off), luck.between(0.75, 1.35));
+        let (at, big) = (on(off), luck.between(0.95, 1.7));
         for _ in 0..luck.count(6, 9) {
             let way = luck.way();
             let tip = at + way * luck.between(0.12, 0.34) * big + Vec3::Y * luck.between(0.28, 0.55) * big;

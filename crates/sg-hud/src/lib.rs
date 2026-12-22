@@ -2,7 +2,7 @@
 //!
 //! The boards themselves are drawn by `sg_canvas::panels`, which knows neither the engine nor the game. Here: `make` fills them with
 //! what the game says, `panes` turns them into sprites and lays them out, `log` keeps messages, `chart` draws the map, `clicks` says
-//! what a button does. A board is drawn again only when what it shows has changed.
+//! what a button does, `story` shows lessons and chapters. A board is drawn again only when what it shows has changed.
 //!
 //! Owner: lane `hud`. Letters come from `sg-control` as `CardKey`; the button with that letter is pressed.
 
@@ -14,6 +14,7 @@ mod desk;
 mod log;
 mod make;
 mod panes;
+mod story;
 mod words;
 
 use bevy::prelude::*;

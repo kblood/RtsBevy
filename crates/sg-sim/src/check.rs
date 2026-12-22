@@ -67,9 +67,8 @@ impl Watch {
             let after = self::rooms(w, rules);
             for (nr, p) in w.players.iter().enumerate().filter(|(_, p)| !p.lost) {
                 let ((used, room, making), new) = (rooms[nr], after[nr].2);
-                // What was ordered or taken back in this very tick is already booked.
-                let (low, high) = ((new - making).min(0), (new - making).max(0));
-                if p.room != room || p.room_used < used + low || p.room_used > used + high {
+                // What was ordered, hatched or taken back in this very tick is already booked.
+                if p.room != room || p.room_used < used - making || p.room_used > used + new {
                     bad.push(format!("room: player {nr} counts {} of {} at tick {tick}, it is {used} of {room}", p.room_used, p.room));
                 }
             }

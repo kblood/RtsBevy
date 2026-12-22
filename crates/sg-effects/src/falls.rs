@@ -65,9 +65,11 @@ pub fn fell(fx: &mut Effects, kind: KindId, at: Vec3, turn: f32, age: u8, wet: b
         }
         People::Vit => {
             flash(p, chest, l.ink(), 0.7 + size * 0.5);
-            panes(p, chest, 12.0 + 11.0 * size, l.inks, 2.6 + size * 0.5, 0.1 + 0.035 * size);
+            panes(p, chest, 16.0 + 13.0 * size, l.inks, 3.4 + size * 0.6, 0.12 + 0.04 * size);
             glitter(p, chest, size * 0.6, 8.0 + 4.0 * size, l.ink());
-            shock(p, at, 0.8 + size * 0.7, l.ink());
+            if size > 1.2 {
+                shock(p, at, 0.8 + size * 0.7, l.ink());
+            }
             p.lamp(chest, l.ink(), 1.0 + size * 0.4, 4.0 + size * 2.0, 0.4);
             if size > 2.0 {
                 p.shake(at, 0.22);

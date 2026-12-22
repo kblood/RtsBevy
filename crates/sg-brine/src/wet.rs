@@ -4,6 +4,8 @@ use sg_contract::*;
 
 /// Ticks from tile to tile: from low to high tide in about 3 s.
 const CREEP: u32 = 6;
+/// The upgrade `deep_springs`: so many tiles further, at low tide.
+const DEEPER: i32 = 2;
 
 #[derive(Clone, Copy, Debug)]
 struct Spring {
@@ -25,7 +27,8 @@ fn springs(w: &World, rules: &Rules) -> Vec<Spring> {
             // One that walks: only whole tiles count, or the ground would never come to rest.
             None => (u.at.tile().middle(), u.at.tile()),
         };
-        all.push(Spring { at, tile, radius: k.wets * ONE * if w.tide.high { 2 } else { 1 } });
+        let deep = if w.player(u.player).knows(rules, "deep_springs") { DEEPER } else { 0 };
+        all.push(Spring { at, tile, radius: (k.wets + deep) * ONE * if w.tide.high { 2 } else { 1 } });
     }
     all
 }

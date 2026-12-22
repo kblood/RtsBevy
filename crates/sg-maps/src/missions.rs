@@ -20,8 +20,9 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     p.blob((62, 14), (20, 13), Land(1));
     p.rim(3, Rock);
     p.start((14, 48), 0, Side::Sw);
-    p.salt(250);
+    p.salt(450);
     p.start((63, 15), 1, Side::Ne);
+    p.salt(600);
     p.ramp((52, 26), (57, 29), Side::N, 0);
     p.ramp((40, 11), (43, 16), Side::E, 0);
     // A ridge with a gate round the hollow; behind it the graveyard.
@@ -35,7 +36,7 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     let ([me, foe], true) = (first_two(&homes), w.map.starts.len() >= 2) else { return w };
     home::seat(&mut w, setup, seats, rules);
     settle(&mut w, rules, ME, me);
-    w.player_mut(ME).salt = 150;
+    w.player_mut(ME).salt = 250;
     place(&mut w, rules, ME, &[("bunkhouse", 20, 42), ("crewhall", 10, 39)]);
     troop(&mut w, rules, ME, &[("rivet", 6), ("torcher", 2)], (22, 47), (34, 47));
     for (key, x, y) in

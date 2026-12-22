@@ -38,7 +38,7 @@ const ICONS: &str = "kind.mule kind.rivet kind.torcher kind.lookout kind.skipjac
 #[test]
 fn every_icon_is_drawn_and_no_two_are_alike() {
     let unknown = icon("no.such");
-    let mut c = Canvas::new(14 * 24 + 4, 11 * 24 + 4);
+    let mut c = Canvas::new(14 * 24 + 4, 12 * 24 + 4);
     let all = c.whole();
     c.rect(all, [62, 70, 88, 255]);
     let mut seen: Vec<std::sync::Arc<Picture>> = Vec::new();

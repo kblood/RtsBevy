@@ -93,7 +93,7 @@ impl Builder<'_, '_> {
     }
     /// Workers, and the reefs that were workers.
     fn hands(&self) -> i32 {
-        let reefs = self.e.buildings().filter(|(_, u)| matches!(u.order(), Some(Order::Harvest(_)))).count() as i32;
+        let reefs = self.e.buildings().filter(|(_, u)| crate::work::sits_at(self.e, u).is_some()).count() as i32;
         self.e.all(self.e.worker()) + reefs
     }
 

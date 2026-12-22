@@ -82,7 +82,7 @@ fn all_keys_exist_and_all_is_said_twice() {
         assert_eq!(c.seats[0].people, c.people, "{}", c.key);
         for g in c.goals {
             // Panics on a key that does not exist.
-            keys(&g.want).iter().for_each(|k| drop(rules.named(k)));
+            assert!(keys(&g.want).iter().all(|k| rules.kind(rules.named(k)).key == *k));
         }
         for x in c.waves {
             if let Deed::Make(what) = x.deed {
@@ -109,23 +109,30 @@ fn all_keys_exist_and_all_is_said_twice() {
 #[test]
 fn every_stage_stands_free() {
     let rules = rules();
+    let mut wrong: Vec<String> = Vec::new();
+    let mut check = |good: bool, what: String| {
+        if !good {
+            wrong.push(what);
+        }
+    };
     for c in chapters() {
         let (w, tale) = begin(c.key, 5, &rules).expect("starts");
         println!("{}\n{}", c.key, sg_maps::sketch(&w));
-        let bare = sg_maps::start(&c.setup(5), &rules);
         let mut taken = vec![false; w.map.cells.len()];
         for (_, u) in w.units.iter() {
             let k = rules.kind(u.kind);
             let Some(size) = k.size else {
-                assert!(w.map.open_to(u.at.tile(), k.moves), "{}: {} in a wall at {:?}", c.key, k.key, u.at.tile());
+                check(w.map.open_to(u.at.tile(), k.moves), format!("{}: {} in a wall at {:?}", c.key, k.key, u.at.tile()));
                 continue;
             };
             for t in w.covered(u.at, size) {
-                assert_eq!(w.map[t].ground, Ground::Land, "{}: {}", c.key, k.key);
-                assert!(!std::mem::replace(&mut taken[w.map.nr(t)], true), "{}: two houses at {t:?}", c.key);
+                check(w.map[t].ground == Ground::Land, format!("{}: {} at {t:?}", c.key, k.key));
+                check(!std::mem::replace(&mut taken[w.map.nr(t)], true), format!("{}: two houses at {t:?}", c.key));
             }
         }
-        assert!(w.units.len() >= bare.units.len() && w.players.iter().all(|p| p.room >= p.room_used), "{}: no beds", c.key);
+        for p in &w.players {
+            check(p.room >= p.room_used, format!("{}: {} of {} beds for {:?}", c.key, p.room_used, p.room, p.people));
+        }
         // Nothing is reached before anybody has done anything, and nobody is out.
         assert!(tale.goals().iter().all(|g| !g.done) && !tale.goals().is_empty());
         if let Some(name) = c.hero {
@@ -135,14 +142,29 @@ fn every_stage_stands_free() {
         for g in c.goals {
             if let Want::Raze(k, much) = g.want {
                 let stand = w.units.iter().filter(|(_, u)| u.player != P && k.contains(&rules.kind(u.kind).key)).count() as i32;
-                assert!(stand >= much || g.extra, "{}: {}", c.key, g.text[0]);
+                check(stand >= much, format!("{}: {}", c.key, g.text[0]));
+            }
+            if let Want::Restart(much) = g.want {
+                check(w.wrecks.len() as i32 >= much, format!("{}: {} wrecks", c.key, w.wrecks.len()));
+            }
+            if let Want::Stand(key, much) = g.want {
+                let stand = w.units.iter().filter(|(_, u)| u.player == P && rules.kind(u.kind).key == key).count() as i32;
+                check(stand < much, format!("{}: {key} stands there already", c.key));
             }
             if let Want::Bring { at, .. } | Want::Hold { at, .. } = g.want {
                 let near = w.map.tiles().filter(|t| t.far(Tile::new(at.0, at.1)) <= 30 && w.map.walkable(*t)).count();
-                assert!(near >= 12, "{}: {} is no place", c.key, g.text[0]);
+                // On foot from home, or out of a Mirror.
+                let dry = sg_maps::on_foot(&w.map, w.map.starts.first().copied());
+                let walks = w.map.tiles().any(|t| t.far(Tile::new(at.0, at.1)) <= 20 && dry[w.map.nr(t)]);
+                let steps =
+                    |u: &Unit| u.player == P && rules.kind(u.kind).key == "mirror" && u.at.dist(Tile::new(at.0, at.1).middle()) < 6 * ONE;
+                let comes = walks || w.units.iter().any(|(_, u)| steps(u));
+                check(comes, format!("{}: nobody gets there: {}", c.key, g.text[0]));
+                check(near >= 12, format!("{}: {} is no place", c.key, g.text[0]));
             }
         }
     }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 #[test]

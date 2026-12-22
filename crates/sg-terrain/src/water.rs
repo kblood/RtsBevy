@@ -3,7 +3,7 @@
 
 use crate::ground::SIDES;
 use crate::land::{CHUNK, Land, Lot, STEPS};
-use crate::look::{blend, cloud, hash, outside, smooth};
+use crate::look::{blend, cloud, outside, smooth};
 use bevy::math::Vec3;
 use sg_contract::Ground;
 use sg_shape::{Ink, Shape, alpha, ink};
@@ -38,7 +38,7 @@ fn piece(land: &Land, x: i32, z: i32, lot: &Lot, out: &mut Shape) {
     // It reaches a little under the crooked shore, but never out of a cliff.
     let under = |a: i32, b: i32| {
         let l = land.at(x + a, z + b);
-        if !l.water() && l.base() > y - 0.1 { 0.35 } else { 0.0 }
+        if !l.water() && l.base() > y - 0.1 { 0.7 } else { 0.0 }
     };
     let (west, east, north, south) = (under(-1, 0), under(1, 0), under(0, -1), under(0, 1));
     let edge = |i: i32, low: f32, high: f32| match i {
@@ -68,7 +68,7 @@ fn colour(land: &Land, p: Vec3) -> Ink {
     let shore = land.far(p.x, p.z, 2, |l| l.cell.ground != Ground::Deep);
     let dry = land.far(p.x, p.z, 1, |l| !l.water());
     let spot = cloud(p.x, p.z, 0.13, 61);
-    let shallow = alpha(blend(ink(0x7FDCCB), ink(0x3DB3AE), smooth(0.0, 1.8, dry)), 0.40 + 0.16 * smooth(0.0, 1.5, dry));
+    let shallow = alpha(blend(ink(0x7FDCCB), ink(0x319C9E), smooth(0.0, 1.8, dry)), 0.30 + 0.12 * smooth(0.0, 1.5, dry) + 0.14 * spot);
     let deep = alpha(blend(ink(0x0F5570), ink(0x0A3D5C), spot), 0.93);
     let c = blend(shallow, deep, smooth(0.0, 3.4, shore + 0.6 * (spot - 0.5)));
     outside(c, land.outside(p))
@@ -100,7 +100,7 @@ pub fn foam(land: &Land, x0: i32, z0: i32, level: f32) -> Shape {
                     }
                     let at = a.lerp(b, t);
                     let way = Vec3::new(-side.to.0 as f32, 0.0, -side.to.1 as f32);
-                    let wide = 0.16 + 0.42 * hash(i, 62, j) * cloud(at.x, at.z, 0.5, 63) * 2.0;
+                    let wide = 0.12 + 0.75 * cloud(at.x, at.z, 0.38, 63);
                     Some((Vec3::new(at.x, y + 0.012, at.z), way, wide))
                 };
                 for k in 0..STEPS {

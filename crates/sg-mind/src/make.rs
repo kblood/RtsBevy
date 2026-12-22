@@ -9,6 +9,9 @@ use crate::{
 };
 use sg_contract::*;
 
+/// A unit is of the dearest sort from this much Glow on.
+const GREAT: i32 = 200;
+
 /// Does this building make somebody who fights?
 pub fn makes_army(e: &Eyes, building: KindId) -> bool {
     e.rules.made_by(building).any(|k| e.fights(k))
@@ -62,11 +65,12 @@ pub fn army(e: &Eyes, mind: &Mind, hand: &mut Hand) -> Option<KindId> {
         (_, Skill::Calm) => 1,
         (_, s) => 1 + usize::from(rich) + usize::from(rich && s == Skill::Sharp),
     };
+    let great = laid_by(e, hand, &mix, &have);
     let mut busy = true;
     for (id, u) in e.buildings().filter(|(_, u)| u.finished() && !u.rig.packed && u.rig.folding.is_none() && makes_army(e, u.kind)) {
         for _ in u.base.queue.len() + u.brine.eggs.len()..most {
             busy = false;
-            let Some(kind) = choose(e, hand, &mix, &have, u.kind) else { break };
+            let Some(kind) = choose(e, hand, &mix, &have, u.kind, great) else { break };
             pay(e, hand, kind);
             hand.say(vec![id], What::Make { kind, one: true });
             have[usize::from(kind.0)] += i32::from(e.rules.kind(kind).brood.max(1));
@@ -84,8 +88,16 @@ fn pay(e: &Eyes, hand: &mut Hand, kind: KindId) {
     hand.purse.take(k.salt, k.glow);
     hand.purse.room -= k.room * i32::from(k.brood.max(1));
 }
+/// The first of the dearest sort (Old Bertha, a Leviathan): with salt in plenty the Glow is laid by for it, or small things drink it up for ever.
+fn laid_by(e: &Eyes, hand: &Hand, mix: &[(KindId, i32)], have: &[i32]) -> Option<KindId> {
+    if e.skill == Skill::Calm || hand.purse.salt < 400 {
+        return None;
+    }
+    let dear = |k: KindId| e.rules.kind(k).glow >= GREAT && have.get(usize::from(k.0)) == Some(&0) && matches!(next_for(e, k, 2), Next::Make(_));
+    mix.iter().filter(|m| dear(m.0)).max_by_key(|m| (m.1, m.0)).map(|m| m.0)
+}
 /// The most wanted that this building makes and that can be paid.
-fn choose(e: &Eyes, hand: &mut Hand, mix: &[(KindId, i32)], have: &[i32], at: KindId) -> Option<KindId> {
+fn choose(e: &Eyes, hand: &mut Hand, mix: &[(KindId, i32)], have: &[i32], at: KindId, great: Option<KindId>) -> Option<KindId> {
     let mut list: Vec<(i32, KindId)> = Vec::new();
     for m in mix {
         let k = e.rules.kind(m.0);
@@ -102,6 +114,9 @@ fn choose(e: &Eyes, hand: &mut Hand, mix: &[(KindId, i32)], have: &[i32], at: Ki
     for (_, what) in list {
         let k = e.rules.kind(what);
         if hand.purse.room < k.room * i32::from(k.brood.max(1)) || !in_time(e, hand, k) {
+            continue;
+        }
+        if k.glow > 0 && great.is_some_and(|g| g != what) {
             continue;
         }
         if hand.purse.can(k.salt, k.glow) {

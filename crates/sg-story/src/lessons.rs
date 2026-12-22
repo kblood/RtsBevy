@@ -156,9 +156,16 @@ pub static LESSONS: [Chapter; 3] = [
         ],
         hero: None,
         stage: |s| {
+            s.bare();
             s.asleep();
             s.goods(ME, 250, 0);
+            s.building(ME, "bunkhouse", (20, 42));
+            s.building(ME, "crewhall", (10, 39));
+            s.troop(ME, &[("rivet", 6), ("torcher", 2)], (22, 47));
             s.goods(FOE, 450, 40);
+            s.building(FOE, "heliostat", (55, 12));
+            s.building(FOE, "kiln", (57, 19));
+            s.troop(FOE, &[("flint", 2)], (47, 47));
         },
     },
     Chapter {
@@ -320,10 +327,19 @@ pub static LESSONS: [Chapter; 3] = [
         ],
         hero: None,
         stage: |s| {
+            s.bare();
             s.asleep();
             s.goods(ME, 300, 0);
+            s.building(ME, "broodpool", (19, 35));
+            s.building(ME, "kelpbed", (20, 29));
+            s.building(ME, "kelpbed", (15, 38));
+            s.troop(ME, &[("nipper", 4), ("volt", 1)], (25, 32));
             s.goods(FOE, 700, 0);
+            s.building(FOE, "crewhall", (65, 45));
+            s.building(FOE, "bunkhouse", (70, 31));
             s.building(FOE, "bunkhouse", (75, 30));
+            s.building(FOE, "nailpost", (63, 36));
+            s.troop(FOE, &[("rivet", 3)], (66, 38));
         },
     },
     Chapter {
@@ -466,9 +482,16 @@ pub static LESSONS: [Chapter; 3] = [
         ],
         hero: None,
         stage: |s| {
+            s.bare();
             s.asleep();
             s.goods(ME, 300, 60);
+            s.vitrine_home();
+            s.troop(ME, &[("gloss", 3), ("flint", 3), ("glint", 3)], (26, 55));
             s.goods(FOE, 700, 0);
+            s.building(FOE, "broodpool", (52, 20));
+            s.building(FOE, "kelpbed", (61, 20));
+            s.building(FOE, "kelpbed", (57, 21));
+            s.troop(FOE, &[("nipper", 4)], (47, 23));
         },
     },
 ];

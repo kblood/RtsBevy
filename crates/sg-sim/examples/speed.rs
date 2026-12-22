@@ -26,9 +26,41 @@ unsafe impl GlobalAlloc for Counts {
 #[global_allocator]
 static HEAP: Counts = Counts;
 
-/// Land with a rim of rock, everything seen by everybody.
-fn land(side: u8) -> World {
-    let mut w = World { seed: 5, level: "arena".into(), map: Map::new(side, side), ..World::default() };
+/// Milliseconds this thread has worked. The clock on the wall also counts what other programs do meanwhile.
+#[cfg(target_os = "windows")]
+fn worked() -> f64 {
+    use std::sync::OnceLock;
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetCurrentThread() -> isize;
+        fn QueryThreadCycleTime(thread: isize, cycles: *mut u64) -> i32;
+    }
+    fn cycles() -> u64 {
+        let mut c = 0;
+        unsafe { QueryThreadCycleTime(GetCurrentThread(), &mut c) };
+        c
+    }
+    // The quickest of some short races against the clock was not disturbed.
+    static EACH: OnceLock<f64> = OnceLock::new();
+    let each = *EACH.get_or_init(|| {
+        let race = |_| {
+            let (c, t) = (cycles(), Instant::now());
+            while t.elapsed().as_micros() < 2000 {}
+            (cycles() - c) as f64 / (t.elapsed().as_secs_f64() * 1000.0)
+        };
+        (0..20).map(race).fold(1.0, f64::max)
+    });
+    cycles() as f64 / each
+}
+#[cfg(not(target_os = "windows"))]
+fn worked() -> f64 {
+    static FROM: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    FROM.get_or_init(Instant::now).elapsed().as_secs_f64() * 1000.0
+}
+
+/// Land with a rim of rock, everything seen by everybody. A house of the enemy in the corner, or the game would be over at once.
+fn land(rules: &Rules, side: u8) -> World {
+    let mut w = World { seed: 5, level: "yard".into(), map: Map::new(side, side), ..World::default() };
     w.tide = Tide { high: false, turns: u32::MAX, ..Tide::default() };
     w.map.changes = 1;
     for t in w.map.tiles().collect::<Vec<_>>() {
@@ -42,6 +74,9 @@ fn land(side: u8) -> World {
         w.known.push(Known { tiles: vec![2; w.map.cells.len()], ..Known::default() });
         w.income.push(Income::default());
         w.minds.push(Mind::default());
+    }
+    for (by, y) in [(0, 4), (1, side - 5)] {
+        w.put(rules, NewUnit::of(rules.named("bunkhouse"), PlayerId(by), middle_of(Tile::new(4, y), (2, 2))));
     }
     w
 }
@@ -82,19 +117,19 @@ struct Cost {
 }
 impl Cost {
     fn step(&mut self, w: &mut World, rules: &Rules) {
-        let (heap, began, mut nr) = (TAKEN.load(Relaxed), Instant::now(), 0);
+        let (heap, began, mut nr) = (TAKEN.load(Relaxed), worked(), 0);
         let mut last = began;
         sg_sim::step_with(w, rules, |name| {
-            let now = Instant::now();
+            let now = worked();
             if self.parts.len() <= nr {
                 self.parts.push((name, 0.0, 0.0));
             }
-            let ms = (now - last).as_secs_f64() * 1000.0;
+            let ms = now - last;
             let p = &mut self.parts[nr];
             (p.1, p.2) = (p.1 + ms, p.2.max(ms));
             (last, nr) = (now, nr + 1);
         });
-        self.whole.push(began.elapsed().as_secs_f64() * 1000.0);
+        self.whole.push(worked() - began);
         self.heap += TAKEN.load(Relaxed) - heap;
     }
     fn tell(&mut self, name: &str) {
@@ -114,7 +149,7 @@ impl Cost {
 fn cost(rules: &Rules) {
     for n in [200, 400, 800] {
         // Two armies; the hurt are made whole again, so that the fight goes on.
-        let mut w = land(128);
+        let mut w = land(rules, 128);
         let a = troop(&mut w, rules, 0, &MIXED, n / 2, (30, 44), 16);
         let b = troop(&mut w, rules, 1, &MIXED, n / 2, (74, 44), 16);
         tell(&mut w, 0, &a, Order::AttackMove(middle(84, 60)));
@@ -125,14 +160,14 @@ fn cost(rules: &Rules) {
             for id in w.units.ids() {
                 let Some(u) = w.units.get_mut(id) else { continue };
                 let most = rules.kind(u.kind).hp;
-                if t < 700 && u.hp * 3 < most * 2 {
+                if t < 900 && u.hp < most {
                     u.hp = most;
                 }
             }
         }
         c.tell(&format!("fight {n} ({} left)", w.units.len()));
         // A march through three walls and back again.
-        let mut w = land(128);
+        let mut w = land(rules, 128);
         walls(&mut w, &[40, 62, 84], &[(40, 3), (80, 2)]);
         let a = troop(&mut w, rules, 0, &MIXED, n / 2, (6, 30), 20);
         let b = troop(&mut w, rules, 0, &MIXED, n / 2, (96, 70), 20);
@@ -146,6 +181,19 @@ fn cost(rules: &Rules) {
             c.step(&mut w, rules);
         }
         c.tell(&format!("march {n}"));
+        // The same while somebody builds all the time: every way must be found anew.
+        let mut c = Cost::default();
+        for t in 0..600 {
+            if t % 20 == 0 {
+                w.block(middle_of(Tile::new(120, 100), (2, 2)), (2, 2), t % 40 == 0);
+            }
+            if t == 0 {
+                tell(&mut w, 0, &a, Order::Move(middle(108, 60)));
+                tell(&mut w, 0, &b, Order::Move(middle(18, 64)));
+            }
+            c.step(&mut w, rules);
+        }
+        c.tell(&format!("march {n} beside a building site"));
     }
 }
 
@@ -165,12 +213,28 @@ impl Eyes {
                 continue;
             }
             let t = u.at.tile();
-            self.walls += u32::from(!w.map.open_to(t, k.moves));
+            if !w.map.open_to(t, k.moves) {
+                self.walls += 1;
+                self.say(w, rules, id, "in a wall");
+            }
             if let Some(old) = self.was.insert(id, u.at) {
                 let o = old.tile();
                 let near = o.x.abs_diff(t.x) <= 1 && o.y.abs_diff(t.y) <= 1;
-                self.jumps += u32::from(!near || (o != t && !w.map.joined_for(o, t, k.moves)));
+                // Blinking is no walking; and whoever was built over has to get out somehow.
+                let blinks = k.abilities.contains(&Ability::Blink) && !near;
+                if !blinks && w.map.open_to(o, k.moves) && (!near || (o != t && !w.map.joined_for(o, t, k.moves))) {
+                    self.jumps += 1;
+                    self.say(w, rules, id, &format!("came through a wall from {},{}", o.x, o.y));
+                }
             }
+        }
+    }
+    fn say(&self, w: &World, rules: &Rules, id: UnitId, what: &str) {
+        if self.walls + self.jumps < 12
+            && let Some(u) = w.units.get(id)
+        {
+            let t = u.at.tile();
+            println!("    {} {} {} {what}, now at {},{} {:?} {:?} {:?}", w.tick, rules.kind(u.kind).key, id.0, t.x, t.y, u.order(), u.go, u.clip);
         }
     }
 }
@@ -193,7 +257,7 @@ fn run(w: &mut World, rules: &Rules, who: &[UnitId], most: u32) -> Seen {
     let mut eyes = Eyes::default();
     let began = w.tick;
     let mut s = Seen { half: 0, most: 0, all: None, late: 0, moves: 0, flips: 0, walls: 0, over: 0 };
-    while w.tick - began < most && s.all.is_none() {
+    while w.tick - began < most && w.over.is_none() && s.all.is_none() {
         sg_sim::step(w, rules);
         eyes.look(w, rules);
         let waits = who.iter().filter(|id| w.units.get(**id).is_some_and(|u| !u.orders.is_empty())).count();
@@ -264,14 +328,14 @@ fn told(name: &str, s: &Seen, within: u32) -> bool {
 fn crowd(rules: &Rules) -> bool {
     let mut good = true;
     for (wide, n, within) in [(1, 40, 1100), (2, 80, 1000), (3, 120, 1000)] {
-        let mut w = land(80);
+        let mut w = land(rules, 80);
         walls(&mut w, &[38], &[(40, wide)]);
         let a = troop(&mut w, rules, 0, &MIXED[..5], n, (8, 30), 12);
         tell(&mut w, 0, &a, Order::Move(middle(60, 40)));
         let s = run(&mut w, rules, &a, 2400);
         good &= told(&format!("{n} through {wide}"), &s, within);
         // One half goes home, the other comes.
-        let mut w = land(80);
+        let mut w = land(rules, 80);
         walls(&mut w, &[38], &[(40, wide)]);
         let a = troop(&mut w, rules, 0, &MIXED[..5], n / 2, (12, 34), 10);
         let b = troop(&mut w, rules, 0, &MIXED[..5], n / 2, (52, 34), 10);
@@ -281,7 +345,7 @@ fn crowd(rules: &Rules) -> bool {
         good &= told(&format!("{n} both ways through {wide}"), &s, within + 300);
     }
     // Large machines and small ones together.
-    let mut w = land(80);
+    let mut w = land(rules, 80);
     walls(&mut w, &[38], &[(40, 3)]);
     let a = troop(&mut w, rules, 0, &["rivet", "dozer", "nipper", "bulwark", "landship", "leviathan"], 36, (6, 26), 9);
     tell(&mut w, 0, &a, Order::Move(middle(60, 40)));
@@ -289,7 +353,7 @@ fn crowd(rules: &Rules) -> bool {
     good &= told("36 large and small through 3", &s, 1100);
     // Through friends who stand, or hold their place.
     for (name, order) in [("idle", None), ("holding", Some(Order::Hold))] {
-        let mut w = land(60);
+        let mut w = land(rules, 60);
         let still = troop(&mut w, rules, 0, &["rivet", "flint", "dozer"], 150, (24, 20), 10);
         if let Some(o) = order {
             tell(&mut w, 0, &still, o);
@@ -300,7 +364,7 @@ fn crowd(rules: &Rules) -> bool {
         good &= told(&format!("9 through 150 {name}"), &s, 700);
     }
     // All to one tile, one after the other.
-    let mut w = land(60);
+    let mut w = land(rules, 60);
     let a = troop(&mut w, rules, 0, &MIXED[..12], 60, (8, 20), 8);
     for id in &a {
         tell(&mut w, 0, &[*id], Order::Move(middle(44, 30)));
@@ -308,7 +372,7 @@ fn crowd(rules: &Rules) -> bool {
     let s = run(&mut w, rules, &a, 1600);
     good &= told("60 to one tile", &s, 900);
     // Out of a yard with one gate, past a gun that stands before it.
-    let mut w = land(60);
+    let mut w = land(rules, 60);
     for t in w.map.tiles().collect::<Vec<_>>() {
         let (x, y) = (t.x.abs_diff(20), t.y.abs_diff(30));
         if x.max(y) == 8 && !(t.x == 28 && (30..32).contains(&t.y)) {
@@ -338,7 +402,7 @@ fn twin(rules: &Rules) -> bool {
     let level = |level: &str, people: &[People]| {
         sg_maps::start(&Setup { level: level.into(), seed: 11, seats: seats(people, Skill::Sharp) }, rules)
     };
-    let mut pass = land(80);
+    let mut pass = land(rules, 80);
     walls(&mut pass, &[38], &[(40, 2)]);
     let a = troop(&mut pass, rules, 0, &MIXED, 80, (8, 30), 12);
     let b = troop(&mut pass, rules, 1, &MIXED, 80, (52, 30), 12);
@@ -413,6 +477,10 @@ fn game(rules: &Rules) -> bool {
                     *n += 1;
                     if *n <= 2 {
                         println!("    {} stands: {key} {} at {},{} {:?} {:?} short {} target {:?}", w.tick, id.0, t.x, t.y, u.order(), u.go, u.walk.short, u.fight.target);
+                        println!("        class {} at {:?} speed {:?} {:?}", u.radius, u.at, u.walk.speed, u.walk);
+                        for (oid, o) in w.units.iter().filter(|(oid, o)| *oid != id && o.here() && o.at.dist(u.at) < 3 * ONE) {
+                            println!("        beside: {} {} {:?} {:?} {:?} target {:?}", rules.kind(o.kind).key, oid.0, o.at, o.order(), o.go, o.fight.target);
+                        }
                     }
                 }
             }

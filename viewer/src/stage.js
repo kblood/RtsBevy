@@ -33,7 +33,9 @@ export class Stage {
     gem.castShadow = gem.receiveShadow = true; this.ground.add(gem);
     // the row stands on a level salt flat with a line for each tile of two metres
     this.flat = new THREE.Group(); const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 700).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xddcfc8, roughness: .96, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 })); floor.receiveShadow = true; this.flat.add(floor);
-    const grid = new THREE.GridHelper(600, 300, 0x6d5a6c, 0x7d6a78); grid.position.y = .02; grid.material.transparent = true; grid.material.opacity = .5; this.flat.add(grid); s.add(this.flat);
+    // in short pieces: some cards drop a line that runs from far away to behind the eye
+    const bits = []; for (let x = -100; x <= 400; x += 2) for (let z = -100; z < 60; z += 4) bits.push(x, .02, z, x, .02, z + 4); for (let z = -100; z <= 60; z += 2) for (let x = -100; x < 400; x += 20) bits.push(x, .02, z, x + 20, .02, z);
+    const lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(bits, 3)), new THREE.LineBasicMaterial({ color: 0x7d6a78, transparent: true, opacity: .5 })); this.flat.add(lines); s.add(this.flat);
     this.stick = new THREE.Group(); for (let i = 0; i < 10; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.14, 1, .14), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xf4f1ea : 0xc9443a, roughness: .8 })); m.position.y = i + .5; m.castShadow = true; this.stick.add(m); } s.add(this.stick);
     const stars = new Float32Array(1500); for (let i = 0; i < 1500; i += 3) { const a = rnd() * 6.283, h = rnd() * 1.5 - .6, w = Math.sqrt(1 - h * h); stars.set([Math.cos(a) * w * 700, h * 700, Math.sin(a) * w * 700], i); }
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(stars, 3)); this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff1dc, size: 1.8, sizeAttenuation: false, transparent: true, opacity: .75, fog: false })); s.add(this.stars);
@@ -78,7 +80,7 @@ export class Stage {
       // the light comes along, so that the side one looks at is never the dark one
       const s = this.size * 2.1, y = this.yaw - .75; this.key.position.set(Math.sin(y) * s * 2.6, s * 2.6, Math.cos(y) * s * 2.6); this.rim.position.set(Math.sin(y + 2.7) * s * 3, s * 1.1, Math.cos(y + 2.7) * s * 3);
     } else {
-      const w = this.span(), half = Math.tan(c.fov * Math.PI / 360) * c.aspect, d = w / 2 / half, from = Math.min(w / 2, this.long / 2), to = Math.max(this.long - w / 2, this.long / 2); this.at = Math.max(from, Math.min(to, this.at || from)); const tall = w / c.aspect, y = tall * .30;
+      const w = this.span(), half = Math.tan(c.fov * Math.PI / 360) * c.aspect, d = w / 2 / half, from = Math.min(w / 2, this.long / 2), to = Math.max(this.long - w / 2, this.long / 2); this.at = Math.max(from, Math.min(to, this.at || from)); const tall = w / c.aspect, y = tall * .22;
       c.position.set(this.at + Math.sin(this.yaw) * d, y + Math.sin(this.pitch) * d, Math.cos(this.yaw) * d); c.lookAt(this.at, y, 0); this.light(Math.max(6, w * .62), this.at, 2);
     }
     this.stars.position.copy(c.position); this.renderer.render(this.scene, c); this.after?.();

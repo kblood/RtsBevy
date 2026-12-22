@@ -18,6 +18,10 @@ const TOO_FAR: i32 = 14 * ONE;
 pub fn step(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &mut Vec<Event>) {
     let Some(u) = w.units.get(id) else { return };
     let order = u.order().copied();
+    if u.inside.is_some() && !matches!(order, Some(Order::Harvest(f)) if w.fields.get(f).is_some_and(|x| x.used_by == u.inside)) {
+        // Sent to another field while in the pump, or the pump is gone.
+        return rest(w, id);
+    }
     if u.harvest.load > 0 && u.inside.is_none() {
         board.stops(id);
         if carry(w, rules, board, id, out) {

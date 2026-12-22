@@ -13,6 +13,7 @@ sg-contract.workspace = true
 sg-rules.workspace = true
 sg-view.workspace = true
 sg-canvas.workspace = true
+sg-story.workspace = true
 sg-base.workspace = true
 sg-brine.workspace = true
 sg-sight.workspace = true

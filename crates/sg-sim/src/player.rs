@@ -110,7 +110,7 @@ impl Person {
         let mains: Vec<Pos> = m.houses.iter().filter(|h| h.3 && rules.kind(h.1).main).map(|h| h.2).collect();
         let brine = w.player(self.id).people == People::Brine;
         // Snails that go to the salt never come back; one always stays to build.
-        let spare = usize::from(brine && m.workers.len() < 14);
+        let spare = if brine { 2 } else { 0 };
         for id in m.idle.iter().skip(spare) {
             let Some(u) = w.units.get(*id) else { continue };
             let near = |f: &Field| mains.iter().map(|p| p.dist2(f.middle())).min().unwrap_or(i64::MAX);
@@ -259,6 +259,8 @@ impl Person {
         let gatherers = m.workers.len() + reefs(rules, m);
         // As many as the salt and the pumps can take, and some for the next base.
         let useful = sg_harvest::need(w, rules, self.id).iter().map(|n| (n.salt_most + n.glow_most) as usize).sum::<usize>() + 2;
+        // Snails become reefs: without two free ones nobody builds.
+        let hands = me.people == People::Brine && m.workers.len() + coming_workers(w, m, worker) < 2;
         let mut room = me.room - me.room_used;
         for (id, kind, _, _) in m.houses.iter().filter(|h| h.3) {
             let Some(u) = w.units.get(*id).filter(|u| !u.rig.packed) else { continue };
@@ -281,8 +283,9 @@ impl Person {
             let have = |k: KindId| m.army.iter().filter(|id| w.units.get(**id).is_some_and(|u| u.kind == k)).count() as u32;
             let choice = rules.made_by(*kind).filter(|k| rules.kind(*k).size.is_none() && sg_base::may_make(w, rules, self.id, *k).is_ok());
             // Whatever there is least of, by value: a bit of everything.
-            let best =
-                choice.filter(|k| *k != worker || gatherers < useful.min(WORKERS)).min_by_key(|k| ((have(*k) + 1) * cost(rules, *k), k.0));
+            let best = choice
+                .filter(|k| *k != worker || hands || gatherers < useful.min(WORKERS))
+                .min_by_key(|k| (!(hands && *k == worker), (have(*k) + 1) * cost(rules, *k), k.0));
             let Some(kind) = best else { continue };
             let k = rules.kind(kind);
             let need = k.room * i32::from(k.brood.max(1));
@@ -387,6 +390,14 @@ impl Person {
 fn cost(rules: &Rules, kind: KindId) -> u32 {
     let (salt, glow) = price(rules, kind);
     if is_army(rules.kind(kind)) { (salt + glow).max(1) as u32 } else { 40 }
+}
+/// Workers that are paid for.
+fn coming_workers(w: &World, m: &Mine, worker: KindId) -> usize {
+    let of = |u: &Unit| {
+        u.base.queue.iter().filter(|x| matches!(x, Making::Unit(k) if *k == worker)).count()
+            + u.brine.eggs.iter().filter(|e| e.0 == worker).count()
+    };
+    m.houses.iter().filter_map(|h| w.units.get(h.0)).map(of).sum()
 }
 /// Reefs gather like workers.
 fn reefs(rules: &Rules, m: &Mine) -> usize {

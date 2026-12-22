@@ -14,6 +14,7 @@ sg-rules.workspace = true
 sg-sim.workspace = true
 sg-maps.workspace = true
 sg-shape.workspace = true
+sg-story.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

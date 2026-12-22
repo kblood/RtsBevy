@@ -6,6 +6,7 @@ mod chosen;
 mod goods;
 mod news;
 mod plot;
+mod story;
 mod tide;
 
 pub use card::{Card, Switch};
@@ -13,6 +14,7 @@ pub use chosen::{Bar, Crowd, Face, Fact, Making, One};
 pub use goods::{Gauge, Goods};
 pub use news::{Bubble, NewsList, Report, Said};
 pub use plot::Plot;
+pub use story::{Aim, Aims, Speech};
 pub use tide::TideClock;
 
 use crate::{Area, Ink, Sheet, Tip, icon, skin};

@@ -44,6 +44,13 @@ pub(crate) fn draw(game: &Game, log: &Log, rig: &Rig, aspect: f32, now: f32) -> 
             ring(&mut c, x, y, r, [255, 70, 50, 255]);
         }
     }
+    // Where the lesson or the chapter wants somebody.
+    let goals = game.tale.as_ref().map(|t| t.goals()).unwrap_or_default();
+    for (at, near) in goals.iter().filter(|g| !g.done).filter_map(|g| g.place) {
+        let (x, y) = spot(sg_view::place(at).xz());
+        let r = near as f32 / sg_contract::ONE as f32 * wide as f32 / w.max(1) as f32;
+        ring(&mut c, x, y, r.max(3.0), [255, 220, 110, 255]);
+    }
     let corners = sees(rig, aspect).map(spot);
     for (i, from) in corners.iter().enumerate() {
         c.line(*from, corners[(i + 1) % 4], 1, [255, 246, 220, 255], |_, _| true);

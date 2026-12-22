@@ -270,8 +270,8 @@ pub fn lands(p: &mut Pool, shot: ShotKind, at: Vec3, way: Vec3, splash: f32, ink
         }
         ShotKind::Shard => {
             let c = p.rand.pick(&SIX);
-            flash(p, at, c, 0.35);
-            panes(p, at, 5.0, &SIX, 3.2, 0.09);
+            flash(p, at, c, 0.6);
+            panes(p, at, 10.0, &SIX, 4.0, 0.12);
         }
         ShotKind::Blow => impact(p, at, way, hex(0xFFE9C0), 0.7),
     }
@@ -366,7 +366,7 @@ pub fn strikes(p: &mut Pool, l: &Look, feet: Vec3, at: Vec3, to: Vec3, second: b
             p.mark(m);
         }
         Strike::Jaws => {
-            let size = 0.45 + 0.35 * big;
+            let size = 0.62 + 0.4 * big;
             p.mark(Mark { sign: Sign::Jaws, at: to, turn, size, ink: [0.95, 0.85, 0.7, 1.0], life: 0.26, add: false, ..Mark::default() });
         }
         Strike::Smash => {

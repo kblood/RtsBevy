@@ -65,11 +65,11 @@ fn film(land: &Land, wet: &Wet, points: &Points, out: &mut Shape) {
     }
     let first = out.places.len() as u32;
     for (p, w) in points.iter().zip(grown) {
-        let (spot, fine) = (cloud(p.x, p.z, 0.42, 73), cloud(p.x, p.z, 1.6, 74));
-        let mut c = blend(ink(0x241B45), ink(0x14585E), smooth(0.35, 0.75, spot));
+        let (spot, fine) = (cloud(p.x, p.z, 0.30, 73), cloud(p.x, p.z, 1.6, 74));
+        let mut c = blend(ink(0x2C1F52), ink(0x15454F), smooth(0.35, 0.8, 0.7 * spot + 0.3 * fine));
         // Pools stand in it, as clear as a mirror.
-        let pool = smooth(0.70, 0.78, cloud(p.x, p.z, 0.55, 75));
-        c = blend(c, ink(0x2E8E93), 0.75 * pool);
+        let pool = smooth(0.70, 0.78, 0.8 * cloud(p.x, p.z, 0.42, 75) + 0.2 * fine);
+        c = blend(c, ink(0x2A8288), 0.7 * pool);
         c = shade(c, 0.75 + 0.5 * fine);
         // The seam: where it is thin it is light.
         c = blend(c, ink(0x49D6C0), 0.75 * smooth(0.02, 0.4, w) * (1.0 - smooth(0.4, 0.9, w)));
@@ -98,11 +98,12 @@ fn things(land: &Land, wet: &Wet, x: i32, z: i32, out: &mut Moss) {
         let r = |k: i32| hash(x, 80 + nr * 8 + k, z);
         let (px, pz) = ((x as f32 + 0.1 + 0.8 * r(0)) * TILE, (z as f32 + 0.1 + 0.8 * r(1)) * TILE);
         let grown = wet.at(Vec3::new(px, 0.0, pz));
-        if grown < 0.35 {
+        // They stand in groups.
+        if grown < 0.35 || cloud(px, pz, 0.28, 77) < 0.42 + 0.2 * r(7) {
             continue;
         }
         let p = Vec3::new(px, land.height(px, pz) + 0.03, pz);
-        let big = smooth(0.35, 1.0, grown) * (0.6 + 0.7 * r(2));
+        let big = smooth(0.35, 1.0, grown) * (0.8 + 1.0 * r(2));
         if nr < 2 && r(3) < 0.55 {
             // A light on a short stalk.
             let top = p + Vec3::new(r(4) - 0.5, 0.0, r(5) - 0.5) * 0.12 + Vec3::Y * 0.17 * big;

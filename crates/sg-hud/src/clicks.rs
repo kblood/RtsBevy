@@ -32,6 +32,8 @@ pub(crate) enum Do {
     /// Messages by number.
     Look(u32),
     Forget(u32),
+    /// Whoever speaks may stop.
+    Hush,
 }
 
 #[derive(SystemParam)]
@@ -236,6 +238,10 @@ fn carry_out(act: Do, desk: &mut Desk, reach: &mut Reach, shift: bool) {
         Do::Forget(nr) => {
             ring = Ring::Close;
             desk.log.items.retain(|i| i.nr != nr);
+        }
+        Do::Hush => {
+            ring = Ring::Close;
+            desk.talk.hush();
         }
         // Need the place of the mouse; done above.
         Do::Map | Do::MapOrder => return,

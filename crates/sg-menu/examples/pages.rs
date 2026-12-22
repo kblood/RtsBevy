@@ -70,6 +70,7 @@ fn main() {
         ("codex-basics-en", Page::Codex, false, big, Leaf::Basics, 3.0),
         ("codex-basics-da", Page::Codex, true, big, Leaf::Basics, 3.0),
         ("codex-basics-small", Page::Codex, true, small, Leaf::Basics, 3.0),
+        ("codex-keys-small", Page::Codex, true, small, Leaf::Keys, 3.0),
         ("codex-rig-en", Page::Codex, false, big, Leaf::People(People::Rig), 3.0),
         ("codex-brine-da", Page::Codex, true, big, Leaf::People(People::Brine), 3.0),
         ("codex-vit-small", Page::Codex, true, small, Leaf::People(People::Vit), 3.0),

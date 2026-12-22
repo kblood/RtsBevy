@@ -23,6 +23,9 @@ const SHOUT_REST: u32 = secs(2);
 /// Workers run so far, and not again before.
 const FLEE: i32 = 3 * ONE;
 const FLEE_REST: u32 = secs(8);
+/// The shovel of a Dozer pushes small folk so far with each blow, at so many parts a tick.
+const PUSH: i32 = ONE / 2;
+const PUSH_PACE: i32 = speed(500);
 
 pub struct Strike {
     pub who: UnitId,
@@ -134,8 +137,26 @@ fn strike(w: &mut World, rules: &Rules, s: Strike, out: &mut Vec<Event>) {
         if let (Some((what, ticks)), Some(u)) = (s.afflicts, w.units.get_mut(s.who)) {
             ail(rules, u, Ailment { what, until: tick + ticks, by: s.by });
         }
+        if s.shot == ShotKind::Blow && w.units.get(s.by_unit).is_some_and(|d| rules.kind(d.kind).key == "dozer") {
+            push(w, rules, s.who, s.from);
+        }
     }
     out.push(Event::Hit { shot: s.shot, at, high, splash: s.splash, on: Some(s.who), damage, shield });
+}
+
+/// Away from there, if there is room on the same ground. Not the heavy, nor those who have dug in or hang on a hook.
+fn push(w: &mut World, rules: &Rules, id: UnitId, from: Pos) {
+    let Some(u) = w.units.get(id).filter(|u| u.here() && !u.set && u.rig.drag.is_none()) else { return };
+    let k = rules.kind(u.kind);
+    let far = from.dist(u.at);
+    if k.body != Body::Soft || k.size.is_some() || k.flies || far == 0 {
+        return;
+    }
+    let to = Pos { x: u.at.x + (u.at.x - from.x) * PUSH / far, y: u.at.y + (u.at.y - from.y) * PUSH / far };
+    let open = w.map.at(to.x.div_euclid(ONE), to.y.div_euclid(ONE)).is_some_and(|t| w.map.open_to(t, k.moves) && (t == u.at.tile() || w.map.joined_for(u.at.tile(), t, k.moves)));
+    if open && let Some(u) = w.units.get_mut(id) {
+        u.go = Go::Flung(to, PUSH_PACE);
+    }
 }
 
 /// Shield first, then health. True when the shield has taken all.

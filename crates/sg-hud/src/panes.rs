@@ -7,7 +7,7 @@ use bevy::{
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
-use sg_canvas::{Bubble, Card, Crowd, Goods, NewsList, One, Plot, Said, Sheet, Skin, Switch, TideClock};
+use sg_canvas::{Aims, Bubble, Card, Crowd, Goods, NewsList, One, Plot, Said, Sheet, Skin, Speech, Switch, TideClock};
 
 /// From the back to the front; the numbers are places in [`Panes::all`].
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,6 +15,8 @@ pub(crate) enum Board {
     Goods,
     Tide,
     News,
+    Aims,
+    Speech,
     Plot,
     Chosen,
     Card,
@@ -22,8 +24,19 @@ pub(crate) enum Board {
     Said,
     Tip,
 }
-pub(crate) const BOARDS: [Board; 9] =
-    [Board::Goods, Board::Tide, Board::News, Board::Plot, Board::Chosen, Board::Card, Board::Switch, Board::Said, Board::Tip];
+pub(crate) const BOARDS: [Board; 11] = [
+    Board::Goods,
+    Board::Tide,
+    Board::News,
+    Board::Aims,
+    Board::Speech,
+    Board::Plot,
+    Board::Chosen,
+    Board::Card,
+    Board::Switch,
+    Board::Said,
+    Board::Tip,
+];
 impl Board {
     /// The mouse goes through these.
     fn airy(self) -> bool {
@@ -36,6 +49,8 @@ pub(crate) enum Model {
     Goods(Goods),
     Tide(TideClock),
     News(NewsList<Do>),
+    Aims(Aims<Do>),
+    Speech(Speech<Do>),
     Plot(Plot<Do>),
     One(Box<One<Do>>),
     Crowd(Crowd<Do>),
@@ -50,6 +65,8 @@ impl Model {
             Model::Goods(m) => m.draw(s),
             Model::Tide(m) => m.draw(s),
             Model::News(m) => m.draw(s),
+            Model::Aims(m) => m.draw(s),
+            Model::Speech(m) => m.draw(s),
             Model::Plot(m) => m.draw(s),
             Model::One(m) => m.draw(s),
             Model::Crowd(m) => m.draw(s),
@@ -153,11 +170,14 @@ impl Panes {
         let (goods, tide, plot, chosen, card) =
             (size(Board::Goods), size(Board::Tide), size(Board::Plot), size(Board::Chosen), size(Board::Card));
         let (switch, said, tip) = (size(Board::Switch), size(Board::Said), size(Board::Tip));
+        let (aims, speech) = (size(Board::Aims), size(Board::Speech));
         for pane in &mut self.all {
             pane.at = match pane.board {
                 Board::Goods => IVec2::new(w - goods.0 - 2, 2),
                 Board::Tide => IVec2::new((w - tide.0) / 2, 2),
                 Board::News => IVec2::new(2, 2),
+                Board::Aims => IVec2::new(w - aims.0 - 2, goods.1 + 4),
+                Board::Speech => IVec2::new((w - speech.0) / 2, tide.1 + 4),
                 Board::Plot => IVec2::new(2, h - plot.1 - 2),
                 Board::Chosen => IVec2::new(2 + plot.0 + 2, h - chosen.1 - 2),
                 Board::Card => IVec2::new(w - card.0 - 2, h - card.1 - 2),

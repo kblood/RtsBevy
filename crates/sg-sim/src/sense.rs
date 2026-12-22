@@ -112,7 +112,7 @@ pub fn sense(w: &World, rules: &Rules, (id, u): (UnitId, &Unit), order: Order, q
         }
         Order::Scrap(x) => {
             let at = w.wrecks.get(x).ok_or(Refusal::Target)?.at;
-            if k.worker || k.key == "torcher" { Ok(order) } else { walk(at) }
+            if k.worker { Ok(order) } else { walk(at) }
         }
         Order::Man(x) => {
             let at = w.wrecks.get(x).ok_or(Refusal::Target)?.at;

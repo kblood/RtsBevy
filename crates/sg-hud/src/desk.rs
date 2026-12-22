@@ -5,6 +5,7 @@ use crate::{
     log::Log,
     make::Make,
     panes::{Board, Model, Panes, dot_of, hang_up},
+    story::{Talk, aims},
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
 use sg_canvas::{Bubble, Picture, Skin};
@@ -16,6 +17,7 @@ pub(crate) struct Desk {
     /// The page with the buildings of a worker.
     pub page: bool,
     pub log: Log,
+    pub talk: Talk,
     /// The small map, and when it is drawn again.
     pub map: Picture,
     map_at: f32,
@@ -90,6 +92,7 @@ pub(crate) fn show(
     });
 
     desk.stale |= desk.log.hear(game, lang, now);
+    desk.stale |= desk.talk.hear(game, if desk.awake { seen.time.delta_secs() } else { 0.0 });
     for Notice(key) in notices.read() {
         desk.log.notice(now, key, lang);
         desk.stale = true;
@@ -127,6 +130,8 @@ pub(crate) fn show(
         panes.set(Board::Goods, Some(Model::Goods(make.goods(me))));
         panes.set(Board::Tide, Some(Model::Tide(make.tide())));
         panes.set(Board::News, make.news().map(Model::News));
+        panes.set(Board::Aims, aims(game, lang).map(Model::Aims));
+        panes.set(Board::Speech, make.desk.talk.speech(lang).map(Model::Speech));
         panes.set(Board::Plot, Some(Model::Plot(make.plot())));
         panes.set(Board::Chosen, make.chosen());
         panes.set(Board::Card, make.card().map(Model::Card));

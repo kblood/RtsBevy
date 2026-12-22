@@ -208,6 +208,7 @@ impl Plugin for ViewPlugin {
             .init_resource::<Bodies>()
             .init_resource::<Options>()
             .add_message::<StartGame>()
+            .add_message::<StartChapter>()
             .add_message::<SaveGame>()
             .add_message::<LoadGame>()
             .add_message::<QuitToTitle>()

@@ -42,6 +42,23 @@ impl Stage<'_> {
     pub fn asleep(&mut self) {
         self.w.player_mut(FOE).computer = None;
     }
+    /// Only main buildings and workers stay: what else a mission map has may change, and the story brings its own.
+    pub fn bare(&mut self) {
+        let extra = |u: &Unit| !self.rules.kind(u.kind).main && !self.rules.kind(u.kind).worker;
+        let houses = self.w.units.iter().filter(|(_, u)| extra(u)).filter_map(|(_, u)| Some((u.at, self.rules.kind(u.kind).size?)));
+        for (at, size) in houses.collect::<Vec<_>>() {
+            self.w.block(at, size, false);
+        }
+        self.w.units.retain(|_, u| !extra(u));
+    }
+    /// Dry, low ground in a circle, whatever was there: the story needs an island where the map may have a rock.
+    pub fn island(&mut self, at: (u8, u8), tiles: i32) {
+        let middle = Tile::new(at.0, at.1).middle();
+        for t in self.near(at).into_iter().filter(|t| t.middle().dist(middle) <= tiles * ONE) {
+            self.w.map[t] = Cell::default();
+        }
+        self.w.map.changes += 1;
+    }
     pub fn troop(&mut self, by: PlayerId, who: &[(&str, usize)], at: (u8, u8)) -> Vec<UnitId> {
         let mut ids = Vec::new();
         for (key, n) in who {
@@ -70,6 +87,13 @@ impl Stage<'_> {
         tiles.retain(|t| self.room_for(*t, size));
         if let Some(t) = tiles.first() {
             self.put(kind, by, middle_of(*t, size));
+        }
+    }
+    /// What the Vitrine have on the map `m3vit`, with one Mirror at home and one on the shelf where no way leads up.
+    pub fn vitrine_home(&mut self) {
+        let home = [("heliostat", (10, 49)), ("heliostat", (14, 48)), ("kiln", (22, 62)), ("crucible", (19, 49))];
+        for (key, at) in home.into_iter().chain([("mirror", (22, 57)), ("mirror", (21, 21))]) {
+            self.building(crate::ME, key, at);
         }
     }
     /// A machine that fell here long ago.

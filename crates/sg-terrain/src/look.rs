@@ -20,7 +20,8 @@ pub fn blend(a: Ink, b: Ink, t: f32) -> Ink {
 }
 /// Soft spots, one metre wide at `by` 1. 0 to 1, mostly in the middle.
 pub fn cloud(x: f32, z: f32, by: f32, seed: i32) -> f32 {
-    let (x, z) = (x * by, z * by);
+    // Turned, or one would see that the spots lie on a square net.
+    let (x, z) = ((x * 0.80 - z * 0.60) * by, (x * 0.60 + z * 0.80) * by);
     let (x0, z0) = (x.floor(), z.floor());
     let (a, b) = (smooth(0.0, 1.0, x - x0), smooth(0.0, 1.0, z - z0));
     let at = |i: i32, j: i32| hash(x0 as i32 + i, seed, z0 as i32 + j);
@@ -46,7 +47,10 @@ pub fn ledge(bed: i32) -> f32 {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Place {
     pub level: u8,
-    pub ramp: bool,
+    /// The same as a number that grows evenly over a ramp.
+    pub high: f32,
+    /// 1 on a ramp, less on the way to it.
+    pub ramp: f32,
     /// Metres to the nearest water, higher wall, edge above a cliff; 9 for far.
     pub water: f32,
     pub wall: f32,
@@ -57,30 +61,38 @@ pub struct Place {
 
 pub fn sand(p: Vec3, at: &Place) -> Ink {
     let (wide, mid, fine) = (cloud(p.x, p.z, 0.085, 1), cloud(p.x, p.z, 0.31, 2), cloud(p.x, p.z, 1.3, 3));
-    let (low, high, grass) = match at.level {
-        0 => (ink(0xB98F5E), ink(0xD9B47E), ink(0x9A9A5C)),
-        1 => (ink(0xCBA878), ink(0xEBCF9E), ink(0xA5A867)),
-        _ => (ink(0xD2BC97), ink(0xF3E3C2), ink(0x93A56E)),
-    };
+    let inks = [
+        [ink(0xB98F5E), ink(0xD9B47E), ink(0x9A9A5C)],
+        [ink(0xCBA878), ink(0xEBCF9E), ink(0xA5A867)],
+        [ink(0xD2BC97), ink(0xF3E3C2), ink(0x93A56E)],
+    ];
+    let under = (at.high.max(0.0) as usize).min(1);
+    let part = (at.high - under as f32).clamp(0.0, 1.0);
+    let [low, high, grass] = [0, 1, 2].map(|n| blend(inks[under][n], inks[under + 1][n], part));
     let mut c = blend(low, high, 0.15 + 0.55 * wide + 0.35 * mid);
     // Salt grass grows where the ground lies dry, more of it higher up.
-    let grown = [0.70, 0.60, 0.50][usize::from(at.level).min(2)];
-    c = blend(c, grass, 0.75 * smooth(grown, grown + 0.14, 0.7 * wide + 0.3 * mid + 0.12 * (fine - 0.5)));
+    c = blend(c, grass, 0.75 * grown(p.x, p.z, at.level));
     // Pale crusts of salt in hollows.
     c = blend(c, ink(0xF4E6DC), 0.55 * smooth(0.74, 0.88, cloud(p.x, p.z, 0.21, 4) * 0.8 + fine * 0.2));
-    if at.ramp {
-        c = blend(c, ink(0xCFA56C), 0.65 + 0.25 * mid);
-    }
+    // Trodden and rolled flat.
+    let track = smooth(0.35, 0.75, cloud(p.x, p.z, 0.36, 19));
+    c = blend(c, blend(ink(0xC2935A), ink(0xE0BC86), track), at.ramp * (0.62 + 0.25 * mid));
     // The tide leaves a dark hem along the shore.
     c = blend(c, ink(0x86643F), 0.8 * (1.0 - smooth(0.3, 2.6 + 1.2 * mid, at.water)));
     finish(c, 0.92 + 0.16 * fine, p, at)
+}
+/// How thick the salt grass grows, 0 to 1.
+pub fn grown(x: f32, z: f32, level: u8) -> f32 {
+    let from = [0.66, 0.59, 0.52][usize::from(level).min(2)];
+    let v = 0.65 * cloud(x, z, 0.085, 1) + 0.35 * cloud(x, z, 0.31, 2) + 0.14 * (cloud(x, z, 1.3, 3) - 0.5);
+    smooth(from, from + 0.12, v)
 }
 /// The floor of a basin: ripples of wet sand.
 pub fn ripples(p: Vec3, at: &Place, pool: f32) -> Ink {
     let (wide, fine) = (cloud(p.x, p.z, 0.12, 5), cloud(p.x, p.z, 1.1, 6));
     let wave = (p.x * 1.15 + p.z * 2.2 + 5.0 * wide + 1.2 * fine).sin() * 0.5 + 0.5;
     let mut c = blend(ink(0x7C6248), ink(0xB4936B), 0.15 + 0.5 * wide + 0.35 * wave);
-    c = blend(c, ink(0x4E6E62), 0.55 * smooth(0.55, 0.75, cloud(p.x, p.z, 0.27, 7)));
+    c = blend(c, ink(0x4E6E62), 0.55 * smooth(0.52, 0.80, 0.7 * cloud(p.x, p.z, 0.24, 7) + 0.3 * cloud(p.x, p.z, 0.8, 20)));
     c = blend(c, ink(0x3F5A58), 0.8 * pool);
     c = blend(c, ink(0x6B5038), 0.5 * (1.0 - smooth(0.0, 1.2, at.edge)));
     finish(c, 0.93 + 0.14 * fine, p, at)
@@ -90,7 +102,7 @@ pub fn seabed(p: Vec3, at: &Place) -> Ink {
     finish(c, 1.0, p, at)
 }
 pub fn rock(p: Vec3, up: f32, at: &Place) -> Ink {
-    let c = blend(chalk((p.y / BED).floor() as i32), ink(0xE9E0CE), 0.35 + 0.5 * smooth(0.5, 0.95, up));
+    let c = blend(chalk((p.y / BED).floor() as i32), ink(0xDDD0B8), 0.35 + 0.5 * smooth(0.5, 0.95, up));
     let mossy = 0.6 * smooth(0.6, 0.72, cloud(p.x, p.z, 0.4, 9)) * smooth(0.6, 0.9, up);
     finish(blend(c, ink(0x8C9A6A), mossy), 0.80 + 0.30 * cloud(p.x, p.z, 0.9, 10), p, at)
 }

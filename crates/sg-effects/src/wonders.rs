@@ -160,8 +160,9 @@ fn vit(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: UnitId
         if let Some(until) = u.vit.melt {
             // The first leads: it draws the ribbons for all.
             if parts.first() == Some(&id) {
-                let others = parts.iter().skip(1).filter_map(|o| stage.game.sim.units.get(*o)).filter_map(|o| looks.of(o.kind));
-                let with = others.map(|l| l.ink()).last().unwrap_or(c);
+                let mut others =
+                    parts.iter().rev().filter(|o| **o != id).filter_map(|o| stage.game.sim.units.get(*o)).filter_map(|o| looks.of(o.kind));
+                let with = others.next().map_or(c, |l| l.ink());
                 let high = looks.of(*into).map_or(l.tall, |l| l.tall);
                 let at = stage.floor(u.vit.meet);
                 let left = ((until as f32 - now) / (1.5 * HZ as f32)).clamp(0.0, 1.0);

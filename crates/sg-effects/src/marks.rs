@@ -54,7 +54,9 @@ pub fn mark(m: &Mark, now: f32, to: &mut Brush) {
             // White at first, then its own colour, thinner and thinner.
             let wide = m.size * (1.0 - t).powf(0.6);
             let line = [m.at, m.at.lerp(end, 0.5), end];
-            ribbon(to.on(true), &line, eye, |_| wide * 3.4, |_| thin(c, c[3] * 0.3));
+            for (far, much) in [(4.6, 0.045), (2.4, 0.12)] {
+                ribbon(to.on(true), &line, eye, |_| wide * far, |_| thin(c, c[3] * much));
+            }
             ribbon(to.on(true), &line, eye, |_| wide, |_| pale(c, 0.75 * (1.0 - t)));
         }
         Sign::Rope { to: end, sag } => rope(m, end, sag, c, to),

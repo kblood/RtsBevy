@@ -16,7 +16,6 @@ pub const QUIET: Ink = [104, 110, 130, 255];
 pub const SALT: Ink = [255, 196, 206, 255];
 pub const GLOW: Ink = [125, 255, 236, 255];
 pub const GOLD: Ink = [255, 206, 104, 255];
-pub const GOOD: Ink = [138, 226, 140, 255];
 pub const BAD: Ink = [255, 116, 96, 255];
 /// The players', the same as `sg_view::COLOURS`.
 pub const PLAYERS: [Ink; 4] = [[62, 134, 255, 255], [242, 66, 58, 255], [250, 191, 38, 255], [84, 217, 96, 255]];
@@ -141,15 +140,6 @@ pub fn plate(c: &mut Canvas, a: Area, state: State) {
     });
 }
 
-/// `share` in thousandths.
-pub fn bar(c: &mut Canvas, a: Area, share: i32, ink: Ink) {
-    c.rect(a, [10, 12, 20, 255]);
-    let (room, high) = (a.w - 2, a.h - 2);
-    let long = (room * share.clamp(0, 1000) / 1000).max(i32::from(share > 0));
-    for y in 0..high {
-        c.rect(Area::new(a.x + 1, a.y + 1 + y, long, 1), shade(ink, if y == 0 { 40 } else { -46 * y / high.max(1) }));
-    }
-}
 
 /// The picture of a unit or building, `side` dots wide, with a thin edge; one without a picture shows its people's sign.
 pub fn portrait(c: &mut Canvas, a: Area, key: &str, people: People, edge: Ink) {

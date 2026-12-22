@@ -2,6 +2,8 @@
 
 use sg_contract::{Affliction, Clip, Order, Refusal, Words};
 
+pub(crate) const HUSH: Words = ["Click: go on", "Klik: videre"];
+pub(crate) const EXTRA: Words = ["Not needed for winning.", "Behøves ikke for at vinde."];
 pub(crate) const MOVE: [Words; 2] = [["Move", "Gå"], ["Go there without looking round.", "Gå derhen uden at se sig om."]];
 pub(crate) const STOP: [Words; 2] = [["Stop", "Stop"], ["Forget all orders.", "Glem alle ordrer."]];
 pub(crate) const HOLD: [Words; 2] =
@@ -37,7 +39,6 @@ pub(crate) const OVERTIME: [Words; 2] = [
     ],
 ];
 
-pub(crate) const PRESS: Words = ["Key", "Tast"];
 pub(crate) const NEEDS: Words = ["Needs", "Kræver"];
 pub(crate) const FROM: Words = ["Melts together", "Smeltes af"];
 pub(crate) const LEVEL: Words = ["Level", "Trin"];
@@ -65,8 +66,6 @@ pub(crate) const TIDE_ABOUT: Words = [
 pub(crate) const IDLE: [Words; 2] = [["Idle workers", "Ledige arbejdere"], ["Click for the next one (F1).", "Klik for den næste (F1)."]];
 pub(crate) const CLOCK: [Words; 2] =
     [["Time played", "Spilletid"], ["F5 to F8 change the pace, F9 stops the clock.", "F5 til F8 ændrer farten, F9 stopper uret."]];
-pub(crate) const MAP: [Words; 2] =
-    [["Map", "Kort"], ["Left: look there. Right: send the chosen ones there.", "Venstre: se derhen. Højre: send de valgte derhen."]];
 pub(crate) const EGGS: [Words; 2] =
     [["Eggs", "Æg"], ["They hatch when they are ripe and the sea is in.", "De klækkes, når de er modne, og havet er inde."]];
 pub(crate) const WRECKS: [Words; 2] = [

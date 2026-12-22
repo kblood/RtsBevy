@@ -18,7 +18,7 @@ pub fn draw(s: &mut Paper, b: &Book, rules: &Rules) {
     // Four tabs.
     let wide = (a.w - 12) / 4;
     let shown = match b.leaf {
-        Leaf::Basics => None,
+        Leaf::Basics | Leaf::Keys => None,
         Leaf::People(p) => Some(p),
         Leaf::Kind(k) => rules.kinds.get(usize::from(k.0)).map(|k| k.people),
     };
@@ -29,7 +29,7 @@ pub fn draw(s: &mut Paper, b: &Book, rules: &Rules) {
         let lit = s.hit(tab, Some(Act::Leaf(leaf)), None, Tip::default());
         let on = match leaf {
             Leaf::People(p) => shown == Some(p),
-            _ => b.leaf == Leaf::Basics,
+            _ => shown.is_none(),
         };
         let state = if on {
             State::On
@@ -43,7 +43,22 @@ pub fn draw(s: &mut Paper, b: &Book, rules: &Rules) {
     }
     let body = Area::new(a.x, a.y + 23, a.w, a.h - 23 - 24);
     match shown {
+        None if large => {
+            let left = Area { w: body.w * 56 / 100, ..body };
+            basics(s, b, left);
+            keys(s, b, Area::new(left.x + left.w + 10, body.y, body.w - left.w - 10, body.h));
+        }
+        None if b.leaf == Leaf::Keys => keys(s, b, body),
         None => basics(s, b, body),
+        // Without much room an entry takes the whole page; the tab leads back to the pictures.
+        Some(_) if !large && matches!(b.leaf, Leaf::Kind(_)) => {
+            look::pool(&mut s.canvas, body);
+            s.canvas.within = Some(body);
+            if let Leaf::Kind(id) = b.leaf {
+                entry(s, b, rules, id, Area::new(body.x + 7, body.y + 6, body.w - 14, body.h - 10));
+            }
+            s.canvas.within = None;
+        }
         Some(people) => {
             let tile = if large { 35 } else { 26 };
             let left = Area::new(body.x, body.y, 7 * tile, body.h);
@@ -60,6 +75,10 @@ pub fn draw(s: &mut Paper, b: &Book, rules: &Rules) {
         }
     }
     back(s, b, a);
+    if shown.is_none() && !large {
+        let (leaf, label) = if b.leaf == Leaf::Keys { (Leaf::Basics, "basics") } else { (Leaf::Keys, "keys") };
+        button(s, Area::new(a.x + 98, a.y + a.h - 20, 90, 20), Some(Act::Leaf(leaf)), word(da, label), "book", 1);
+    }
     if b.has("showcase") {
         let label = word(da, if b.asked == Some(Act::Parade) { "sure" } else { "parade" });
         let wide = width(label) + 36;
@@ -67,16 +86,21 @@ pub fn draw(s: &mut Paper, b: &Book, rules: &Rules) {
     }
 }
 
-fn basics(s: &mut Paper, b: &Book, a: Area) {
+fn basics(s: &mut Paper, b: &Book, left: Area) {
     let da = b.da();
-    let left = Area::new(a.x, a.y, a.w * 56 / 100, a.h);
     look::pool(&mut s.canvas, left);
-    let large = a.w > 540;
-    let pace = (left.h - 6) / lore::BASICS.len() as i32;
+    let large = left.h > 200;
+    let (x, room) = (left.x + 32, left.w - 38);
+    let count = lore::BASICS.len() as i32;
+    let pace = (left.h - 6) / count;
+    let lines: i32 = lore::BASICS.iter().map(|t| wrap(t.2[da], room).len() as i32).sum();
+    let gap = (left.h - 8 - 11 * count - 10 * lines) / count;
+    let mut next = left.y + 6;
     for (i, (sign, head, text)) in lore::BASICS.iter().enumerate() {
-        let y = left.y + 5 + i as i32 * pace;
-        look::sign(&mut s.canvas, left.x + 6, y + (pace - 24) / 2, sign);
-        let (x, room) = (left.x + 32, left.w - 38);
+        let high = if large { 11 + 10 * wrap(text[da], room).len() as i32 } else { pace };
+        let y = if large { next } else { left.y + 5 + i as i32 * pace };
+        next += high + gap;
+        look::sign(&mut s.canvas, left.x + 6, y + (high - 22) / 2, sign);
         if large {
             s.canvas.text(x, y, head[da], 1, look::GOLD);
             paragraph(&mut s.canvas, x, y + 11, text[da], room, look::CREAM);
@@ -86,10 +110,14 @@ fn basics(s: &mut Paper, b: &Book, a: Area) {
             }
         }
     }
-    let x = left.x + left.w + 10;
-    let room = a.x + a.w - x;
-    s.canvas.text(x, a.y + 4, word(da, "keys"), 1, look::GOLD);
-    let keys: [(&[&str], &str); 12] = [
+}
+fn keys(s: &mut Paper, b: &Book, a: Area) {
+    let (da, x, room) = (b.da(), a.x, a.w);
+    let large = a.h > 200;
+    if large {
+        s.canvas.text(x, a.y + 4, word(da, "keys"), 1, look::GOLD);
+    }
+    let keys: [(&[&str], &str); 13] = [
         (&["key.left"], "key.choose"),
         (&["key.right"], "key.order"),
         (&["Shift"], "key.shift"),
@@ -98,13 +126,17 @@ fn basics(s: &mut Paper, b: &Book, a: Area) {
         (&["A", "S", "…"], "key.card"),
         (&["key.arrows"], "key.move"),
         (&["key.wheel"], "key.zoom"),
-        (&["F5", "F9"], "key.save"),
-        (&["F11"], "opt.full"),
+        (&["key.space"], "key.alarm"),
+        (&["F1", "F2"], "key.idle"),
+        (&["F5", "…", "F9"], "key.speed"),
+        (&["Ctrl", "S"], "key.save"),
         (&["Esc"], "key.menu"),
-        (&[], ""),
     ];
-    let mut y = a.y + 18;
+    let mut y = a.y + if large { 18 } else { 3 };
     for (caps, what) in keys {
+        if y + 12 > a.y + a.h {
+            break;
+        }
         let mut at = x;
         for cap in caps {
             // A key as it lies on the desk.
@@ -116,15 +148,12 @@ fn basics(s: &mut Paper, b: &Book, a: Area) {
             s.canvas.text(at + 4, y + 2, name, 1, look::SAND_LIGHT);
             at += key.w + 2;
         }
-        if what.is_empty() {
-            continue;
-        }
-        let indent = if large { 84 } else { 78 };
+        let indent = 84;
         let lines = wrap(word(da, what), room - indent);
         for (k, line) in lines.iter().take(if large { 3 } else { 1 }).enumerate() {
             s.canvas.text(x + indent, y + 2 + 10 * k as i32, line, 1, look::CREAM);
         }
-        y += if large { (lines.len().min(3) as i32 * 10 + 5).max(18) } else { 15 };
+        y += if large { (lines.len().min(3) as i32 * 10 + 5).max(17) } else { 13 };
     }
 }
 
@@ -191,9 +220,13 @@ fn rule_page(s: &mut Paper, b: &Book, people: People, a: Area) {
     let c = &mut s.canvas;
     let side = if large { 62 } else { 0 };
     let scale = if width(rule.name[da]) * 2 <= a.w { 2 } else { 1 };
-    c.text(a.x, a.y, people_name(Some(people), da), 1, ink);
-    look::carved(c, a.x, a.y + 12, rule.name[da], scale, look::GOLD);
-    let mut y = a.y + 12 + 10 * scale;
+    let mut y = a.y;
+    // Where room is short, the tab and the button beside it say as much.
+    if large {
+        c.text(a.x, y, people_name(Some(people), da), 1, ink);
+        look::carved(c, a.x, y + 12, rule.name[da], scale, look::GOLD);
+        y += 12 + 10 * scale;
+    }
     if side > 0 {
         for (i, key) in rule.shown_by.iter().enumerate() {
             let x = a.x + i as i32 * (side + 6);
@@ -228,7 +261,7 @@ fn numbers(k: &Kind, da: usize) -> Vec<(&'static str, &'static str, String)> {
     if k.shield > 0 {
         add("shield", "shield", k.shield.to_string());
     }
-    add("plate", "armour", format!("{} · {}", k.armour, word(da, ["body.0", "body.1", "body.2", "body.3"][body_nr(k.body)])));
+    add("plate", "armour", k.armour.to_string());
     if k.salt > 0 || k.fused_of.is_empty() {
         add("salt", "salt", k.salt.to_string());
     }
@@ -271,6 +304,9 @@ fn body_nr(b: Body) -> usize {
 /// What else is to be said, in a few words each.
 fn marks(k: &Kind, da: usize) -> String {
     let mut out: Vec<String> = Vec::new();
+    if k.size.is_none() {
+        out.push(word(da, ["body.0", "body.1", "body.2", "body.3"][body_nr(k.body)]).to_owned());
+    }
     if k.brood > 1 {
         out.push(format!("{} {}", k.brood, word(da, "is.brood")));
     }
@@ -328,8 +364,8 @@ fn entry(s: &mut Paper, b: &Book, rules: &Rules, id: KindId, a: Area) {
     let da = b.da();
     let Some(k) = rules.kinds.get(usize::from(id.0)) else { return };
     let ink = look::of_people(k.people);
-    let large = a.w > 270;
-    let side = if large { 98 } else { 50 };
+    let large = a.h > 200;
+    let side = if a.h > 200 { 98 } else { 46 };
     let c = &mut s.canvas;
     look::portrait(c, Area::new(a.x, a.y, side, side), k.key, k.people, ink);
     let (x, room) = (a.x + side + 8, a.w - side - 8);
@@ -345,7 +381,7 @@ fn entry(s: &mut Paper, b: &Book, rules: &Rules, id: KindId, a: Area) {
 
     // Numbers in two or three columns.
     let numbers = numbers(k, da);
-    let columns = if large { 3 } else { 2 };
+    let columns = (a.w / 105).clamp(2, 4);
     let wide = a.w / columns;
     let rows = (numbers.len() as i32 + columns - 1) / columns;
     for (i, (sign, label, value)) in numbers.iter().enumerate() {

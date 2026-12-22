@@ -41,6 +41,8 @@ pub enum Leaf {
     /// How to play, and the keys.
     #[default]
     Basics,
+    /// The keys on a page of their own, where the window is small.
+    Keys,
     People(People),
     Kind(KindId),
 }

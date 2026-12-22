@@ -14,7 +14,6 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("other-language", "Dansk", "English"),
     // new game
     ("choose", "Who wants this shore?", "Hvem vil have kysten?"),
-    ("map", "Map", "Kort"),
     ("players", "players", "spillere"),
     ("tiles", "tiles", "felter"),
     ("who", "Player", "Spiller"),
@@ -86,7 +85,6 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("basics", "Basics", "Det første"),
     ("units", "Units", "Enheder"),
     ("buildings", "Buildings", "Bygninger"),
-    ("special", "What is special", "Det særlige"),
     ("keys", "Keys", "Taster"),
     ("parade", "See them all in rows", "Se dem alle på række"),
     ("hp", "Health", "Liv"),
@@ -107,7 +105,6 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("needs", "Needs first", "Kræver først"),
     ("fused-of", "Fused from", "Smeltet af"),
     ("makes", "Makes", "Laver"),
-    ("teaches", "Teaches", "Lærer fra sig"),
     ("damage", "damage", "skade"),
     ("more-to", "more to", "ekstra mod"),
     ("every", "every", "hvert"),
@@ -181,7 +178,6 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("army", "Value of the army", "Hærens værdi"),
     ("income", "Income", "Indtægt"),
     ("no-curve", "Too short for a curve.", "For kort til en kurve."),
-    ("winner", "won", "vandt"),
     ("again", "Play again", "Spil igen"),
     ("look", "Look round", "Se dig om"),
     ("show-result", "Show the result", "Vis resultatet"),
@@ -200,7 +196,10 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("key.zoom", "near and far", "nær og fjern"),
     ("key.move", "move the view", "flyt udsigten"),
     ("key.card", "buttons at the lower right: the letter stands on each", "knapperne nederst til højre: bogstavet står på dem"),
-    ("key.save", "quick save, quick load", "gem hurtigt, hent hurtigt"),
+    ("key.save", "quick save", "gem hurtigt"),
+    ("key.alarm", "to the last alarm", "til den sidste alarm"),
+    ("key.idle", "an idle worker; the whole army", "en ledig arbejder; hele hæren"),
+    ("key.speed", "slower, faster; stand still", "langsommere, hurtigere; stå stille"),
     ("key.menu", "lay down, then the menu", "læg fra dig, så menuen"),
 ];
 

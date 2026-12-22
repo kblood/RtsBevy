@@ -2,7 +2,7 @@
 
 use super::{Make, own, seconds, thousandths, tips::against, tips::tenths, walks};
 use crate::{clicks::Do, panes::Model, words as say};
-use bevy::prelude::{Color, ColorToPacked};
+use bevy::{color::ColorToPacked, prelude::Color};
 use sg_canvas::{Bar, Choice, Crowd, Face, Fact, Making, One, Tip, WHITE, skin};
 use sg_contract::{Gain, Good, HZ, KindId, Making as Work, ONE, People, Player, Unit, UnitId, UpgradeId, What, When};
 use sg_rules::words;

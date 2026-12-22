@@ -268,6 +268,15 @@ pub static CHAPTERS: [Chapter; 3] = [
         ],
         hero: Some("murmur"),
         stage: |s| {
+            s.bare();
+            s.building(ME, "broodpool", (19, 35));
+            s.building(ME, "kelpbed", (20, 29));
+            s.troop(ME, &[("nipper", 6), ("volt", 1)], (25, 32));
+            s.building(FOE, "crewhall", (65, 45));
+            s.building(FOE, "bunkhouse", (70, 31));
+            s.building(FOE, "bunkhouse", (76, 44));
+            s.building(FOE, "nailpost", (63, 36));
+            s.building(FOE, "nailpost", (63, 41));
             s.goods(ME, 250, 0);
             s.hero("murmur", ME, "lantern", (18, 30));
             s.building(ME, "kelpbed", (10, 26));
@@ -410,9 +419,15 @@ pub static CHAPTERS: [Chapter; 3] = [
         ],
         hero: Some("wick"),
         stage: |s| {
+            s.bare();
+            s.vitrine_home();
+            s.building(FOE, "broodpool", (52, 20));
+            s.building(FOE, "kelpbed", (61, 20));
+            s.building(FOE, "kelpbed", (57, 21));
+            s.building(FOE, "stinger", (48, 18));
             s.goods(ME, 300, 50);
             s.hero("wick", ME, "kaleido", (20, 56));
-            s.troop(ME, &[("flint", 1), ("glint", 1)], (24, 58));
+            s.troop(ME, &[("gloss", 3), ("flint", 4), ("glint", 3)], (26, 55));
             s.troop(FOE, &[("nipper", 6), ("snapper", 3)], (54, 30));
         },
     },

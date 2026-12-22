@@ -45,6 +45,20 @@ try {
 }
 if (!login) console.log('no login from git: only the state of the jobs can be read');
 
+// Windows refuses to rename a folder while anything still reads the new files (virus scanner).
+async function settle(part, folder) {
+  for (let go = 0; !existsSync(folder); go++) {
+    try {
+      renameSync(part, folder);
+      return;
+    } catch (e) {
+      if (go === 12) throw e;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+  }
+  rmSync(part, { recursive: true, force: true, maxRetries: 5 });
+}
+
 async function ask(url, kind = 'json') {
   const headers = { accept: 'application/vnd.github+json', 'user-agent': 'pictures-script', 'x-github-api-version': '2022-11-28' };
   if (login) headers.authorization = `Bearer ${login}`;
@@ -184,7 +198,8 @@ async function tell(run) {
         try {
           const zip = await ask(a.archive_download_url, 'bytes');
           // First beside it: whoever is stopped half way leaves nothing that looks whole.
-          const part = `${folder}.part`;
+          // The number keeps two calls at the same time out of each other's way.
+          const part = `${folder}.${process.pid}.part`;
           rmSync(part, { recursive: true, force: true });
           mkdirSync(part, { recursive: true });
           for (const [name, bytes] of unzip(zip)) {
@@ -193,7 +208,7 @@ async function tell(run) {
             mkdirSync(dirname(to), { recursive: true });
             writeFileSync(to, bytes);
           }
-          renameSync(part, folder);
+          await settle(part, folder);
         } catch (e) {
           console.log(`  ${a.name}: ${e.message}`);
           continue;

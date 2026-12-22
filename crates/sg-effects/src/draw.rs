@@ -149,7 +149,7 @@ pub fn ribbon(s: &mut Shape, points: &[Vec3], eye: Vec3, width: impl Fn(f32) -> 
     let rows = (0..=last).map(|i| {
         let (p, t) = (points[i], i as f32 / last as f32);
         let along = points[(i + 1).min(last)] - points[i.saturating_sub(1)];
-        let side = along.cross(eye - p).normalize_or_zero() * width(t).max(eye.distance(p) * 0.0013);
+        let side = along.cross(eye - p).normalize_or_zero() * width(t).max(eye.distance(p) * 0.0021);
         let c = ink(t);
         [(p - side, clear(c)), (p, c), (p + side, clear(c))]
     });
@@ -197,6 +197,8 @@ pub fn bit(b: &Bit, to: &mut Brush) {
         return;
     }
     let to_eye = (eye - b.at) / near;
+    // From high above small things would be lost: the further away, the larger they are drawn.
+    let size = size * (1.0 + (near / 15.0 - 1.0).clamp(0.0, 1.3) * (1.0 - size * 1.6).clamp(0.0, 1.0));
     let s = to.on(b.add);
     // Two axes across the view, turned with the bit; and a tumbling turn in space.
     let (sin, cos) = b.turn.sin_cos();

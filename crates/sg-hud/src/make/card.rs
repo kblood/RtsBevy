@@ -1,9 +1,9 @@
 //! The command card: orders of units above, what they can do in the middle, houses and fusions where there is room.
 
-use super::{Make, own, thousandths, walks};
+use super::{Make, own, thousandths};
 use crate::{clicks::Do, words as say};
 use sg_canvas::{AMBER, Card, Choice, Tip};
-use sg_contract::{Ability, Aim, KindId, Order, People, Refusal, Target, Unit, UnitId, UpgradeId, What, Words};
+use sg_contract::{Ability, Aim, KindId, Order, People, Target, Unit, UnitId, UpgradeId, What, Words};
 use sg_rules::keys;
 use sg_view::Tool;
 
@@ -101,6 +101,22 @@ impl Make<'_> {
                         ..Choice::default()
                     },
                 );
+            }
+        }
+        // What the others in the group can do, as far as there is room.
+        let others = ids.iter().filter_map(|id| self.game.sim.units.get(*id)).filter(|u| u.kind != lead && self.kind(u.kind).is_some_and(|k| k.size.is_none()));
+        let mut others: Vec<&Unit> = others.collect();
+        others.sort_by_key(|u| u.kind);
+        let mut there = k.abilities.clone();
+        for same in others.chunk_by(|a, b| a.kind == b.kind) {
+            let Some(kind) = same.first().map(|u| u.kind) else { continue };
+            for a in self.kind(kind).map_or(&[][..], |k| &k.abilities) {
+                if !there.contains(a)
+                    && let Some(c) = self.ability(*a, kind, same)
+                {
+                    there.push(*a);
+                    p.add(5, c);
+                }
             }
         }
     }
@@ -220,13 +236,5 @@ impl Make<'_> {
             }
         }
         p.put(BACK, down(say::TEAR_DOWN));
-    }
-
-    /// For a tooltip elsewhere: may this be made now?
-    pub(super) fn may(&self, kind: KindId) -> Result<(), Refusal> {
-        sg_base::may_make(&self.game.sim, &self.game.rules, self.game.me, kind)
-    }
-    pub(super) fn moves(&self, u: &Unit) -> bool {
-        walks(self.game, u)
     }
 }

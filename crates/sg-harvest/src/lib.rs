@@ -53,6 +53,10 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
             continue;
         }
         let tick = w.tick;
+        if u.inside.is_some() && u.inside != u.harvest.home {
+            // In a transport, or in a Leviathan.
+            continue;
+        }
         if u.has(Affliction::Stunned, tick) {
             if u.harvest.working
                 && let Some(u) = w.units.get_mut(id)

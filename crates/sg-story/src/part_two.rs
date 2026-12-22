@@ -451,6 +451,7 @@ pub static CHAPTERS: [Chapter; 3] = [
             s.building(ME, "heliostat", (16, 26));
             s.building(ME, "heliostat", (20, 27));
             s.building(ME, "mirror", (26, 20));
+            s.island((64, 64), 5);
             s.building(ME, "mirror", (64, 64));
             s.building(ME, "oculus", (62, 62));
             s.hero("wick", ME, "kaleido", (24, 20));

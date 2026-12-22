@@ -1,7 +1,7 @@
 //! The pages before a game: who plays whom on which map, and the three missions.
 
 use crate::{
-    book::{Act, Book, MISSIONS, Who},
+    book::{Act, Book, Land, MISSIONS, Who},
     look::{self, State},
     lore,
     pages::{Paper, back, board, button, label_on, paragraph},
@@ -129,7 +129,7 @@ pub fn new_game(s: &mut Paper, b: &Book) {
         let room = a.x + a.w - x;
         let ink = chair.people.map_or(look::MIST, look::of_people);
         let lines = wrap(word(da, about), room);
-        let n = lines.len().min(if row > 20 { 2 } else { 1 }) as i32;
+        let n = if room < 130 { 0 } else { lines.len().min(if row > 20 { 2 } else { 1 }) as i32 };
         for (k, line) in lines.iter().take(n as usize).enumerate() {
             let line = if k as i32 + 1 == n && lines.len() as i32 > n { cut(&format!("{line} …"), room) } else { line.clone() };
             s.canvas.text(x, y + (row - 2 - 10 * n) / 2 + 2 + 10 * k as i32, &line, 1, ink);
@@ -178,6 +178,9 @@ pub fn missions(s: &mut Paper, b: &Book) {
     let gap = 8;
     let wide = (a.w - 2 * gap) / 3;
     let high = a.h - 28;
+    // Large names only when all three fit.
+    let fits = |l: &Land| !MISSIONS.iter().any(|m| m.0 == l.key) || width(l.name[da]) * 2 <= wide - 12;
+    let scale = if high > 240 && b.lands.iter().all(fits) { 2 } else { 1 };
     for (i, ((key, people), (shown_by, task))) in MISSIONS.iter().zip(&lore::MISSIONS).enumerate() {
         let Some(land) = b.lands.iter().find(|l| l.key == *key) else { continue };
         let name = land.name[da];
@@ -197,12 +200,13 @@ pub fn missions(s: &mut Paper, b: &Book) {
         let mut y = face.y + face.h + 7;
         look::text_mid(c, card.x + card.w / 2, y, &format!("{} {} · {}", word(da, "mission"), i + 1, people_name(Some(*people), da)), 1, ink);
         y += 12;
-        let scale = if width(name) * 2 <= card.w - 12 && high > 240 { 2 } else { 1 };
         look::text_mid(c, card.x + card.w / 2, y, name, scale, look::GOLD);
         y += 10 * scale + 3;
-        y = paragraph(c, card.x + 8, y, land.about[da], card.w - 16, look::CREAM);
+        // Whose mission it is stands above already.
+        let about = land.about[da].split_once(". ").map_or(land.about[da], |t| t.1);
+        y = paragraph(c, card.x + 8, y, about, card.w - 16, look::CREAM);
         // The task stands last, when there is room for it.
-        if y + 34 < card.y + card.h {
+        if y + 28 + wrap(task[da], card.w - 16).len() as i32 * 10 < card.y + card.h {
             paragraph(c, card.x + 8, y + 5, task[da], card.w - 16, look::SAND);
         }
         let start = Area::new(card.x + 6, card.y + card.h - 21, card.w - 12, 17);

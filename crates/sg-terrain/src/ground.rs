@@ -53,7 +53,9 @@ fn top(land: &Land, x: i32, z: i32, points: &Points, out: &mut Shape) {
     let lot = land.at(x, z);
     let inks: [Ink; SIDE * SIDE] = std::array::from_fn(|n| {
         let p = points[n];
-        let at = land.place(x, z, p);
+        let plain = Vec3::new((x * STEPS) as f32 + (n % SIDE) as f32, 0.0, (z * STEPS) as f32 + (n / SIDE) as f32) * (TILE / STEPS as f32)
+            + Vec3::Y * p.y;
+        let at = land.place(x, z, plain);
         match lot.cell.ground {
             Ground::Land => sand(p, &at),
             Ground::Basin => ripples(p, &at, pool(p.x, p.z)),
