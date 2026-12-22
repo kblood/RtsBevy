@@ -46,7 +46,10 @@ export function matches(kinds) {
     if (!fights(a)) { out[a.key] = { good: [], bad: [], no_air: false, above: a.moves === 'Flies' }; continue; }
     const all = units.filter(b => b.people !== a.people).map(b => ({ key: b.key, ...duel(a, b) })).filter(x => x.score !== undefined && x.why !== 'safe').map(x => ({ ...x, rank: x.score - .6 * usual.get(x.key) })).sort((x, y) => y.rank - x.rank);
     const pick = list => list.slice(0, 4).map(({ key, why }) => [key, why]);
-    out[a.key] = { good: pick(all.filter(x => x.score > CLEAR)), bad: pick(all.filter(x => x.score < -CLEAR).reverse()), no_air: !a.weapons.some(w => w.air), above: a.moves === 'Flies' };
+    // dear ones that need others in front of them win no plain duel: then the two their own weapon suits best, and why
+    const own = b => { const x = harm(a, b), y = harm(b, a); return x.bonus ? 'bonus' : x.wide > 1.45 ? 'wide' : x.w && x.w.reach - (y.w?.reach ?? 0) > 1.5 ? 'reach' : null; }, byKey = new Map(units.map(b => [b.key, b]));
+    let good = pick(all.filter(x => x.score > CLEAR)); if (!good.length) good = all.map(x => ({ key: x.key, why: own(byKey.get(x.key)) })).filter(x => x.why).sort((x, y) => (y.why === 'bonus') - (x.why === 'bonus')).slice(0, 2).map(x => [x.key, x.why]);
+    out[a.key] = { good, bad: pick(all.filter(x => x.score < -CLEAR).reverse()), no_air: !a.weapons.some(w => w.air), above: a.moves === 'Flies' };
   }
   return out;
 }

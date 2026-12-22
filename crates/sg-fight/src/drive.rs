@@ -5,7 +5,6 @@ use crate::{
     orders::{idle, ordered},
     think::{Mind, *},
 };
-use crate::think::Mind;
 use sg_contract::*;
 
 pub fn cancel(u: &mut Unit, tick: u32) {

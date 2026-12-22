@@ -4,7 +4,6 @@ use crate::{
     aim::{self, Wish},
     think::{Mind, *},
 };
-use crate::think::Mind;
 use sg_contract::*;
 
 /// So near counts as arrived.
