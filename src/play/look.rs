@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 use sg_contract::{Ground, Map, PlayerId, Tile, Unit, UnitId};
-use sg_view::{Game, height, metres, middle, place, pos_at, spot, tile_at};
+use sg_view::{Game, TILE, height, metres, middle, place, pos_at, spot, tile_at};
 
 /// The camera stands there from the picture before on, so that lights and models have settled.
 #[derive(Clone, Debug, PartialEq)]
@@ -270,13 +270,15 @@ pub struct Stretch {
 }
 /// Found from where they stand, so nobody has to say how the rows are laid.
 pub fn rows(game: &Game) -> Vec<Stretch> {
+    // Buildings of all sizes stand on the same front line, units with their middles.
+    let line_of = |u: &Unit, p: Vec3| p.z + game.rules.kind(u.kind).size.map_or(0.0, |s| f32::from(s.1) * TILE / 2.0);
     let mut all: Vec<(UnitId, &Unit, Vec3)> =
         game.sim.units.iter().filter(|(_, u)| u.here()).map(|(id, u)| (id, u, foot(game, u))).collect();
-    all.sort_by(|a, b| a.2.z.total_cmp(&b.2.z));
+    all.sort_by(|a, b| line_of(a.1, a.2).total_cmp(&line_of(b.1, b.2)));
     let mut lines: Vec<Vec<(UnitId, &Unit, Vec3)>> = Vec::new();
     for one in all {
         match lines.last_mut() {
-            Some(line) if line.last().is_some_and(|l| one.2.z - l.2.z < SAME_ROW) => line.push(one),
+            Some(line) if line.last().is_some_and(|l| line_of(one.1, one.2) - line_of(l.1, l.2) < SAME_ROW) => line.push(one),
             _ => lines.push(vec![one]),
         }
     }

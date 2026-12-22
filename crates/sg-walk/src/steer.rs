@@ -2,7 +2,6 @@
 
 use crate::atlas::Atlas;
 use crate::body::{Body, Mood};
-use crate::ground::Ground;
 use crate::plan::TOUCH;
 use sg_contract::*;
 
@@ -154,7 +153,7 @@ fn walk(w: &World, atlas: &Atlas, all: &mut [Body], i: usize, near: &[u32], crow
         all[i].at = to;
         return;
     }
-    let Some(mut g) = me.ground(atlas) else { return };
+    let Some(mut g) = me.footing(atlas) else { return };
     if d == 0 {
         return;
     }
@@ -203,7 +202,7 @@ fn walk(w: &World, atlas: &Atlas, all: &mut [Body], i: usize, near: &[u32], crow
                 if after >= keep * keep || after >= o.at.dist2(at) {
                     continue;
                 }
-                if n == 0 && o.mood != Mood::Moving && o.team == me.team && lined_up(me, o, crowd) {
+                if n == 0 && o.mood != Mood::Moving && lined_up(me, o, crowd) {
                     stood = true;
                 }
                 // Idle friends step aside, see `push`.
@@ -304,7 +303,11 @@ fn push(w: &World, atlas: &Atlas, all: &mut [Body], near: &Near) {
             if keep == 0 || d2 >= i64::from(keep) * i64::from(keep) {
                 continue;
             }
-            let (ga, gb) = (gives(a, b) * i64::from(b.radius), gives(b, a) * i64::from(a.radius));
+            let (mut ga, mut gb) = (gives(a, b) * i64::from(b.radius), gives(b, a) * i64::from(a.radius));
+            // Two who hold their places, but the same one.
+            if ga + gb == 0 && a.pace > 0 && b.pace > 0 {
+                (ga, gb) = (1, 1);
+            }
             if ga + gb == 0 {
                 continue;
             }
@@ -315,6 +318,11 @@ fn push(w: &World, atlas: &Atlas, all: &mut [Body], near: &Near) {
                 let (x, y) = crate::atlas::DIRS[(a.id.0.wrapping_add(b.id.0.wrapping_mul(3)) % 8) as usize];
                 (x * 1024, y * 1024)
             };
+            if a.mood == b.mood {
+                // A little aside, or a row would push only along itself.
+                let s = if (a.id.0 ^ b.id.0) & 1 == 0 { 3 } else { -3 };
+                (nx, ny) = (nx - ny / s, ny + nx / s);
+            }
             // Who stands idle in the way of a friend steps to the side, not on before him.
             if a.team == b.team
                 && let Some((v, sign)) = match (a.mood, b.mood) {
@@ -358,7 +366,7 @@ fn shift(atlas: &Atlas, b: &mut Body, x: i32, y: i32, size: Pos) -> bool {
         b.at = Pos { x: full.x.clamp(0, size.x), y: full.y.clamp(0, size.y) };
         return true;
     }
-    let Some(g) = b.ground(atlas) else { return false };
+    let Some(g) = b.footing(atlas) else { return false };
     let t = b.at.tile();
     for p in [full, Pos { x: full.x, y: b.at.y }, Pos { x: b.at.x, y: full.y }] {
         if p != b.at && g.free(t, p) {
@@ -375,7 +383,7 @@ pub fn settle(atlas: &Atlas, now: u32, all: &mut [Body]) {
         if !b.air
             && b.mood != Mood::Ghost
             && b.mood != Mood::Fixed
-            && let Some(g) = b.ground(atlas)
+            && let Some(g) = b.footing(atlas)
             && atlas.is_open(b.at.tile(), b.moves)
             && !g.free(b.at.tile(), b.at)
         {

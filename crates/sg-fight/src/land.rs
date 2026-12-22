@@ -99,9 +99,9 @@ fn jump(w: &World, rules: &Rules, s: &Shot, on: UnitId, hits: &mut Vec<Strike>, 
         let Some(from) = touched.last().and_then(|id| w.units.get(*id)).map(|u| u.at) else { return };
         let wet = w.map.get(from.tile()).is_some_and(|c| c.wet);
         let next = w.around(from, if wet { JUMP_WET } else { JUMP }).into_iter().filter(|id| !touched.contains(id));
-        let next = next.filter_map(|id| w.units.get(id).map(|b| (id, b))).filter(|(_, b)| {
-            w.enemies(s.player, b.player) && b.here() && weapon.is_none_or(|x| aim::fits(x, aim::high(rules, b)))
-        });
+        let next = next
+            .filter_map(|id| w.units.get(id).map(|b| (id, b)))
+            .filter(|(_, b)| w.enemies(s.player, b.player) && b.here() && weapon.is_none_or(|x| aim::fits(x, aim::high(rules, b))));
         let Some((id, to)) = next.map(|(id, b)| (id, b.at)).min_by_key(|(id, p)| (p.dist(from), *id)) else { return };
         s.damage = (s.damage * 3 + 2) / 4;
         s.bonus = s.bonus.map(|(b, v)| (b, v * 3 / 4));

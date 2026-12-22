@@ -65,15 +65,15 @@ def spine(d, bone, r, ln, team):
     m.raw(ring + [a + d * ln], f, bone, TEAM if team else CORAL)
     for j in range(2 * k + 1):
         q = 0 if j < k else 1 if j < 2 * k else 2; lit = .86 + .2 * clamp((m.v[n + j].z - .1) / .8)
-        c = rgb(('#9a9a9a', '#ffffff', '#ffffff')[q] if team else ('#8a3a6a', CORAL, '#ffe9c4')[q]); m.c[n + j] = tuple(clamp(x * lit) for x in c)
+        c = rgb(('#9a9a9a', '#ffffff', '#ffffff')[q] if team else ('#4b2f7a', '#7d4cb8', '#ff8f78')[q]); m.c[n + j] = tuple(clamp(x * lit) for x in c)
 face = Vector((0, -.94, .34)).normalized()
 def nearest(d): return 's%d' % max(range(len(TUFT)), key=lambda i: TUFT[i].dot(d))
 dirs = []
 for i in range(8):          # the tread: a meridian from the forehead over the top, the back and under
-    a = math.radians(74 + 29.5 * i); d = Vector((0, -cos(a), sin(a))); dirs.append(d); spine(d, nearest(d), .108, .27, True)
-for d in fib(40, .9):
-    if face.dot(d) > .60 or abs(d.x) < .24: continue
-    spine(d, nearest(d), .100, .255, False)
+    a = math.radians(74 + 29.5 * i); d = Vector((0, -cos(a), sin(a))); dirs.append(d); spine(d, nearest(d), .150, .30, True)
+for d in fib(27, .9):          # few and thick: a star, not a fluff
+    if face.dot(d) > .60 or abs(d.x) < .27: continue
+    spine(d, nearest(d), .135, .31, False)
 m.ball('flash', C, .42, LIGHT, seg=6, rings=4, glow=2)
 m.tube([(.9 * cos(2 * pi * i / 10), .9 * sin(2 * pi * i / 10), .06) for i in range(11)], [(.08, .05)] * 11, LIGHT, 'ring', seg=3, glow=2, cap=False)
 

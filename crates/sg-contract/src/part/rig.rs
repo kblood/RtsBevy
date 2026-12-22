@@ -19,9 +19,16 @@ pub struct RigPart {
     pub hook: Option<(UnitId, u32)>,
     /// On the hook of somebody.
     pub drag: Option<Drag>,
-    /// An idle Torcher mends this one by itself, and goes back to `post` afterwards.
+    /// An idle Torcher or Hoist mends this one by itself, and goes back to `post` afterwards.
     pub tending: Option<UnitId>,
     pub post: Option<Pos>,
+    /// Couldn't get to this one; not again before then.
+    pub skip: Option<(UnitId, u32)>,
+    /// A wreck on the rope of a Hoist, and where that was last sent.
+    pub tows: Option<WreckId>,
+    pub sent: Option<Pos>,
+    /// Towing: the place at home, and the one to come back to.
+    pub tour: Option<(Pos, Pos)>,
     /// Mending costs less than a salt at a time: hundredths not yet paid.
     pub debt: i32,
     /// Health before `fight`, for the additional damage to packed buildings.

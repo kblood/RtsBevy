@@ -21,6 +21,8 @@ pub struct WalkPart {
     pub looked: u32,
     /// `map.changes + 1` at which the field of these ways was allowed; so a loaded game goes on like the saved one.
     pub ready: u32,
+    /// `tile` is only near the goal, shared with others who go there.
+    pub shared: bool,
     /// The goal can't be reached: `tile` is the nearest place to it.
     pub short: bool,
     /// Sees its goal: straight on.

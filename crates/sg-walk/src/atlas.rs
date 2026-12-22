@@ -6,7 +6,7 @@ use std::sync::Mutex;
 /// East, south, west, north, then the corners between them.
 pub const DIRS: [(i32, i32); 8] = [(1, 0), (0, 1), (-1, 0), (0, -1), (1, 1), (-1, 1), (-1, -1), (1, -1)];
 /// So many fields are kept; a field of a map of 128 x 128 is 32 KB.
-const SHELF: usize = 128;
+const SHELF: usize = 200;
 /// So many maps at once: the game, and tests side by side.
 const MAPS: usize = 6;
 /// Added for a tile beside a wall, so that ways keep off the walls where there is room.
@@ -280,6 +280,7 @@ impl Atlas {
             ring[0].push(n as u32);
         }
         let ahead: [i32; 8] = DIRS.map(|(x, y)| y * self.wide + x);
+        let climbs = key.moves == Moves::Climbs;
         let (mut now, mut quiet) = (0u32, 0);
         while quiet < 64 {
             let mut bucket = std::mem::take(&mut ring[(now % 64) as usize]);
@@ -289,17 +290,16 @@ impl Atlas {
                 if u32::from(far[n]) != now {
                     continue;
                 }
-                let links = net.links[n];
-                for (i, step) in ahead.iter().enumerate() {
-                    if links & (1 << i) == 0 {
-                        continue;
-                    }
-                    let m = (n as i32 + step) as usize;
+                let mut links = net.links[n];
+                while links != 0 {
+                    let i = links.trailing_zeros() as usize;
+                    links &= links - 1;
+                    let m = (n as i32 + ahead[i]) as usize;
                     let mut cost = if i < 4 { 10 } else { 14 };
                     if small.links[m] != 255 {
                         cost += EDGE;
                     }
-                    if key.moves == Moves::Climbs && !step_ok(self.codes[n], self.codes[m], Moves::Foot) {
+                    if climbs && !step_ok(self.codes[n], self.codes[m], Moves::Foot) {
                         cost *= 2;
                     }
                     let d = now + cost;

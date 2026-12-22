@@ -40,13 +40,17 @@ class Glass(Model):      # thrifty shapes, glass panes in lead lines, and bodies
         for a, b in zip(p, p[1:] + p[:1]): no += (a - p[0]).cross(b - p[0])
         no = no.normalized() * thick / 2
         self.raw([a + no for a in p] + [a - no for a in p], [list(range(n)), list(range(2 * n - 1, n - 1, -1))] + [[n + i, n + (i + 1) % n, (i + 1) % n, i] for i in range(n)], bone, color, **kw)
-    def pane(self, bone, pts, color, edge=.05, thick=.08, frame=LEAD, out=.03, **kw):
-        """Glass in its lead: a dark slab, and a smaller, slightly thicker one of glass."""
-        p = [Vector(a) for a in pts]; inner = []
+    def pane(self, bone, pts, color, edge=.05, thick=.08, frame=LEAD, mirror=False, **kw):
+        """Glass in its lead: a frame around the points, and one thin sheet of glass inside it that both sides show."""
+        p = [Vector(a) for a in pts]; n = len(p); inner = []; no = Vector()
         for i, a in enumerate(p):       # move every corner inwards by `edge` from both of its sides
-            u, w = (p[i - 1] - a).normalized(), (p[(i + 1) % len(p)] - a).normalized(); s = max(u.cross(w).length, .45)
-            inner.append(a + (u + w) * edge / s)
-        self.slab(bone, p, thick, frame, metal=frame != LEAD); self.slab(bone, inner, thick + out * 2, color, **kw)
+            u, w = (p[i - 1] - a).normalized(), (p[(i + 1) % n] - a).normalized(); s = max(u.cross(w).length, .45)
+            inner.append(a + (u + w) * edge / s); no += (a - p[0]).cross(p[(i + 1) % n] - p[0])
+        no = no.normalized() * thick / 2; f = []
+        for i in range(n):
+            j = (i + 1) % n; f += [[i, j, n + j, n + i], [2 * n + j, 2 * n + i, 3 * n + i, 3 * n + j], [2 * n + i, 2 * n + j, j, i]]
+        self.raw([a + no for a in p] + [a + no for a in inner] + [a - no for a in p] + [a - no for a in inner], f, bone, frame, metal=frame != LEAD, mirror=mirror)
+        self.raw([a + no * .8 for a in inner] + [a - no * .8 for a in inner], [list(range(n)), list(range(2 * n - 1, n - 1, -1))], bone, color, mirror=mirror, **kw)
 
     # ---- shards
     def shards(self, base, pieces):
@@ -111,7 +115,7 @@ class Glass(Model):      # thrifty shapes, glass panes in lead lines, and bodies
 
 
 m = Glass('rosewindow', 'Rose Window', height=2.0, side='vit', about='A cathedral window that has left its wall. Sends out swarms of shards; the gargoyle at the front believes it is steering.')
-G, Z = 1.15, 1.25
+G, Z = .95, 1.25
 def pol(a, r, z=0): a = math.radians(a); return Vector((r * cos(a), r * sin(a), z))
 
 # ---- bones
@@ -154,7 +158,7 @@ m.gem('star', (0, 0, Z + .12), (0, 0, Z + .80), .17, WHITE, k=.45, seg=6, glow=2
 
 # ---- darts: the swarm waits on the rim
 for i in range(12):
-    a = 30 * i + 15; m.gem(f'dart{i}', pol(a, 1.90, Z), pol(a, 2.52, Z), .17, COL[(i + 3) % 6], k=.35, flat=.6, glow=1.6)
+    a = 30 * i + 15; m.gem(f'dart{i}', pol(a, 1.90, Z), pol(a, 2.52, Z), .17, COL[(i + 3) % 6], k=.35, flat=.6, glow=G)
 # ---- the bell below
 m.tube([(0, 0, Z + .1), (0, 0, Z - .38)], [.05, .05], LEAD, 'bell', seg=4)
 m.lathe('bell', (0, 0, 0), [(.44, Z - .98), (.36, Z - .84), (.27, Z - .58), (.22, Z - .40), (.08, Z - .32)], GOLD, seg=10, metal=True)
@@ -166,7 +170,7 @@ m.tube([g(0, .24, .20), g(0, .02, .38), g(0, -.20, .46)], [.26, .31, .20], STONE
 m.tube([g(.15, -.10, .34), g(.21, -.28, .10)], [.12, .14], STONE, 'garg', seg=5, mirror=True); m.ball('garg', g(.20, .14, .20), (.16, .23, .19), STONE, seg=6, rings=4, mirror=True)
 m.ball('ghead', g(0, -.32, .54), (.27, .29, .25), STONE, seg=7, rings=5, color2='#7c86a8'); m.ball('ghead', g(0, -.47, .52), (.17, .16, .15), YELLOW, seg=6, rings=4, glow=2.4)
 m.spike('ghead', g(.10, -.28, .64), g(.32, -.14, .96), .12, GOLD, metal=True, mirror=True)
-m.pane('gwing_l', [g(.10, .02, .44), g(.66, -.06, .86), g(.80, .20, .62), g(.60, .24, .50), g(.46, .34, .46), g(.14, .26, .40)], '#ffd98a', edge=.05, thick=.07, frame=GOLD, mirror=True)
+m.pane('gwing_l', [g(.10, .02, .44), g(.66, -.06, .86), g(.80, .20, .62), g(.60, .24, .50), g(.46, .34, .46), g(.14, .26, .40)], '#fff6e0', edge=.07, thick=.07, frame=GOLD, mirror=True)
 m.tube([g(0, .30, .22), g(0, .50, .40), g(.10, .54, .64)], [.09, .07, .02], STONE, 'garg', seg=4)
 # ---- ribbons at the back
 for a, b, q, w0, w1 in (('rib_l', (.42, 1.86, Z), (.46, 2.35, Z), .15, .16), ('ribb_l', (.46, 2.35, Z), (.52, 2.95, Z - .05), .16, .17)):
@@ -206,7 +210,7 @@ def attack(t):    # the bell strikes, the darts leave the rim, turn round in the
         b = f'dart{i}'; a = 30 * i + 15; c = pol(a, 2.12, Z); at = d[b] @ c; k = ramp(t, .04 + .008 * i, .30 + .008 * i); go = .36 + .02 * (i * 5 % 12) 
         out = pol(a, 1); q1 = out.rotation_difference(Vector((0, -1, .10)).normalized()) if abs(out.y + 1) > .01 else Quaternion()
         w = 2 * pi * i / 12 + 2.0 * k; ring = Vector((1.25 * cos(w), -1.7, Z + .95 + .55 * sin(w))); g = clamp((t - go) / .22); pos = at.lerp(ring, k) + Vector((0, 0, .5 * sin(pi * k))) + Vector((-.35 * cos(w), -4.2, -.5)) * g * g
-        if t < go + .22: want[b] = Matrix.Translation(pos) @ Quaternion().slerp(q1, k).to_matrix().to_4x4() @ Matrix.Diagonal((*[1 + .25 * k * (1 - g) - .5 * ramp(g, .7, 1)] * 3, 1)) @ Matrix.Translation(-c)
+        if t < go + .22: want[b] = Matrix.Translation(pos) @ Quaternion().slerp(q1, k).to_matrix().to_4x4() @ Matrix.Diagonal((*[1 + .75 * k - .9 * ramp(g, .75, 1)] * 3, 1)) @ Matrix.Translation(-c)
         else: p[b] = p[b] * size(max(.01, ramp(t, .74 + .012 * i, .86 + .012 * i)))
     return m.frames(p, want)
 
@@ -217,5 +221,12 @@ m.clip('attack_a', 1.2, attack)
 m.attack('attack_a', 'Swarm of shards', 'projectile', .52, 7, '#fff0c8', damage='light', bone='hull', at=(0, -1.9, Z + .8), about='Twelve shards leave the rim and fly at one enemy.')
 P = [f'rim{i}' for i in range(4)] + [f'pet{i}' for i in range(6)] + [f'dart{i}' for i in range(12)] + ['heart', 'bell', 'garg', 'rib_l', 'rib_r']
 m.clip('spawn', 1.2, m.gather(idle(0), P, ['star', 'clap'], far=2.4))
-m.clip('death', 1.6, m.shatter(idle(0), P, 1.6, start=.12, force=1.0, lights=['star', 'clap']))
+crash = m.shatter(idle(0), P, 1.6, start=.30, force=1.0, lights=['star', 'clap'])
+def death(t):     # the wheel jams, everything shakes like a dropped plate, the gargoyle flaps for its life, then the lead gives way
+    if t >= .29: return crash(t)
+    p = fly(0); k = bump(t, 0, .18, .29); a = t * 75; p['hull'] = p['hull'] * move(0, 0, -.15 * k) * rx(13 * k * sin(a)) * ry(13 * k * cos(a)); p['wheel'] = rz(14 * k * sin(t * 110)); p['heart'] = rz(-40 * k); p['star'] = size(1 + .9 * k)
+    p['bell'] = rx(40 * k * sin(a * .8)); p['ghead'] = rx(26 * k)
+    for s, q in (('l', 1), ('r', -1)): p['gwing_' + s] = ry(-q * 40 * k * sin(t * 130))
+    return p
+m.clip('death', 1.6, death)
 m.done()

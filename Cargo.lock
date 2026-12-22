@@ -3861,11 +3861,13 @@ dependencies = [
  "sg-effects",
  "sg-figures",
  "sg-hud",
+ "sg-life",
  "sg-maps",
  "sg-menu",
  "sg-rules",
  "sg-sim",
  "sg-sound",
+ "sg-story",
  "sg-terrain",
  "sg-view",
 ]
@@ -4094,6 +4096,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "sg-life"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "sg-contract",
+ "sg-rules",
+ "sg-shape",
+ "sg-view",
+]
+
+[[package]]
 name = "sg-maps"
 version = "0.1.0"
 dependencies = [
@@ -4123,7 +4136,10 @@ version = "0.1.0"
 dependencies = [
  "sg-base",
  "sg-contract",
+ "sg-harvest",
+ "sg-rig",
  "sg-rules",
+ "sg-vit",
 ]
 
 [[package]]
@@ -4186,6 +4202,17 @@ dependencies = [
  "sg-contract",
  "sg-rules",
  "sg-view",
+]
+
+[[package]]
+name = "sg-story"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sg-contract",
+ "sg-maps",
+ "sg-rules",
 ]
 
 [[package]]

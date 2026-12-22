@@ -16,13 +16,14 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     p.rim(3, Rock);
     // The heights in the north, home of the Vitrine, with two ways up.
     p.blob((62, 14), (20, 13), Land(1));
+    p.rim(3, Rock);
     p.start((14, 48), 0, Side::Sw);
     p.salt(250);
     p.start((63, 15), 1, Side::Ne);
     p.ramp((52, 26), (57, 29), Side::N, 0);
     p.ramp((40, 11), (43, 16), Side::E, 0);
     // A ridge with a gate round the hollow; behind it the graveyard.
-    p.band(&[(25, 34), (28, 42)], 2, Rock);
+    p.band(&[(2, 31), (16, 33), (25, 35), (28, 42)], 2, Rock);
     p.band(&[(27, 52), (26, 63)], 2, Rock);
     p.base((60, 48), 0, Side::Se, 8);
     p.base((17, 14), 0, Side::Nw, 7);
@@ -50,8 +51,9 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
 /// "The tide": a broad pan between the two. The eggs hatch when the sea comes in, and then it is the enemy who wades.
 pub fn brine(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     let mut p = Painter::new(88, 64, Turns::None, 43);
-    p.rim(3, Rock);
     p.band(&[(43, -2), (41, 20), (45, 40), (43, 66)], 11, Basin);
+    p.rim(3, Rock);
+    p.rect((60, 0), (87, 8), Rock);
     // By sea to the back of the enemy.
     p.band(&[(24, 6), (44, 5), (66, 6), (80, 12)], 3, Deep);
     p.blob((82, 14), (7, 8), Deep);
@@ -87,7 +89,9 @@ pub fn brine(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
 pub fn vit(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     let mut p = Painter::new(72, 72, Turns::None, 47);
     p.rim(3, Rock);
+    p.rect((0, 60), (12, 71), Rock);
     p.blob((15, 56), (15, 13), Land(1));
+    p.rim(3, Rock);
     p.start((15, 57), 1, Side::Sw);
     p.ramp((29, 52), (32, 57), Side::W, 0);
     // The shelf: no ramp. From its edge one looks down on the way between the two.

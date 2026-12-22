@@ -1,0 +1,14 @@
+{
+ "id": "life_ribs",
+ "name": "Old Giant",
+ "side": "brine",
+ "height": 4.2,
+ "about": "Even the Brine do not remember its name.",
+ "clips": {
+  "idle": {
+   "seconds": 1.0,
+   "loop": true
+  }
+ },
+ "attacks": {}
+}

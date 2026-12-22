@@ -33,7 +33,8 @@ pub fn builds(rules: &Rules, u: &Unit, kind: KindId) -> bool {
 pub fn has_ability(rules: &Rules, u: &Unit, a: Ability) -> bool {
     let k = rules.kind(u.kind);
     // Mirrors are open to all of glass that walk.
-    u.image_until.is_none() && (k.abilities.contains(&a)
+    u.image_until.is_none()
+        && (k.abilities.contains(&a)
             || (a == Ability::Pack && sg_rig::packs(k))
             || (a == Ability::MirrorStep && k.people == People::Vit && k.size.is_none()))
 }
@@ -86,7 +87,11 @@ pub fn sense(w: &World, rules: &Rules, (id, u): (UnitId, &Unit), order: Order, q
             }
         }
         Order::AttackGround(p) => {
-            if k.weapons.iter().any(|x| x.ground) { Ok(order) } else { walk(p) }
+            if k.weapons.iter().any(|x| x.ground) {
+                Ok(order)
+            } else {
+                walk(p)
+            }
         }
         Order::Hold => Ok(order),
         Order::Follow(t) => match target(t) {
@@ -118,9 +123,19 @@ pub fn sense(w: &World, rules: &Rules, (id, u): (UnitId, &Unit), order: Order, q
             }
         }
         Order::Return => {
-            if k.worker && (u.harvest.load > 0 || queue) { Ok(order) } else { Err(Refusal::Target) }
+            if k.worker && (u.harvest.load > 0 || queue) {
+                Ok(order)
+            } else {
+                Err(Refusal::Target)
+            }
         }
-        Order::Build(kind, _) => if builds(rules, u, kind) { Ok(order) } else { Err(Refusal::Target) },
+        Order::Build(kind, _) => {
+            if builds(rules, u, kind) {
+                Ok(order)
+            } else {
+                Err(Refusal::Target)
+            }
+        }
         Order::Help(t) => {
             let x = target(t).filter(|x| friend(x)).ok_or(Refusal::Target)?;
             let site = !x.finished() && rules.kind(x.kind).made_by == Some(u.kind) && k.people == People::Rig;
@@ -134,10 +149,20 @@ pub fn sense(w: &World, rules: &Rules, (id, u): (UnitId, &Unit), order: Order, q
             let x = target(t).filter(|x| x.player == by).ok_or(Refusal::Target)?;
             if boards(rules, k, x) { Ok(order) } else { with_friend(w, rules, (id, u), (t, x), mobile) }
         }
-        Order::Unload(p) => if k.holds > 0 && (queue || !u.cargo.is_empty()) { Ok(order) } else { walk(p) },
+        Order::Unload(p) => {
+            if k.holds > 0 && (queue || !u.cargo.is_empty()) {
+                Ok(order)
+            } else {
+                walk(p)
+            }
+        }
         Order::Cast(a, t) => cast(w, rules, u, a, t, queue).map(|()| order),
         Order::Fuse => {
-            if u.image_until.is_none() && rules.kinds.iter().any(|x| x.fused_of.contains(&u.kind)) { Ok(order) } else { Err(Refusal::Target) }
+            if u.image_until.is_none() && rules.kinds.iter().any(|x| x.fused_of.contains(&u.kind)) {
+                Ok(order)
+            } else {
+                Err(Refusal::Target)
+            }
         }
     }
 }

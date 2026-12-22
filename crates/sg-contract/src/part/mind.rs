@@ -38,6 +38,8 @@ pub struct Mind {
     /// Where an attack gathers once more before it strikes.
     pub camp: Option<Pos>,
     pub charge: bool,
+    /// At the camp it waits for the slow ones until then; 0: nobody is there yet.
+    pub gather_until: u32,
     /// When the attack began, and how strong it was.
     pub since: u32,
     pub force: i32,

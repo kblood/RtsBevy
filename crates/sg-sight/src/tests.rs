@@ -74,6 +74,11 @@ fn who_strikes_from_the_dark_is_seen_for_two_seconds() {
     assert!(seen_now(&w, ME, car));
     run(&mut w, &rules, 1);
     assert!(!seen_now(&w, ME, car));
+    // Who reaches down with a rope is seen as long as it holds.
+    let hoist = put(&mut w, &rules, "hoist", FOE, 27, 12);
+    unit(&mut w, hoist).rig.hook = Some((low, 0));
+    run(&mut w, &rules, secs(3));
+    assert!(seen_now(&w, ME, hoist) && !seen_now(&w, ME, car));
 }
 
 #[test]
@@ -179,4 +184,38 @@ fn how_long() {
         (worst, all) = (worst.max(took), all + took);
     }
     println!("mean {:?}, worst {worst:?}", all / 200);
+}
+
+#[test]
+fn look() {
+    let (_, rules) = world();
+    let mut map = Map::new(96, 96);
+    for t in map.tiles() {
+        let (x, y) = (i32::from(t.x), i32::from(t.y));
+        let c = &mut map[t];
+        if (x - 20).pow(2) + (y - 22).pow(2) < 260 { c.level = 1; }
+        if (x - 16).pow(2) + (y - 16).pow(2) < 60 { c.level = 2; }
+        if (x - 76).pow(2) + (y - 74).pow(2) < 260 { c.level = 1; }
+        if (x + y - 96).abs() < 9 { c.ground = if (x - y).abs() < 14 { Ground::Basin } else { Ground::Deep }; }
+        if (30..34).contains(&y) && (32..37).contains(&x) { c.ramp = true; c.ground = Ground::Land; }
+        if (60..66).contains(&y) && (10..30).contains(&x) { c.ground = Ground::Rock; }
+        if (x - 70).pow(2) + (y - 70).pow(2) < 50 { c.wet = true; }
+    }
+    let players = [0, 1].map(|team| Player { team, ..Player::default() }).to_vec();
+    let mut w = World { map, players, ..World::default() };
+    for i in 0..5 { w.fields.add(Field { good: Good::Salt, at: Tile::new(26 + i, 10), left: 9, full: 9, used_by: None }); }
+    w.fields.add(Field { good: Good::Glow, at: Tile::new(30, 16), left: 9, full: 9, used_by: None });
+    put(&mut w, &rules, "yard", ME, 20, 22);
+    put(&mut w, &rules, "wellspring", FOE, 74, 72);
+    put(&mut w, &rules, "broodpool", FOE, 66, 66);
+    let g = put(&mut w, &rules, "gull", ME, 64, 64);
+    for i in 0..8 { put(&mut w, &rules, "rivet", ME, 28 + i % 4 * 2, 26 + i / 4 * 2); put(&mut w, &rules, "nipper", FOE, 44 + i, 40); }
+    put(&mut w, &rules, "landship", ME, 38, 36);
+    run(&mut w, &rules, 4);
+    unit(&mut w, g).at = Tile::new(50, 44).middle();
+    run(&mut w, &rules, 4);
+    let mut out = b"P6 192 96 255\n".to_vec();
+    let (a, b) = (minimap(&w, &rules, ME, false).2, { w.tide.level = 1000; minimap(&w, &rules, ME, true).2 });
+    for y in 0..96 { for d in a[y * 96..][..96].iter().chain(&b[y * 96..][..96]) { out.extend(&d[..3]); } }
+    std::fs::write("C:/Users/Caldor/AppData/Local/Temp/claude/5766838d86471872/1527f438-7a93-440c-ae98-79eef2305c89/scratchpad/m.ppm", out).unwrap();
 }

@@ -138,7 +138,7 @@ pub fn panes(p: &mut Pool, at: Vec3, n: f32, inks: &[Ink], speed: f32, size: f32
 /// Drops that jump up and fall back, with foam at the foot.
 pub fn splash(p: &mut Pool, at: Vec3, size: f32, n: f32) {
     p.burst(n, |r| Bit {
-        form: if r.one() < 0.7 { Form::Streak } else { Form::Soft },
+        form: Form::Drop,
         at: at + r.disc(size * 0.4),
         go: r.flat() * r.within(0.4, 1.4) * size.sqrt() + Vec3::Y * r.within(1.6, 4.2) * size.sqrt(),
         pull: 9.5,
@@ -193,7 +193,7 @@ pub fn bubbles(p: &mut Pool, at: Vec3, spread: f32, n: f32, c: Ink) {
     });
 }
 /// Signs that rise from somebody who is mended or cheered.
-pub fn rising(r: &mut Rand, at: Vec3, spread: f32, form: Form, c: Ink) -> Bit {
+pub fn rising(at: Vec3, spread: f32, form: Form, c: Ink, r: &mut Rand) -> Bit {
     Bit {
         form,
         at: at + r.disc(spread) + Vec3::Y * r.within(0.2, 1.0),

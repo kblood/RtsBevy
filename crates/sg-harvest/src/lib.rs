@@ -64,7 +64,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
         match u.order() {
             Some(Order::Harvest(_) | Order::Scrap(_) | Order::Return) => match k.people {
                 People::Rig => mule::step(w, rules, &mut board, id, out),
-                People::Brine => reef::siphon(w, rules, &mut board, id),
+                People::Brine => reef::siphon(w, rules, &mut board, id, out),
                 People::Vit => beam::step(w, rules, &mut board, id, out),
             },
             None => {
@@ -114,6 +114,14 @@ fn go_to_field(w: &mut World, board: &mut Board, id: UnitId, f: FieldId) {
     u.go = Go::Stay;
     u.walk.stuck = 0;
     (u.harvest.field, u.harvest.near, u.harvest.spot, u.harvest.working) = (Some(f), at, None, false);
+}
+/// Tells a person why the order comes to nothing. Computers count for themselves.
+fn refuse(w: &World, id: UnitId, why: Refusal, out: &mut Vec<Event>) {
+    if let Some(player) = w.units.get(id).map(|u| u.player)
+        && w.players.get(usize::from(player.0)).is_some_and(|p| p.computer.is_none())
+    {
+        out.push(Event::Refused { player, why });
+    }
 }
 /// Nothing left to do here.
 fn give_up(w: &mut World, board: &mut Board, id: UnitId) {

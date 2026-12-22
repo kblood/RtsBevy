@@ -82,6 +82,8 @@ m.slab('upper', cut(-1.50, 1.84, 1.50, 2.88, .05), -.98, .98, CREAM)
 m.slab('upper', [(-1.53, 1.84), (1.53, 1.84), (1.53, 2.02), (-1.53, 2.02)], -1.01, 1.01, ORANGE)
 window('upper', .99, .85, 2.46, .62, .44)
 for x in (-.48, .48): m.box('upper', (x, -1.51, 2.46), (.62, .06, .66), ORANGE); m.box('upper', (x, -1.54, 2.46), (.44, .06, .48), WARM, glow=2)
+m.box('upper', (0, 0, 2.90), (1.8, 2.8, .06), BLACK)       # what one sees when the roof is gone: bunks
+for x, y in ((-.5, .6), (.45, .7), (-.4, -.75)): m.box('upper', (x, y, 2.98), (.6, 1.0, .14), '#fff6e2'); m.box('upper', (x, y - .2, 3.03), (.66, .55, .14), YEL)
 for y0, y1, c in ((-1.54, -.68, ORANGE), (-.56, .42, 'TEAM'), (.54, 1.54, ORANGE)): m.slab('roof', arch(0, 2.84, 1.22, 1.02), y0, y1, c, axis='y')
 for y in (-1.60, -.62, .48, 1.60): m.slab('roof', arch(0, 2.84, 1.29, 1.10), y - .07, y + .07, CREAM, axis='y')
 m.box('roof', (.50, 1.02, 3.76), (.62, .56, .10), '#ffd9a0', rot=ry(24) * rz(8))
@@ -136,6 +138,12 @@ def puff(t, n):
 def idle(t): return {**wash(t, 11), 'sleeper': snore(t, 1, .30), 'moon': ry(8 * wave(t)), 'puff': puff(t, 1), 'zzz': zzz(t, 1)}
 def work(t): return {**wash(t, 18), 'sleeper': snore(t, 2, .5), 'moon': ry(16 * wave(t)), 'puff': puff(t, 2), 'zzz': zzz(t, 2), 'roof': size(1 + .03 * (1 - cos(4 * pi * t)) / 2, 1, 1 + .14 * (1 - cos(4 * pi * t)) / 2), 'upper': size(1, 1, 1 + .02 * (1 - cos(4 * pi * t)) / 2)}
 def walk(t): return merge(P, {'axle_f': rx(-360 * t), 'axle_r': rx(-360 * t), 'hull': move(0, 0, .02 * wave(t, 0, 4)) * rx(1.0 * wave(t, 0, 2)) * ry(1.4 * wave(t, 0, 1)), 'upper': ry(.8 * wave(t, 0, 2))})
+def drop(p, bone, mid, target, rot, k, arc=.5):
+    """A part breaks off: at k = 1 its rest point `mid` lies at `target` (model space) and it is turned by `rot`."""
+    h, _, par = m.bones[bone]; h = Vector(h); a = p.get(bone, Pose()); d = m.deltas(p, par)[par]; q = d.to_quaternion().inverted() @ rot.q
+    to = d.inverted() @ Vector(target) - h - q @ Vector([x * s for x, s in zip(Vector(mid) - h, a.s)])
+    p[bone] = Pose(a.q.slerp(q, k), a.loc.lerp(to, k) + Vector((0, 0, arc * 4 * k * (1 - k))), a.s)
+    return p
 def death(t):
     s = track(t, (0, 0), (.12, 1), (.25, -1), (.36, 0)); k = ramp(t, .22, .60); e = ramp(t, .45, .82)
     return {'hull': ry(3 * s) * ry(9 * k) * move(0, 0, -.36 * k), 'upper': ry(5 * s) * ry(-16 * k) * rx(5 * k) * move(-.12 * k, 0, -.95 * k), 'roof': move(-.35 * e, 0, -.45 * e) * ry(-14 * e) * rz(9 * e), 'bed1': ry(34 * k), 'bed3': ry(-14 * k), 'bed2': ry(48 * k), 'sleeper': size(1 - ramp(t, .1, .3)),

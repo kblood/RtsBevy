@@ -1,4 +1,4 @@
-//! The larger shapes of light: rings, blades, rays, circles on the floor.
+//! The larger shapes of light: rings, blades, rays, circles on the ground.
 
 use crate::{draw::*, pool::*};
 use bevy::math::{Quat, Vec3};
@@ -83,6 +83,12 @@ pub fn mark(m: &Mark, now: f32, to: &mut Brush) {
     }
 }
 
+/// A ring on the ground that never gets thinner than the picture can show: from far away it would break into dots.
+fn hoop(to: &mut Brush, add: bool, at: Vec3, r: f32, thick: f32, sides: u32, c: Ink) {
+    let least = to.eye.distance(at) * 0.0045 / r.max(0.05);
+    ring(to.on(add), at, r, thick.max(least).min(0.9), sides, c);
+}
+
 /// Almost nothing in the middle, bright at the rim, with a glint that wanders.
 fn bubble(m: &Mark, c: Ink, now: f32, to: &mut Brush) {
     // One that lasts for a moment runs outwards, one that is held stands still.
@@ -111,7 +117,7 @@ fn column(m: &Mark, high: f32, t: f32, now: f32, to: &mut Brush) {
     let c = thin(m.ink, m.ink[3] * (1.0 - t).powf(0.7));
     let side = Vec3::new(to.right.x, 0.0, to.right.z).normalize_or(Vec3::X) * m.size * (1.0 - 0.45 * t);
     let rows = (0..=8).map(|i| {
-        // Soft at the foot too, or the floor would cut it off in a straight line.
+        // Soft at the foot too, or the ground would cut it off in a straight line.
         let u = (i as f32 / 8.0).powi(2);
         let (p, a) = (m.at + Vec3::Y * grown * u, c[3] * (1.0 - u).powf(1.3) * (i as f32 / 3.0).min(1.0));
         [

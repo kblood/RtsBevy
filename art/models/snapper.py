@@ -46,9 +46,10 @@ m = Lean('snapper', 'Snapper', height=1.5, side='brine', about='Pistol shrimp th
 
 # ---- bones
 HIP = dict(a=(.13, -.03, .56), b=(.13, .13, .52)); KNEE = dict(a=(.33, -.18, .40), b=(.36, .32, .38)); FOOT = dict(a=(.27, -.20, 0), b=(.32, .30, 0))
-SH, EL, WR = Vector((-.17, -.10, .92)), Vector((-.40, .02, .76)), Vector((-.37, -.20, .76))
+SH, EL, WR = Vector((-.17, -.10, .92)), Vector((-.45, .02, .78)), Vector((-.45, -.18, .78))
 L = Vector((.06, -1, .06)).normalized(); W = Vector((0, 0, 1)); W = (W - L * W.dot(L)).normalized(); NN = L.cross(W)     # W up: the hammer is above
-def cl(s, w=0, n=0): return WR + L * s + W * w + NN * n
+BIG = 1.38      # the pistol is the unit: half as large as the shrimp
+def cl(s, w=0, n=0): return WR + (L * s + W * w + NN * n) * BIG
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('hips', (0, .10, .54), (0, .06, .74), 'root')
 m.bone('abd', (0, .20, .44), (0, .52, .18), 'hips'); m.bone('fan', (0, .56, .15), (0, .86, .10), 'abd')
@@ -86,15 +87,15 @@ for k in 'ab':
     m.tube([h, n], [.05, .062], TEAL, k + 'up_l', seg=5, mirror=True, cap=False); m.spike(k + 'lo_l', n + (n - f) * .10, f, .065, VIOLET, seg=5, mirror=True)
 # ---- the revolver claw
 m.tube([SH, EL], [.06, .075], TEAL, 'arm', seg=6, cap=False); m.tube([EL + (EL - WR) * .15, WR], [.075, .065], TEAL, 'fore', seg=6)
-m.loft('claw', WR, L, W, [(-.05, .08, .08), (.05, .17, .16), (.21, .23, .215), (.36, .19, .185, -.02), (.46, .11, .12, -.07), (.66, .085, .10, -.065)], lambda i, j: CORAL if i != 2 else VIOLET, 8, (CORAL, None), shade=.12)
-m.raw([cl(.66, -.065) + W * .083 * cos(2 * pi * j / 8) + NN * .098 * sin(2 * pi * j / 8) for j in range(8)] + [cl(.60, -.065)], [[j, (j + 1) % 8, 8] for j in range(8)], 'claw', SPOT, glow=2.5)
-rows = [[cl(s, w) + W * a * cos(2 * pi * j / 5) + NN * b * sin(2 * pi * j / 5) for j in range(5)] for s, w, a, b in ((.24, .15, .08, .11), (.46, .29, .085, .095), (.70, .23, .02, .03))]
+m.loft('claw', WR, L, W, [tuple(x * BIG for x in s) for s in ((-.05, .08, .08), (.05, .17, .16), (.21, .23, .215), (.36, .19, .185, -.02), (.46, .11, .12, -.07), (.66, .085, .10, -.065))], lambda i, j: CORAL if i != 2 else VIOLET, 8, (CORAL, None), shade=.12)
+m.raw([cl(.66, -.065) + W * .083 * BIG * cos(2 * pi * j / 8) + NN * .098 * BIG * sin(2 * pi * j / 8) for j in range(8)] + [cl(.60, -.065)], [[j, (j + 1) % 8, 8] for j in range(8)], 'claw', SPOT, glow=2.5)
+rows = [[cl(s, w) + (W * a * cos(2 * pi * j / 5) + NN * b * sin(2 * pi * j / 5)) * BIG for j in range(5)] for s, w, a, b in ((.24, .15, .08, .11), (.46, .29, .085, .095), (.70, .23, .02, .03))]
 m.coat(rows, 'ham', lambda i, j: CORAL if i == 0 else SAND, (None, SAND))
 # ---- the little hand
 m.tube([(.17, -.10, .90), (.36, -.10, .74)], [.05, .055], TEAL, 'arm2', seg=5, cap=False); m.tube([(.37, -.08, .74), (.24, -.30, .70)], [.055, .045], TEAL, 'fore2', seg=5, cap=False)
 for dx in (-.03, .04): m.spike('fore2', (.24 + dx, -.27, .70), (.21 + dx * 1.3, -.44, .70), .045, CORAL)
 # ---- the bubble as it leaves
-m.ball('flash', cl(.82, -.06), .15, SPOT, seg=6, rings=4, glow=3)
+m.ball('flash', cl(.82, -.06), .24, SPOT, seg=6, rings=4, glow=3)
 
 # ---------- motion
 LEGS = [dict(u=k + 'up' + s, l=k + 'lo' + s, f=None, phase=ph, bend=(.9 * (1 if s == '_l' else -1), -.6 if k == 'a' else .6, .5)) for k, s, ph in (('a', '_l', 0), ('a', '_r', .5), ('b', '_l', .55), ('b', '_r', .05))]
@@ -117,13 +118,13 @@ def shoot(t):
     a = track(t, (0, 0), (.24, 1), (.62, 1), (1, 0)); c = track(t, (0, 0), (.24, 34), (.355, 38), (.40, -30), (.62, -30), (.85, 0), (1, 0)); r = track(t, (.41, 0), (.50, 1), (.66, .35), (1, 0)); bl = bump(t, .60, .72, .90)
     p = merge({'hips': move(0, -.05 * a + .10 * r, -.05 * a + .02 * r) * rz(16 * a) * rx(6 * r), 'chest': rx(-5 * a + 14 * r) * rz(10 * a), 'head': rz(-24 * a) * rx(4 * r), 'hat': move(0, 0, .09 * r) * rx(10 * r), 'arm': rx(24 * a + 12 * r) * rz(0), 'fore': rx(3 * a + 8 * r), 'claw': rz(-24 * a) * rx(-22 * a + 46 * r), 'ham': cock(c),
                'eyes': size(1, 1, 1 - .45 * bump(t, .1, .3, .42) + .15 * r), 'ant': rx(-10 * a + 30 * r), 'fan': rx(20 * r), 'abd': rx(-8 * r), 'arm2': rx(-20 * a)})
-    k = bump(t, .37, .41, .50)
+    k = bump(t, .37, .42, .60)
     if k > .02: p['flash'] = size(1.3 * k)
     return m.plant(p, LEGS)
 def death(t):
     """Clutches itself, turns, falls on its back as stiff as a board; the hat comes down after it."""
     s = bump(t, 0, .10, .32); f = track(t, (.24, 0), (.52, 1), (.60, .92), (.68, 1), (1, 1)); lg = ramp(t, .30, .55); tw = wave(t, 0, 5) * bump(t, .55, .66, .9)
-    p = {'root': rz(track(t, (0, 0), (.3, 30), (1, 30))), 'hips': move(.04 * s, .10 * s + .10 * f, -.30 * f + .03 * s + .46 * bump(t, .13, .32, .56)) * rx(12 * s + 96 * f), 'chest': rx(-16 * s + 12 * f), 'head': rx(16 * s + 2 * f) * ry(14 * f), 'abd': rx(78 * ramp(t, .20, .42) + 6 * tw), 'fan': rx(46 * ramp(t, .20, .45) + 14 * tw), 'arm': rx(40 * s + 20 * f) * ry(30 * f), 'claw': rx(-30 * s - 40 * f), 'ham': cock(30 * s + 26 * f),
+    p = {'root': rz(track(t, (0, 0), (.3, 30), (1, 30))), 'hips': move(.04 * s, .10 * s + .10 * f, -.30 * f + .03 * s + .46 * bump(t, .13, .32, .56)) * rx(12 * s + 96 * f), 'chest': rx(-16 * s + 12 * f), 'head': rx(16 * s + 2 * f) * ry(14 * f), 'abd': rx(78 * ramp(t, .20, .42) + 6 * tw), 'fan': rx(46 * ramp(t, .20, .45) + 14 * tw), 'arm': rx(40 * s + 20 * f) * ry(30 * f), 'claw': rx(-30 * s - 150 * f), 'ham': cock(30 * s + 26 * f),
          'arm2': rz(-50 * s) * ry(-40 * f), 'fore2': rx(40 * s), 'ant': rx(26 * s - 14 * f), 'eyes': size(1, 1, 1 + .2 * s - .75 * ramp(t, .55, .7))}
     for g in LEGS: sg = 1 if g['u'].endswith('_l') else -1; p[g['u']] = ry(-sg * 24 * lg) * rx(14 * tw); p[g['l']] = ry(sg * 70 * lg)
     if t < .24: m.plant(p, LEGS)

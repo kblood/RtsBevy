@@ -4,8 +4,8 @@ use crate::ground::spot;
 use sg_base::may_build;
 use sg_contract::*;
 
-/// To fold up or to unfold.
-const FOLD: u32 = secs(4);
+/// Ticks to fold up or to unfold, for the picture: it ends at `RigPart::folding`.
+pub const FOLD: u32 = secs(4);
 /// One more third of all damage while it is packed.
 const PACKED_PART: i32 = 3;
 /// A packed building is narrower than one that stands, in percent, so that it gets through a pass.
@@ -62,7 +62,7 @@ fn overtime(w: &mut World, rules: &Rules, c: &Command) {
 fn wear(w: &mut World, rules: &Rules, id: UnitId) {
     let now = w.tick;
     let Some(u) = w.units.get_mut(id) else { return };
-    // A nailpost on Overtime shoots faster while it is packed? No: its guns lie under the tarp.
+    // Under the tarp no gun shoots.
     if u.rig.packed || u.rig.folding.is_some() {
         for r in &mut u.fight.ready {
             *r = (*r).max(now + 2);
@@ -170,8 +170,8 @@ fn place_near(w: &World, rules: &Rules, by: PlayerId, kind: KindId, from: Tile) 
     let near = (-LOOK..=LOOK).flat_map(|y| (-LOOK..=LOOK).map(move |x| (x * x + y * y, y, x)));
     let mut near: Vec<(i32, i32, i32)> = near.collect();
     near.sort_unstable();
-    let tiles = near.into_iter().filter_map(|(_, y, x)| w.map.at(i32::from(from.x) + x, i32::from(from.y) + y));
-    tiles.into_iter().find(|t| may_build(w, rules, by, kind, *t).is_ok())
+    let mut tiles = near.into_iter().filter_map(|(_, y, x)| w.map.at(i32::from(from.x) + x, i32::from(from.y) + y));
+    tiles.find(|t| may_build(w, rules, by, kind, *t).is_ok())
 }
 
 fn fold(w: &mut World, id: UnitId, out: &mut Vec<Event>) {

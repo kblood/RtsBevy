@@ -1,0 +1,19 @@
+{
+ "id": "life_ray",
+ "name": "Sky Ray",
+ "side": "brine",
+ "height": 0.3,
+ "about": "As thin as paper; the evening wind carries it.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.1,
+   "loop": true,
+   "speed": 4.5
+  }
+ },
+ "attacks": {}
+}

@@ -44,7 +44,8 @@ pub fn step(w: &mut World, b: &Beasts) {
         };
         let (by, at) = (u.player, u.at);
         for other in w.around(at, LIGHT) {
-            if other != id && w.units.get(other).is_some_and(|o| o.here() && !w.enemies(by, o.player) && o.finished() && o.image_until.is_none())
+            if other != id
+                && w.units.get(other).is_some_and(|o| o.here() && !w.enemies(by, o.player) && o.finished() && o.image_until.is_none())
             {
                 w.asks.ail.push((other, Ailment { what: Affliction::Mending, until: now + LIGHT_LINGERS, by }));
             }

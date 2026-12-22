@@ -10,10 +10,11 @@ const SEEDLING: i32 = 40;
 /// If the rules give a Reef no time of its own.
 const GROWS: u32 = secs(8);
 
-pub fn siphon(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId) {
+pub fn siphon(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &mut Vec<Event>) {
     let Some(u) = w.units.get(id) else { return };
     let Some(Order::Harvest(f)) = u.order().copied() else {
         // It carries nothing, neither salt nor scrap.
+        refuse(w, id, Refusal::Target, out);
         return give_up(w, board, id);
     };
     if u.harvest.field != Some(f) || u.harvest.near.is_none() {
@@ -22,7 +23,10 @@ pub fn siphon(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId) {
         let to = if good == Some(Good::Salt) { board.settle(w, id, f, AT_CRYSTAL) } else { None };
         return match to.or_else(|| board.next(w, id, None, NEXT, AT_CRYSTAL)) {
             Some(n) => go_to_field(w, board, id, n),
-            None => give_up(w, board, id),
+            None => {
+                refuse(w, id, if good == Some(Good::Glow) { Refusal::Target } else { Refusal::Place }, out);
+                give_up(w, board, id);
+            }
         };
     }
     let Some(field) = w.fields.get(f).filter(|x| x.left > 0) else {
@@ -88,7 +92,11 @@ pub fn reef(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &m
         let to = match u.order() {
             Some(Order::Harvest(f)) => Some(*f),
             // One that was put on the map with the level.
-            _ => w.fields.iter().find(|(f, x)| x.good == Good::Salt && x.middle().dist(u.at) < 2 * ONE && board.others(u, *f) < AT_CRYSTAL).map(|x| x.0),
+            _ => w
+                .fields
+                .iter()
+                .find(|(f, x)| x.good == Good::Salt && x.middle().dist(u.at) < 2 * ONE && board.others(u, *f) < AT_CRYSTAL)
+                .map(|x| x.0),
         };
         let planted = !u.orders.is_empty();
         let Some(u) = w.units.get_mut(id) else { return };

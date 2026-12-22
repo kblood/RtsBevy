@@ -6,8 +6,7 @@ use sg_contract::*;
 pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let now = w.tick;
     let high = w.tide.high;
-    let pools: Vec<UnitId> =
-        w.units.iter().filter(|(_, u)| !u.brine.eggs.is_empty() && u.here() && u.finished()).map(|r| r.0).collect();
+    let pools: Vec<UnitId> = w.units.iter().filter(|(_, u)| !u.brine.eggs.is_empty() && u.here() && u.finished()).map(|r| r.0).collect();
     for id in pools {
         let Some(pool) = w.units.get_mut(id) else { continue };
         // A Siphon doesn't wait for the tide: without workers nobody could ever catch up.
@@ -18,8 +17,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
         pool.play_again(Clip::Work, now);
         let (player, at, base) = (pool.player, pool.at, pool.base.clone());
         let size = rules.kind(pool.kind).size.unwrap_or((1, 1));
-        let brood: Vec<KindId> =
-            ripe.iter().flat_map(|e| std::iter::repeat_n(e.0, usize::from(rules.kind(e.0).brood.max(1)))).collect();
+        let brood: Vec<KindId> = ripe.iter().flat_map(|e| std::iter::repeat_n(e.0, usize::from(rules.kind(e.0).brood.max(1)))).collect();
         let to = match (base.rally, base.rally_field.and_then(|f| w.fields.get(f))) {
             (_, Some(f)) => Some(f.middle()),
             (Some(Target::Place(p)), _) => Some(p),

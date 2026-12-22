@@ -124,18 +124,22 @@ def along(k):
     return way[-1]
 
 # ---- shapes
-m.lathe('vent', C, [(1.10, 0), (.88, .18), (.62, .34), (.45, .34)], '#4a4d60', seg=9, jitter=.05)
+m.lathe('vent', (0, 0, 0), [(1.86, 0), (1.86, .12), (1.74, .18)], WHITE, seg=10)            # a round stage in the player's colour, so that the coil stands free
+m.band('vent', (0, 0, .15), 1.22, 1.62, .12, TEAM, n=15)
+m.band('vent', (0, 0, .10), 1.76, 1.90, .16, GOLD, n=10, metal=True)
+m.lathe('vent', C, [(1.10, .1), (.88, .24), (.62, .38), (.45, .38)], '#4a4d60', seg=9, jitter=.05)
 for i in range(3): m.spike('vent', C + P(.85, 30 + 120 * i, .05), C + P(1.12, 30 + 120 * i, .62), .22, WHITE, seg=5)
 m.lathe('gas', C, [(.50, .30), (.36, .6), (.20, 1.0), (.17, 1.5), (.24, 2.9), (.36, 3.3), (.24, 3.7), (.03, 4.15)], GAS, seg=8, glow=2)
 m.lathe('hood', C, [(.86, .80), (.90, .90), (.56, 1.12), (.34, 1.42), (.30, 1.42)], WHITE, seg=10)
 m.band('hood', C + Vector((0, 0, .87)), .82, .98, .15, GOLD, n=10, metal=True)
 for i in range(3):
     a = 75 + 120 * i; m.tube([C + P(1.36, a, 0), C + P(1.08, a, .75), C + P(1.10, a, 1.6), C + P(1.32, a, 3.40)], [.14, .10, .08, .10], GOLD, f'leg{i}', seg=5, metal=True)
-m.band('halo', C + Vector((0, 0, 3.42)), 1.13, 1.44, .10, TEAM, n=18)
-m.band('halo', C + Vector((0, 0, 3.42)), 1.41, 1.49, .17, GOLD, n=18, metal=True)
-for i in range(3): m.tube(helix[i * 13:i * 13 + 14], .135, '#9df5c4', f'coil{i}', seg=5)
-m.tube(top, [.14, .15, .15, .13, .12], '#9df5c4', 'neck', seg=6)
-m.tube([Vector((.72, -.69, 3.17)), Vector((.90, -.87, 3.14))], .20, GOLD, 'neck', seg=6, metal=True)
+for i in range(3):                                             # three short arcs hold the legs; a closed ring would hide the coil
+    a = 75 + 120 * i; m.band('halo', C + Vector((0, 0, 3.42)), 1.24, 1.50, .14, TEAM, a0=a - 24, a1=a + 24, n=4)
+    m.band('halo', C + Vector((0, 0, 3.42)), 1.48, 1.56, .20, GOLD, a0=a - 26, a1=a + 26, n=4, metal=True)
+for i in range(3): m.tube(helix[i * 13:i * 13 + 14], .185, '#7df0b4', f'coil{i}', seg=5, color2='#c8ffe2')
+m.tube(top, [.19, .20, .19, .16, .14], '#9df5c4', 'neck', seg=6)
+m.tube([Vector((.72, -.69, 3.17)), Vector((.90, -.87, 3.14))], .26, GOLD, 'neck', seg=6, metal=True)
 m.lathe('flask', F, [(.22, .38), (.17, .72), (.28, .80)], WHITE, seg=8)
 m.band('flask', F + Vector((0, 0, .04)), .48, .60, .13, GOLD, n=10, metal=True)
 m.ball('juice', F, .54, '#2fdc78', seg=10, rings=7, glow=2)

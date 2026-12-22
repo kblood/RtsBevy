@@ -20,11 +20,12 @@ pub struct BrinePart {
     pub lurks: bool,
     /// `Ability::Set` under way: what `Unit::set` will be at `busy_until`.
     pub setting: Option<bool>,
+    /// When it last closed or opened.
+    pub set_since: u32,
     /// The bite out of the ground: at whom, and when it closes.
     pub bite: Option<(UnitId, u32)>,
-    /// Courser: at whom, and until when it is in the air; where it lands; when it may leap again.
+    /// Courser: at whom, and until when it is in the air; when it may leap again.
     pub leaping: Option<(UnitId, u32)>,
-    pub leap_to: Option<Pos>,
     pub leap_ready: u32,
     /// Inkweaver: whom it holds, and until when.
     pub grab: Option<(UnitId, u32)>,
@@ -57,25 +58,10 @@ pub struct Tide {
 }
 pub const LOW_TIDE: u32 = secs(45);
 pub const HIGH_TIDE: u32 = secs(20);
-/// Set, a Bulwark takes so many percent of each hit. `fight` asks [`Unit::takes`].
-pub const SHELL_TAKES: i32 = 33;
-/// How far lightning leaps, on dry ground and between two who stand on wet ground.
-pub const JUMP: i32 = 2 * ONE;
-pub const JUMP_WET: i32 = 7 * ONE / 2;
 
-impl Unit {
-    /// Percent of a hit that gets through the way it stands now.
-    pub fn takes(&self, rules: &Rules) -> i32 {
-        if self.set && rules.kind(self.kind).key == "bulwark" { SHELL_TAKES } else { 100 }
-    }
-}
 impl World {
     /// Wet ground, or low ground and sea at high tide: where the Brine are at home.
     pub fn is_wet(&self, at: Pos) -> bool {
         self.map.get(at.tile()).is_some_and(|c| c.wet || (self.tide.high && matches!(c.ground, Ground::Basin | Ground::Deep)))
-    }
-    /// How far lightning leaps on from someone who stands here.
-    pub fn jump_from(&self, at: Pos) -> i32 {
-        if self.is_wet(at) { JUMP_WET } else { JUMP }
     }
 }

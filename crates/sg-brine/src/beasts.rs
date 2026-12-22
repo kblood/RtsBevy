@@ -57,6 +57,8 @@ pub fn beyond(from: Pos, through: Pos, far: i32) -> Pos {
 }
 /// Before armour, with age, upgrades and what the weapon is good against.
 pub fn bite(w: &World, rules: &Rules, by: &Unit, weapon: &Weapon, on: &Unit) -> i32 {
-    let more = weapon.bonus.filter(|b| b.0 == rules.kind(on.kind).body).map_or(0, |b| b.1);
-    rules.damage_of(by, w.player(by.player), weapon) + more
+    let k = rules.kind(on.kind);
+    let damage = rules.damage_of(by, w.player(by.player), weapon) + weapon.bonus.filter(|b| b.0 == k.body).map_or(0, |b| b.1);
+    // `fight` softens only its own blows; a closed shell is closed for ours, too.
+    if on.set && k.key == "bulwark" { damage / 3 } else { damage }
 }

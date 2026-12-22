@@ -95,9 +95,9 @@ for (c, r), i in PIECE.items():
     q = [node(c, r), node(c + 1, r), node(c + 1, r + 1), node(c, r + 1)]; b = f's{i}'
     m.pane(b, q, .05, LEAD); m.pane(b, q, .12, COL[c, r], inset=.045, shade=.16, **(dict(glow=1.3) if c == 2 and r != 1 else {}))
     for a, e, on in ((q[0], q[1], r == 0), (q[1], q[2], c == 4), (q[2], q[3], r == 2), (q[3], q[0], c == 0)):
-        if on: m.tube([a, e], .062 if r == 2 and c in (1, 2, 3) else .052, GOLD, b, seg=3, metal=True)
+        if on: m.tube([a, e], *((.10, TEAM, b) if a is q[2] and r == 2 else (.052, GOLD, b)), seg=4 if a is q[2] and r == 2 else 3, metal=True)
 F = (P(0, .91) + Vector((0, -.07, 0)))
-m.lathe('s6', F, [(.27, 0), (.24, .05)], GOLD, seg=10, rot=rx(84), metal=True); m.lathe('s6', F + Vector((0, -.04, 0)), [(.20, 0), (.17, .05)], TEAM, seg=8, rot=rx(84))
+m.lathe('s6', F, [(.34, 0), (.31, .05)], GOLD, seg=10, rot=rx(84), metal=True); m.lathe('s6', F + Vector((0, -.04, 0)), [(.28, 0), (.24, .05)], TEAM, seg=8, rot=rx(84))
 m.gem('s6', F + Vector((0, -.085, 0)), (.10, .035, .15), BLUE, seg=4, glow=3)
 for k in (1, -1): m.torus('s6', (.425 * k, -.35, 1.10), .08, .03, GOLD, axis='x', n=4, seg=3, metal=True)
 
@@ -174,6 +174,13 @@ def death(t):
     if t > .66:
         g = clamp((t - .66) / .28); a = m.point({**p, 'head': Pose()}, 'head', m.bones['head'][0]); q = smooth(g)
         m.put(p, 'head', (lerp(a.x, .55, q), lerp(a.y, 1.35, q), lerp(a.z, .20, min(1, g * 2))), rx(90) * ry(260 * q) if g < 0 else Pose((ry(20 * q) * rz(-150 * q) * rx(90)).q))
+    if t > .60:           # he is porcelain: arms and legs break off where he hits the ground
+        g = clamp((t - .60) / .26)
+        for b, to, yaw in (('arm_l', (1.05, .95, .10), 60), ('arm_r', (-.85, 1.50, .10), -100), ('thigh_l', (.62, .10, .11), 40), ('thigh_r', (-.75, .30, .11), -75), ('tail_l', (.95, 1.75, .06), 50), ('tail_r', (-1.15, .85, .06), -60)):
+            q0 = {c: v for c, v in p.items() if c != b}; q0[b] = Pose(p[b].q if b in p else None); d = m.deltas(q0, b)[b]; a = d @ m.bones[b][0]; q = d.to_quaternion()
+            h, e, _ = m.bones[b]; end = rz(yaw).q @ (e - h).rotation_difference(Vector((0, -1, 0)))
+            m.put(p, b, (lerp(a.x, to[0], g), lerp(a.y, to[1], g), lerp(a.z, to[2], g) + .9 * g * (1 - g)), Pose(q.slerp(end, smooth(g))))
+        for s in ('_l', '_r'): p['fore' + s] = Pose((p['fore' + s].q).slerp(rx(25).q, g)); p['shank' + s] = Pose(p['shank' + s].q.slerp(rx(-30).q, g))
     p['lamp'] = size(1 - .75 * ramp(t, .85, 1) + .2 * wave(t, 0, 9) * bump(t, .6, .8, 1)); p['halo'] = merge({'h': move(0, 0, 0)}, {'h': size(1 - .35 * ramp(t, .6, .75))})['h']
     return p
 def spawn(t):

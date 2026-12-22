@@ -1,0 +1,14 @@
+{
+ "id": "life_bell",
+ "name": "Drowned Bell",
+ "side": "brine",
+ "height": 4.4,
+ "about": "At the highest tides one hears it, very low.",
+ "clips": {
+  "idle": {
+   "seconds": 1.0,
+   "loop": true
+  }
+ },
+ "attacks": {}
+}

@@ -88,6 +88,9 @@ the same engine version and the same frame (`crates/ug-figures`, `ug-effects`, `
 | terrain, figures, effects, control, menu, sound | crates/sg-<lane> |
 | hud | crates/sg-hud, crates/sg-canvas |
 | shape | crates/sg-shape: whoever needs a new helper adds it to an own file there |
+| life | crates/sg-life, art/models/life_*.py: small animals and landmarks without any effect on the game |
+| story | crates/sg-story: chapters and lessons over the simulation |
+| codex | viewer, docs/manual |
 | play | src/play.rs, src/hands.rs, .github/workflows |
 | coordinator | Cargo.toml, Cargo.lock, .cargo, src/lib.rs, src/main.rs, crates/sg-view, the rest of sg-contract, docs |
 

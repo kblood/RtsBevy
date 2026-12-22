@@ -37,8 +37,19 @@ impl Chance {
 pub fn make(seconds: f32, mut at: impl FnMut(f32) -> f32) -> Wave {
     (0..(seconds * RATE as f32) as usize).map(|i| at(i as f32 / RATE as f32)).collect()
 }
+/// The first terms of its series: 100 decibels exact and much quicker than the real one, of which music needs a hundred million.
 pub fn sine(hz: f32, t: f32) -> f32 {
-    (TAU * (hz * t).fract()).sin()
+    let turn = hz * t;
+    let part = turn - turn.round();
+    let half = if part > 0.25 {
+        0.5 - part
+    } else if part < -0.25 {
+        -0.5 - part
+    } else {
+        part
+    };
+    let (x, xx) = (TAU * half, TAU * TAU * half * half);
+    x * (1.0 - xx / 6.0 * (1.0 - xx / 20.0 * (1.0 - xx / 42.0 * (1.0 - xx / 72.0))))
 }
 /// Dies away from 1, `speed` times a second to a third.
 pub fn fade(t: f32, speed: f32) -> f32 {

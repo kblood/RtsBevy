@@ -1,3 +1,6 @@
+mod duel;
+mod opening;
+
 use super::*;
 use sg_contract::*;
 

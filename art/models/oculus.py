@@ -60,10 +60,10 @@ def fall(t, a, b, to, turn=(0, 0, 0), s=1.0):
     return rx(turn[0] * k) * ry(turn[1] * k) * rz(turn[2] * k) * move(to[0] * e, to[1] * e, to[2] * k * k) * size(lerp(1, s, k))
 
 
-m = Glass('oculus', 'Oculus', height=3.1, side='vit', about='A glass eye on a column. What it looks at for long begins to burn.')
-E, IRIS = Vector((0, 0, 2.35)), '#ff2a1c'
-LOOK = rx(-78)                                                # the eye looks forward and a little up: rx(-90) would be level
-def F(x, y, z=0): return E + LOOK.q @ Vector((x, y, z))        # z is the way it looks
+m = Glass('oculus', 'Oculus', height=3.7, side='vit', about='A glass eye on a column. What it looks at for long begins to burn.')
+E, IRIS, BIG = Vector((0, 0, 2.62)), '#ff2a1c', 1.36
+LOOK = rx(-62)                                                # the eye looks forward and up, so that the player sees it from above: rx(-90) would be level
+def F(x, y, z=0): return E + LOOK.q @ Vector((x, y, z)) * BIG        # z is the way it looks
 
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('base', (0, 0, 0), (0, 0, .2), 'root')
@@ -86,10 +86,10 @@ m.lathe('col', (0, 0, .35), [(.26, 0), (.19, .35), (.18, .8), (.24, 1.15)], '#a8
 for z in (.42, 1.42): m.ring('col', (0, 0, z), .25, .06, GOLD, seg=8, metal=True)
 m.ring('col', (0, 0, .95), .20, .07, GOLD, seg=8, metal=True)
 m.lathe('cap', (0, 0, 1.45), [(.22, 0), (.42, .16), (.44, .24), (.30, .28)], GOLD, seg=8, metal=True)
-m.ball('eye', E, .52, ICE[1], seg=12, rings=8, metal=True, color2=ICE[0])
+m.ball('eye', E, .52 * BIG, ICE[1], seg=12, rings=8, metal=True, color2=ICE[0])
 def shell(bone, a0, a1, r, color, seg=12, bands=3):
     """Part of a hollow ball turned around the sideways axis: a0..a1 degrees from forward over the top."""
-    v, f = [], []
+    v, f = [], []; r *= BIG
     for i in range(bands + 1):
         a = math.radians(lerp(a0, a1, i / bands))
         for j in range(seg + 1):
@@ -98,17 +98,17 @@ def shell(bone, a0, a1, r, color, seg=12, bands=3):
     for i in range(bands):
         for j in range(seg): f.append([i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j])
     m.raw(v, f if a1 > a0 else [x[::-1] for x in f], bone, color)
-shell('lid_u', 42, 190, .56, TEAM, seg=8, bands=4)
+shell('lid_u', 68, 196, .56, TEAM, seg=8, bands=4)
 for a in (-38, 0, 38):                                         # lashes: they show from above which way it looks
-    d = Vector((sin(math.radians(a)) * .8, -cos(math.radians(a)) * .74, .67)).normalized(); m.tube([E + d * .54, E + d * .74 + Vector((0, 0, .02)), E + d * .92 + Vector((0, 0, .12))], [.09, .075, .01], GOLD, 'lid_u', seg=4, metal=True)
-shell('lid_d', -28, -170, .56, POR, seg=8, bands=4)
-m.lathe('iris', F(0, 0, .40), [(.34, 0), (.32, .10), (.20, .15)], IRIS, seg=10, rot=LOOK, glow=2)
-m.lathe('iris', F(0, 0, .54), [(.14, 0), (.10, .05)], '#ffd9a0', seg=8, rot=LOOK, glow=3)
-m.ring('iris', F(0, 0, .42), .36, .07, POR, seg=10, rot=LOOK)
-m.ring('ring', E, .72, .07, GOLD, seg=16, rot=LOOK, metal=True)
+    d = Vector((sin(math.radians(a)) * .85, -cos(math.radians(a)) * .42, .85)).normalized() * BIG; m.tube([E + d * .54, E + d * .72 + Vector((0, -.05, .02)), E + d * .88 + Vector((0, -.16, .08))], [.12, .10, .01], GOLD, 'lid_u', seg=4, metal=True)
+shell('lid_d', -12, -164, .56, POR, seg=8, bands=4)
+m.lathe('iris', F(0, 0, .40), [(.48, 0), (.45, .13), (.27, .20)], IRIS, seg=10, rot=LOOK, glow=2)
+m.lathe('iris', F(0, 0, .54), [(.20, 0), (.14, .07)], '#ffd9a0', seg=8, rot=LOOK, glow=3)
+m.ring('iris', F(0, 0, .42), .51, .09, POR, seg=10, rot=LOOK)
+m.ring('ring', E, .72 * BIG, .09, GOLD, seg=16, rot=LOOK, metal=True)
 for i in range(2):
-    a = i * pi; m.crystal('ring', F(.72 * cos(a), .72 * sin(a)), .13, .5, IRIS, seg=4, rot=LOOK, glow=2)
-m.crystal('flash', F(0, 0, .85), .34, .7, '#ffb09a', seg=6, waist=.25, rot=LOOK, glow=4)
+    a = i * pi; m.crystal('ring', F(.72 * cos(a), .72 * sin(a)), .17, .64, IRIS, seg=4, rot=LOOK, glow=2)
+m.crystal('flash', F(0, 0, .85), .46, .95, '#ffb09a', seg=6, waist=.25, rot=LOOK, glow=4)
 for i in range(3):
     a = pi / 2 + i * 2 * pi / 3; m.crystal('sh', (.52 * cos(a), .52 * sin(a), .95), .10, .5, '#8fd0f0', seg=4)
 

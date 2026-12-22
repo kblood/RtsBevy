@@ -25,7 +25,7 @@ pub fn hide(w: &mut World, rules: &Rules) {
             continue;
         }
         let quiet = match k.key {
-            "angler" => u.set && u.busy_until <= now,
+            "angler" => u.set && u.busy_until <= now && u.brine.bite.is_none(),
             "lookout" => {
                 let moved = !u.here() || u.at.dist(u.was) > NUDGE;
                 let still = w.known.get_mut(usize::from(u.player.0)).map(|k| &mut k.still);
@@ -62,19 +62,22 @@ pub fn struck(w: &mut World, sides: &[Side]) {
         k.struck.retain(|s| s.1 > now);
     }
     let mut notes: Vec<(UnitId, usize)> = Vec::new();
+    let side_of = |id: UnitId| w.units.get(id).map(|t| t.player);
     for (id, u) in w.units.iter() {
-        if now == 0 || u.fight.last_blow != now {
-            continue;
-        }
-        let place = match u.order() {
-            Some(Order::AttackGround(p)) => Some(p.tile()),
-            _ => None,
-        };
-        let at = u.fight.target.or(u.fight.blow.map(|b| b.2)).and_then(|t| w.units.get(t)).map(|t| t.player);
-        for (nr, side) in sides.iter().enumerate() {
-            if !side.has(u.player) && (at.is_some_and(|p| side.has(p)) || place.is_some_and(|t| side.known(&w.known).sees(&w.map, t))) {
-                notes.push((u.inside.unwrap_or(id), nr));
+        // Hook, grip and beam go on for a while; so does the light on those who use them.
+        let hands = [u.rig.hook, u.brine.grab, u.brine.bite, u.brine.leaping].into_iter().flatten().map(|h| h.0);
+        let burnt = u.vit.sweep.iter().filter_map(|s| s.hit.last().copied());
+        let mut bits = hands.chain(burnt).filter_map(side_of).fold(0, |b, p| b | p.bit());
+        if now > 0 && u.fight.last_blow == now {
+            let at = u.fight.target.or(u.fight.blow.map(|b| b.2)).and_then(side_of);
+            bits |= at.map_or(0, PlayerId::bit);
+            if let Some(Order::AttackGround(p)) = u.order() {
+                bits |= sides.iter().filter(|s| s.known(&w.known).sees(&w.map, p.tile())).fold(0, |b, s| b | s.bits);
             }
+        }
+        if bits != 0 {
+            let to = sides.iter().enumerate().filter(|(_, s)| s.bits & bits != 0 && !s.has(u.player));
+            notes.extend(to.map(|(nr, _)| (u.inside.unwrap_or(id), nr)));
         }
     }
     for (id, nr) in notes {

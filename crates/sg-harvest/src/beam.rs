@@ -37,6 +37,7 @@ const ROUND: [(i32, i32); 16] = [
 pub fn step(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &mut Vec<Event>) {
     let Some(u) = w.units.get(id) else { return };
     let Some(Order::Harvest(f)) = u.order().copied() else {
+        refuse(w, id, Refusal::Target, out);
         return give_up(w, board, id);
     };
     let good = w.fields.get(f).filter(|x| x.left > 0).map(|x| x.good);
@@ -45,10 +46,17 @@ pub fn step(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &m
     }
     if good.is_none() || u.harvest.field != Some(f) || u.harvest.near.is_none() {
         let to = good.and_then(|_| board.settle(w, id, f, AT_CRYSTAL + 1));
-        return match to.or_else(|| board.next(w, id, None, NEXT, AT_CRYSTAL)) {
-            Some(n) => go_to_field(w, board, id, n),
-            None => give_up(w, board, id),
+        let Some(n) = to.or_else(|| board.next(w, id, None, NEXT, AT_CRYSTAL)) else {
+            return give_up(w, board, id);
         };
+        go_to_field(w, board, id, n);
+        // Neither Lens nor Mirror near: said once, then it goes and waits for one.
+        if let (Some(u), Some(x)) = (w.units.get(id), w.fields.get(n))
+            && place(w, board, id, u, x.middle()).is_none()
+        {
+            refuse(w, id, Refusal::Reach, out);
+        }
+        return;
     }
     burn(w, board, id, f, out);
 }

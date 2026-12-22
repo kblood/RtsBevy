@@ -3,6 +3,8 @@
 use crate::{cast, ground};
 use sg_contract::*;
 
+/// A Mirror rests so long after somebody has gone in; the one they came out of does not, so there is a way back.
+const REST: u32 = secs(20);
 const AT_ONCE: usize = 8;
 /// From the middle of the Mirror.
 const BEFORE_IT: i32 = 3 * ONE;
@@ -27,8 +29,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     if ids.is_empty() && bright.is_empty() {
         return;
     }
-    let mirrors: Vec<UnitId> =
-        w.units.iter().filter(|(_, u)| rules.kind(u.kind).relay && u.here() && u.finished()).map(|r| r.0).collect();
+    let mirrors: Vec<UnitId> = w.units.iter().filter(|(_, u)| rules.kind(u.kind).relay && u.here() && u.finished()).map(|r| r.0).collect();
     let mut parties: Vec<Party> = Vec::new();
     for id in ids {
         if let Err(why) = join(w, rules, id, &mirrors, &mut parties) {
@@ -54,7 +55,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
             continue;
         }
         mirror.vit.charging = None;
-        mirror.vit.step_ready = now + cast::rest_of(rules, Ability::MirrorStep);
+        mirror.vit.step_ready = now + REST;
         if p.called {
             mirror.done();
         }
@@ -152,11 +153,14 @@ fn go_through(w: &mut World, rules: &Rules, p: &Party, out: &mut Vec<Event>) {
         let Some(u) = w.units.get_mut(*id) else { continue };
         (u.at, u.was) = (to, to);
         u.face = Pos { x: to.x - door.x, y: to.y - door.y };
+        u.aim = u.face;
         if p.called {
             u.orders.clear();
             u.go = Go::Stay;
         } else {
             u.done();
+            // Nobody walks all the way back to the salt it has just left.
+            u.orders.retain(|o| !matches!(o, Order::Harvest(_) | Order::Return));
         }
         u.play_again(Clip::Special, now);
         out.push(Event::Stepped { from, to, player: u.player });

@@ -85,7 +85,8 @@ def octagon(rx_, rz_, n=8, off=.5): return [(rx_ * sin(2 * pi * (i + off) / n), 
 
 LAMP = YELLOW
 MIR, MIR2, MIR3 = '#c3e2f6', '#7fb4dd', '#4a82bd'
-m = Glass('facet', 'Facet', height=.7, side='vit', about='A curious little mirror. It sees what hides, and shots that pass it bounce on.')
+BIG = 1.45         # built at .7 m; at that size nobody finds it among the others
+m = Glass('facet', 'Facet', height=.7 * BIG, side='vit', about='A curious little mirror. It sees what hides, and shots that pass it bounce on.')
 m.bone('root', (0, 0, 0), (0, 0, .1))
 m.bone('body', (0, 0, .37), (0, 0, .5), 'root')
 for i, (x, z) in enumerate(((.12, .30), (.0, .58), (-.12, .30))): m.bone(f'mir{i}', (x, 0, z), (x, 0, z + .08), 'body')
@@ -96,6 +97,7 @@ for i in range(3): a = i * 2 * pi / 3 + .5; m.bone(f'sh{i}', (.33 * sin(a), -.33
 m.bone('tail1', (0, .08, .22), (0, .20, .13), 'body')
 m.bone('tail2', (0, .20, .13), (0, .38, .09), 'tail1')
 m.bone('star', (0, -.16, .40), (0, -.16, .5), 'body', hidden=True)
+m.bone('ray', (0, -.14, .40), (0, -.6, .40), 'root', hidden=True)
 # ---- the mirror: the table of a cut stone, in three pieces, thick gold round it
 OUT = [(0, -.25), (.19, -.09), (.23, .11), (.11, .23), (-.11, .23), (-.23, .11), (-.19, -.09)]
 PART = ['mir0', 'mir0', 'mir1', 'mir1', 'mir1', 'mir2', 'mir2']
@@ -113,6 +115,8 @@ for i in range(3): a = i * 2 * pi / 3 + .5; c = Vector((.33 * sin(a), -.33 * cos
 m.cloth([[(-w, y, z), (w, y, z + .01)] for w, y, z in ((.035, .06, .235), (.06, .16, .165), (.075, .27, .11), (.085, .41, .075))], lambda i, j: ({'tail1': 1.0}, {'tail1': 1.0}, {'tail1': .3, 'tail2': .7}, {'tail2': 1.0})[i], TEAM, th=.012)
 for i in range(8): a = i * pi / 4; r = .34 if i % 2 == 0 else .17; d = Vector((sin(a), 0, cos(a))); m.gem('star', Vector((0, -.16, .40)) - d * .03, Vector((0, -.16, .40)) + d * r, .034, '#fff3c0', n=4, mid=.2, flat=.6, glow=3)
 
+m.gem('ray', (0, -.10, .40), (0, -1.15, .30), .075, '#fff3c0', n=4, mid=.2, glow=3)
+
 # ================= motion =================
 def look(x, z): return {'eye': move(.085 * x, .0, .085 * z)}
 def hover(t, n=1, rip=1.0):
@@ -129,7 +133,7 @@ def walk(t):
 def flash(t):
     c, s = bump(t, 0, .30, .42), bump(t, .36, .46, .95)
     p = merge(blend(idle(0), idle(0), 0), {'body': move(0, .10 * c - .10 * s, .04 * c) * rx(16 * c - 30 * s), 'eye': move(0, 0, 0) * size(1 - .45 * c + .7 * s), 'ear_l': rx(-26 * c + 36 * s) * ry(16 * s), 'ear_r': rx(-26 * c + 36 * s) * ry(-16 * s), 'ring': rz(360 * ramp(t, .1, .9)) * size(1 - .35 * c + .15 * s), 'tail1': rx(-14 * c + 24 * s), 'tail2': rx(-20 * c + 10 * s)})
-    if .36 < t < .72: p['star'] = ry(100 * t) * size(bump(t, .36, .47, .72) * .8)
+    if .36 < t < .72: g = bump(t, .36, .47, .72); p['star'] = ry(100 * t) * size(g); p['ray'] = size(g + .01, ramp(t, .36, .47) + .01, g + .01) * move(0, -.55 * ramp(t, .50, .72), .06)
     return p
 def reveal(t):
     """Two quick turns on the spot, then a great glint that shows whoever hides."""
@@ -142,7 +146,17 @@ PIECES = {'mir0': ((0, -1, 0), .35, 1.0, 0, 20), 'mir1': ((0, -1, 0), .15, 1.7, 
 def death(t):
     s = t * 1.0; q = ramp(t, 0, .12) * (1 - ramp(t, .10, .2)); return m.shatter(merge(idle(0), {'body': ry(8 * wave(t, 0, 14)) * size(1 + .08 * q)} if t < .12 else {}), s, PIECES, t0=.12)
 def spawn(t): return m.gather(idle(0), t, PIECES, wide=.45) if t < .999 else idle(0)
+small = m.bones, m.v
+m.bones = {b: (h * BIG, e * BIG, p) for b, (h, e, p) in m.bones.items()}; m.v = [v * BIG for v in m.v]; large = m.bones, m.v
+def grown(fn):
+    def pose(t):
+        m.bones, m.v = small
+        try: return {b: Pose(p.q, p.loc * BIG, p.s) for b, p in fn(t).items()}
+        finally: m.bones, m.v = large
+    return pose
+idle, walk, flash, reveal, death, spawn = map(grown, (idle, walk, flash, reveal, death, spawn))
+EYE = (0, -.16 * BIG, .40 * BIG)
 m.clip('idle', 2.8, idle); m.clip('walk', .7, walk, speed=4.2); m.clip('attack_a', .7, flash); m.clip('special', 1.0, reveal); m.clip('death', 1.0, death); m.clip('spawn', .8, spawn)
-m.attack('attack_a', 'Glint', 'beam', .32, 5, '#fff3c0', damage='light', bone='eye', at=(0, -.16, .40))
-m.attack('special', 'Reveal', 'self', .58, 9, '#fff3c0', damage='light', radius=9, bone='star', at=(0, -.16, .40), about='A glint that shows hidden things.')
+m.attack('attack_a', 'Glint', 'beam', .32, 5, '#fff3c0', damage='light', bone='eye', at=EYE)
+m.attack('special', 'Reveal', 'self', .58, 9, '#fff3c0', damage='light', radius=9, bone='star', at=EYE, about='A glint that shows hidden things.')
 m.done()

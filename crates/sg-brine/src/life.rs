@@ -1,4 +1,4 @@
-//! Healing on wet ground, energy, and growth: whoever lives long and fights moults.
+//! Healing on wet ground, and growth: whoever lives long and fights moults.
 
 use sg_contract::*;
 
@@ -6,8 +6,6 @@ use sg_contract::*;
 const HEAL: [i32; 2] = [1, 2];
 /// A building closes its wounds only when nobody has hit it for so long.
 const BUILDING_RESTS: u32 = secs(6);
-/// Tenths of energy a second.
-const ENERGY: i32 = 7;
 
 /// `BrinePart::grown` for Grown and for Elder.
 pub const AGES: [u32; 2] = [secs(180), secs(450)];
@@ -46,6 +44,7 @@ fn second(w: &mut World, rules: &Rules, id: UnitId) {
     let now = w.tick;
     let Some(u) = w.units.get(id) else { return };
     let k = rules.kind(u.kind);
+    let milk = w.player(u.player).knows(rules, "moon_milk");
     let (wet, most, building) = (w.is_wet(u.at), rules.most_hp(u), k.size.is_some());
     // Those in the air are over the water, not in it.
     if wet && !k.flies && u.hp < most && (!building || now >= u.fight.last_hurt + BUILDING_RESTS) {
@@ -59,9 +58,6 @@ fn second(w: &mut World, rules: &Rules, id: UnitId) {
         }
     }
     let Some(u) = w.units.get_mut(id) else { return };
-    if k.energy > 0 && u.finished() {
-        u.energy = (u.energy + ENERGY).min(k.energy * 10);
-    }
     if building || k.worker {
         return;
     }
@@ -70,7 +66,8 @@ fn second(w: &mut World, rules: &Rules, id: UnitId) {
     let lost = if b.hp_seen > 0 { (b.hp_seen - u.hp).max(0) as u32 } else { 0 };
     let deeds = kills * KILL + SCARS * lost / most.max(1) as u32;
     b.deeds += deeds;
-    b.grown += deeds + HZ * if wet { 2 } else { 1 };
+    let lived = deeds + HZ * if wet { 2 } else { 1 };
+    b.grown += if milk { lived * 3 / 2 } else { lived };
     // Born grown: by an upgrade or at the start of a map.
     if u.age > 0 {
         b.grown = b.grown.max(AGES[usize::from(u.age.min(2)) - 1]);

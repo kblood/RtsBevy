@@ -1,0 +1,164 @@
+use crate::{player::Person, print_of, step};
+use sg_contract::*;
+
+fn setup(peoples: [People; 2], person: bool) -> Setup {
+    let seat = |i: usize| Seat { people: peoples[i], team: i as u8, computer: (i == 1 || !person).then_some(Skill::Sharp) };
+    Setup { level: "twinbay".into(), seed: 7, seats: vec![seat(0), seat(1)] }
+}
+fn run(w: &mut World, rules: &Rules, until: u32) {
+    let mut me = w.players.first().is_some_and(|p| p.computer.is_none()).then(|| Person::new(PlayerId(0)));
+    while w.tick < until && w.over.is_none() {
+        if let Some(p) = &mut me {
+            let said = p.think(w, rules);
+            w.queue.extend(said);
+        }
+        step(w, rules);
+    }
+}
+
+#[test]
+fn the_same_game_twice_is_the_same() {
+    let rules = sg_rules::rules();
+    let setup = setup([People::Rig, People::Brine], true);
+    let (mut a, mut b) = (sg_maps::start(&setup, &rules), sg_maps::start(&setup, &rules));
+    for part in 1..=4 {
+        run(&mut a, &rules, secs(45) * part);
+        run(&mut b, &rules, secs(45) * part);
+        assert_eq!(print_of(&a), print_of(&b), "after {} s", 45 * part);
+    }
+    assert!(a.units.len() > 14, "somebody has worked");
+}
+#[test]
+fn a_loaded_save_goes_on_like_the_original() {
+    let rules = sg_rules::rules();
+    let mut a = sg_maps::start(&setup([People::Vit, People::Brine], false), &rules);
+    for part in 1..=4 {
+        run(&mut a, &rules, secs(50) * part - secs(25));
+        let mut b = sg_maps::load(&sg_maps::save(&a)).expect("a save can be loaded");
+        assert_eq!(print_of(&a), print_of(&b), "just loaded");
+        run(&mut a, &rules, secs(50) * part);
+        run(&mut b, &rules, secs(50) * part);
+        assert_eq!(print_of(&a), print_of(&b), "part {part}");
+    }
+}
+
+/// Flat ground with a few of these.
+fn yard(rules: &Rules, what: &[(&str, u8, i32, i32)]) -> (World, Vec<UnitId>) {
+    let mut w = World { map: Map::new(48, 48), level: "arena".into(), ..World::default() };
+    w.tide.turns = u32::MAX;
+    for team in 0..2 {
+        w.players.push(Player { team, salt: 500, glow: 500, ..Player::default() });
+        w.known.push(Known { tiles: vec![2; w.map.cells.len()], ..Known::default() });
+        w.income.push(Income::default());
+        w.minds.push(Mind::default());
+    }
+    let ids = what.iter().map(|(key, p, x, y)| {
+        let at = Pos { x: x * ONE + ONE / 2, y: y * ONE + ONE / 2 };
+        let id = w.put(rules, NewUnit::of(rules.named(key), PlayerId(*p), at));
+        if let Some(u) = w.units.get_mut(id) {
+            u.seen_by = 3;
+        }
+        id
+    });
+    let ids = ids.collect();
+    (w, ids)
+}
+fn tell(w: &mut World, rules: &Rules, units: &[UnitId], order: Order, queue: bool) -> Vec<Event> {
+    let mut out = Vec::new();
+    w.now = vec![Command { tick: w.tick, by: PlayerId(0), units: units.to_vec(), what: What::Order { order, queue } }];
+    crate::obey::step(w, rules, &mut out);
+    out
+}
+fn orders(w: &World, id: UnitId) -> Vec<Order> {
+    w.units.get(id).map(|u| u.orders.clone()).unwrap_or_default()
+}
+
+#[test]
+fn a_right_click_makes_sense_for_everybody() {
+    let rules = sg_rules::rules();
+    let (mut w, ids) =
+        yard(&rules, &[("rivet", 0, 10, 10), ("mule", 0, 12, 10), ("boxcar", 0, 14, 10), ("nipper", 1, 20, 10), ("dozer", 0, 16, 14)]);
+    let salt = w.fields.add(Field { good: Good::Salt, at: Tile::new(5, 5), left: 100, full: 100, used_by: None });
+    let [rivet, mule, boxcar, nipper, dozer] = ids[..] else { panic!() };
+    tell(&mut w, &rules, &[rivet, mule], Order::Harvest(salt), false);
+    assert_eq!(orders(&w, mule), [Order::Harvest(salt)]);
+    assert!(matches!(orders(&w, rivet)[..], [Order::Move(_)]));
+    // On a friend: come along, get in; on a stranger's unit: nothing at all.
+    tell(&mut w, &rules, &[rivet], Order::Attack(dozer), false);
+    assert_eq!(orders(&w, rivet), [Order::Follow(dozer)]);
+    tell(&mut w, &rules, &[rivet], Order::Attack(boxcar), false);
+    assert_eq!(orders(&w, rivet), [Order::Board(boxcar)]);
+    tell(&mut w, &rules, &[nipper], Order::Hold, false);
+    assert_eq!(orders(&w, nipper), []);
+    tell(&mut w, &rules, &[rivet], Order::Attack(nipper), false);
+    assert_eq!(orders(&w, rivet), [Order::Attack(nipper)]);
+    // One builds, and goes back to the salt; a dead id is no harm.
+    let house = Order::Build(rules.named("bunkhouse"), Tile::new(20, 20));
+    tell(&mut w, &rules, &[rivet, mule, UnitId(999)], house, false);
+    assert_eq!(orders(&w, mule), [house, Order::Harvest(salt)]);
+    assert_eq!(orders(&w, rivet), [Order::Attack(nipper)]);
+    tell(&mut w, &rules, &[mule], Order::Build(rules.named("crewhall"), Tile::new(30, 20)), true);
+    assert_eq!(orders(&w, mule).last(), Some(&Order::Harvest(salt)));
+    assert_eq!(orders(&w, mule).len(), 3);
+    let out = tell(&mut w, &rules, &[rivet], Order::Attack(UnitId(999)), false);
+    assert_eq!(out, [Event::Refused { player: PlayerId(0), why: Refusal::Target }]);
+}
+#[test]
+fn a_group_gets_places_beside_each_other_with_blades_in_front() {
+    let rules = sg_rules::rules();
+    let mut what: Vec<(&str, u8, i32, i32)> = (0..12).map(|i| ("rivet", 0, 5 + i % 4, 20 + i / 4)).collect();
+    what.extend([("dozer", 0, 4, 21), ("dozer", 0, 4, 23), ("gull", 0, 6, 22)]);
+    let (mut w, ids) = yard(&rules, &what);
+    let goal = Pos { x: 30 * ONE, y: 21 * ONE };
+    tell(&mut w, &rules, &ids, Order::AttackMove(goal), false);
+    let places: Vec<(Pos, i32)> = ids
+        .iter()
+        .filter_map(|id| w.units.get(*id))
+        .filter_map(|u| if let Some(Order::AttackMove(p)) = u.order() { Some((*p, u.radius)) } else { None })
+        .collect();
+    assert_eq!(places.len(), 15);
+    for (i, (a, ra)) in places[..14].iter().enumerate() {
+        assert!(a.dist(goal) < 5 * ONE);
+        assert!(places[..i].iter().all(|(b, rb)| a.dist(*b) >= ra + rb), "{i} stands on somebody");
+    }
+    // The way is eastward: the dozers stand farthest east. The flyer alone goes to the point itself.
+    let front = places[..12].iter().map(|p| p.0.x).max().unwrap_or(0);
+    assert!(places[12].0.x > front && places[13].0.x > front);
+    assert_eq!(places[14].0, goal);
+}
+#[test]
+fn crew_shares_wrecks_and_a_piledriver_sets_up_before_it_shoots() {
+    let rules = sg_rules::rules();
+    let (mut w, ids) = yard(
+        &rules,
+        &[("rivet", 0, 10, 10), ("rivet", 0, 11, 10), ("rivet", 0, 12, 10), ("piledriver", 0, 10, 14), ("broodpool", 1, 38, 14)],
+    );
+    let wreck = |x: i32| Wreck {
+        kind: rules.named("dozer"),
+        player: PlayerId(1),
+        at: Pos { x: x * ONE, y: 8 * ONE },
+        face: Pos { x: 0, y: ONE },
+        hp: 100,
+        salt: 60,
+        since: 0,
+        started: 0,
+        by: None,
+    };
+    let (a, b) = (w.wrecks.add(wreck(9)), w.wrecks.add(wreck(13)));
+    tell(&mut w, &rules, &ids[..3], Order::Man(a), false);
+    let men: Vec<Order> = ids[..3].iter().flat_map(|id| orders(&w, *id)).collect();
+    assert!(men.contains(&Order::Man(a)) && men.contains(&Order::Man(b)) && men.iter().any(|o| matches!(o, Order::Move(_))));
+    tell(&mut w, &rules, &ids[3..4], Order::Attack(ids[4]), false);
+    let set = Order::Cast(Ability::Set, Target::None);
+    assert!(matches!(orders(&w, ids[3])[..], [Order::Move(_), s, Order::Attack(_)] if s == set));
+}
+#[test]
+fn equal_money_and_groups_from_text() {
+    let rules = sg_rules::rules();
+    assert_eq!(crate::duel::read(&rules, "10 rivet, 2 dozer").map(|g| g.len()), Ok(2));
+    assert!(crate::duel::read(&rules, "3 yard").is_err());
+    let (a, b) = (rules.named("landship"), rules.named("nipper"));
+    let (n, m) = crate::duel::fair(&rules, a, b);
+    let (ca, cb) = (n as i32 * crate::duel::worth(&rules, a), m as i32 * crate::duel::worth(&rules, b));
+    assert!((ca - cb).abs() * 5 < ca.max(cb), "{n} for {ca} against {m} for {cb}");
+}

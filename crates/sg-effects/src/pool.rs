@@ -46,6 +46,8 @@ pub enum Form {
     Soft,
     /// A tongue of fire that points where it goes.
     Flame,
+    /// Something wet, drawn out behind.
+    Drop,
     /// Drawn out along its way.
     Streak,
     /// Four long points.
@@ -187,6 +189,8 @@ pub struct Pool {
     pub bits: Vec<Bit>,
     pub marks: Vec<Mark>,
     pub lamps: Vec<Lamp>,
+    /// Drawn once and forgotten.
+    pub moments: Vec<Mark>,
     pub rand: Rand,
     /// Most bits at once.
     pub most: usize,
@@ -208,6 +212,7 @@ impl Default for Pool {
             bits: Vec::with_capacity(4096),
             marks: Vec::with_capacity(128),
             lamps: Vec::with_capacity(32),
+            moments: Vec::with_capacity(16),
             rand: Rand(0x9E37_79B9),
             most: 4000,
             rich: 1.0,
@@ -224,6 +229,7 @@ impl Pool {
         self.bits.clear();
         self.marks.clear();
         self.lamps.clear();
+        self.moments.clear();
         self.shakes.clear();
     }
     pub fn put(&mut self, b: Bit) {
@@ -251,6 +257,10 @@ impl Pool {
             self.marks.push(m);
         }
     }
+    /// A mark that is drawn in this frame only, though it has an age.
+    pub fn once(&mut self, m: Mark) {
+        self.moments.push(m);
+    }
     pub fn lamp(&mut self, at: Vec3, ink: Ink, power: f32, reach: f32, life: f32) {
         if self.lamps.len() < 64 {
             self.lamps.push(Lamp { at, ink, power, reach, age: 0.0, life });
@@ -263,6 +273,7 @@ impl Pool {
     }
     pub fn step(&mut self, dt: f32) {
         self.dt = dt;
+        self.moments.clear();
         self.now = (self.now + dt) % 3600.0;
         for b in &mut self.bits {
             b.age += dt;

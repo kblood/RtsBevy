@@ -1,7 +1,7 @@
 //! Everybody who can stand in somebody's way, taken out of the world for one tick.
 
 use crate::atlas::{Atlas, class_of};
-use crate::ground::{Ground, HARD};
+use crate::ground::{Footing, HARD};
 use sg_contract::*;
 
 /// In what mood it is towards others who want its place.
@@ -45,8 +45,8 @@ pub struct Body {
     pub walk: WalkPart,
 }
 impl Body {
-    pub fn ground<'a>(&self, atlas: &'a Atlas) -> Option<Ground<'a>> {
-        Ground::of(atlas, self.moves, self.class, self.hard)
+    pub fn footing<'a>(&self, atlas: &'a Atlas) -> Option<Footing<'a>> {
+        Footing::of(atlas, self.moves, self.class, self.hard)
     }
     pub fn arrive(&mut self, goal: Pos) {
         self.walk.there = true;

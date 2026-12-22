@@ -1,6 +1,6 @@
 //! A drawn panel with the areas on it that do something.
 
-use crate::{Area, Canvas};
+use crate::{Area, Canvas, Skin};
 
 /// The words shown beside the mouse.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -36,10 +36,12 @@ pub struct Sheet<A> {
     pub hits: Vec<Hit<A>>,
     /// The hit under the mouse, as numbered by the last drawing.
     pub lit: Option<usize>,
+    /// Whose HUD it is.
+    pub skin: Skin,
 }
 impl<A> Default for Sheet<A> {
     fn default() -> Self {
-        Sheet { canvas: Canvas::default(), hits: Vec::new(), lit: None }
+        Sheet { canvas: Canvas::default(), hits: Vec::new(), lit: None, skin: Skin::default() }
     }
 }
 impl<A> Sheet<A> {

@@ -19,10 +19,11 @@ use beasts::Beasts;
 pub use cast::may_cast;
 pub use life::AGES;
 use sg_contract::*;
+pub use tide::{hatches_at, stays};
 
 pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let b = Beasts::of(rules);
-    tide::step(w, out);
+    tide::step(w, rules, out);
     // Before the wet ground is made: the altar may turn the tide in this tick.
     cast::step(w, rules, out);
     wet::step(w, rules);
@@ -33,11 +34,10 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     clouds::step(w, &b);
 }
 
-/// Right after `fight`: those with `Unit::gone` are still there. Before `walk`: here those are held who must not move.
+/// Right after `fight`: those with `Unit::gone` are still there.
 pub fn fallen(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let b = Beasts::of(rules);
     hunt::fallen(w, rules, &b, out);
     cast::fallen(w);
     clouds::fallen(w, &b);
-    set::hold_still(w, rules);
 }

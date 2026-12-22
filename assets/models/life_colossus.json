@@ -1,0 +1,14 @@
+{
+ "id": "life_colossus",
+ "name": "Broken Colossus",
+ "side": "vit",
+ "height": 5.2,
+ "about": "Something in its chest is still warm.",
+ "clips": {
+  "idle": {
+   "seconds": 1.0,
+   "loop": true
+  }
+ },
+ "attacks": {}
+}

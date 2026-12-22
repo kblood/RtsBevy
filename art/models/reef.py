@@ -53,7 +53,7 @@ m.bone('mouth', (.40, -.72, .30), (.40, -.72, .5), 'hose2')
 m.bones_lr('eye', (.20, -.42, .42), (.20, -.42, .67), 'neck')
 m.bones_lr('coral', (.62, .42, 0), (.62, .42, .25), 'root')
 m.bones_lr('fan', (.68, -.25, 0), (.68, -.25, .25), 'root')
-m.joint('salt', (.42, -.70, 0), 'root')
+m.joint('salt', (.46, -.66, 0), 'root')
 m.joint('gulp', (0, 0, 0), 'root', hidden=True)
 m.joint('puff', (0, .14, 1.45), 'root', hidden=True)
 m.joint('exit', (0, -1.05, 0), 'root')
@@ -74,7 +74,7 @@ for i in range(P + 1):
     q, r = coil(i / P); d = Vector((q.x, q.y - .14, 0)).normalized() if i < P else d
     rings.append([q + d * cos(b) * r * 1.04 + Vector((0, 0, sin(b) * r * .92)) for b in [math.radians(x) for x in (-95, -45, 0, 34, 64, 100, 180)]])
 for i in range(P):
-    b = 'top' if i > P * .55 else 'shell'; stripe = i % 3 == 0
+    b = 'top' if i > P * .55 else 'shell'; stripe = False      # one calm colour: at the size of the game stripes are only noise
     m.rows([rings[i + 1][:4], rings[i][:4]], b, CORAL if stripe else SAND, color2=CORAL2 if stripe else SAND2, closed=False, shade=.10)
     m.rows([rings[i + 1][3:5], rings[i][3:5]], b, TEAM, closed=False, shade=.04)
     m.rows([rings[i + 1][4:], rings[i][4:]], b, CORAL if stripe else SAND2, closed=False, shade=.04)
@@ -88,15 +88,15 @@ for k, s in (('_l', 1), ('_r', -1)):
     x = .34 if s > 0 else -.26
     m.tube([(.06 * s, -.32, .40), (x, -.44, .84 if s > 0 else .72)], [.09, .07], CORAL, 'eye' + k, seg=6, color2=CORAL2); m.eye('eye' + k, (x, -.47, .98 if s > 0 else .84), .175, look=(.15 * s, -1, .45), seg=8)
 # salt round the trumpet
-for x, y, h, r, tl in ((.66, -.58, .46, .12, .10), (.20, -.80, .30, .10, -.07), (.60, -.82, .30, .10, .07), (.74, -.40, .28, .09, .08), (-.02, -.84, .20, .08, -.05)):
-    m.tube([(x, y, 0), (x + tl * .6, y, h * .7), (x + tl, y, h)], [r, r * .85, .012], '#ff9fba', 'salt', seg=5, color2='#fff4f6', shade=.05)
+for x, y, h, r, tl in ((.74, -.48, .80, .19, .12), (.10, -.86, .50, .16, -.10), (.68, -.84, .56, .17, .10), (.86, -.18, .52, .15, .10), (-.22, -.86, .32, .13, -.07), (.36, -.98, .34, .13, .02)):
+    m.tube([(x, y, 0), (x + tl * .6, y, h * .7), (x + tl, y, h)], [r, r * .85, .012], '#ff8fb4', 'salt', seg=5, color2='#ffffff', shade=.05)
 m.disc('salt', (.42, -.70, .035), .24, '#ffe4ea', seg=8, glow=2)
 # coral that grew round it
 def branch(bone, p, q, r, col, col2, tip=None, **kw):
     p, q = Vector(p), Vector(q); mid = p.lerp(q, .5) + Vector(((q.x - p.x) * .25, (q.y - p.y) * .25, 0))
     m.tube([p, mid, q], [r, r * .85, r * .8], col, bone, seg=6, color2=col2, **kw); m.ball(bone, q, r * 1.15, tip or col2, seg=6, rings=4, **kw)
 for q, r in (((.52, .64, .98), .10), ((.76, .46, .66), .09), ((.34, .78, .56), .085)): branch('coral_l', (.56, .52, .05), q, r, VIOLET, VIOLET2, SPOT, mirror=True)
-for q, r in (((.76, -.04, .52), .08), ((.80, -.26, .34), .07)): branch('fan_l', (.66, -.18, .05), q, r, CORAL, CORAL2, '#ffd9cc', mirror=True)
+for q, r in (((-.78, -.04, .52), .10), ((-.82, -.28, .34), .09)): branch('fan_r', (-.66, -.18, .05), q, r, CORAL, CORAL2, '#ffd9cc')
 for x, y, r, c, c2 in ((-.52, -.52, .20, '#c98a6a', SAND2), (-.30, -.70, .13, VIOLET, VIOLET2), (0, .80, .16, '#c98a6a', SAND2)): m.ball('foot', (x, y, .14), (r, r, r * .95), c, seg=8, rings=5, color2=c2)
 m.ball('gulp', (0, 0, 0), .21, '#ff8f8a', color2='#ffc4d4', seg=8, rings=5)
 for a in range(5): m.ball('puff', (.16 * cos(a * 1.26), .14 + .16 * sin(a * 1.26), 1.45 + .05 * (a % 2)), .06, SPOT, seg=5, rings=4, glow=3)

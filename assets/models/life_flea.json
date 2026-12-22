@@ -1,0 +1,19 @@
+{
+ "id": "life_flea",
+ "name": "Salt Flea",
+ "side": "brine",
+ "height": 0.6,
+ "about": "Hops round the rocks and is gone when somebody comes.",
+ "clips": {
+  "idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.6,
+   "loop": true,
+   "speed": 1.6
+  }
+ },
+ "attacks": {}
+}

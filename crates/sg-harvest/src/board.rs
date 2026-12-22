@@ -28,7 +28,7 @@ pub struct Board {
 /// Can goods be brought here?
 pub fn receives(rules: &Rules, u: &Unit) -> bool {
     let k = rules.kind(u.kind);
-    (k.main || k.relay) && u.finished() && u.here() && !u.rig.packed && u.rig.folding.is_none()
+    (k.main || k.relay) && u.finished() && u.here() && !u.rig.packed && u.rig.folding.is_none() && !u.rig.closing
 }
 /// The field a worker or a Reef lives on.
 pub fn field_of(reef: Option<KindId>, u: &Unit) -> Option<FieldId> {
@@ -116,7 +116,9 @@ impl Board {
             return Some(f);
         }
         let near = w.fields.get(f).map(Field::middle);
-        self.next(w, id, near, crate::NEXT, AT_CRYSTAL).or_else(|| (here < most).then_some(f)).or_else(|| self.next(w, id, near, crate::NEXT, most))
+        self.next(w, id, near, crate::NEXT, AT_CRYSTAL)
+            .or_else(|| (here < most).then_some(f))
+            .or_else(|| self.next(w, id, near, crate::NEXT, most))
     }
 }
 

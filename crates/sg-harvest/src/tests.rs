@@ -8,16 +8,20 @@ struct Lab {
     out: Vec<Event>,
 }
 impl Lab {
-    /// A main building in the middle, eight crystals in a bow to the east of it, a vent in the north.
+    /// A main building in the middle, eight crystals in a bow to the west of it, a vent in the north, as in `sg-maps`.
     fn new(people: People) -> Lab {
-        let mut w = World { map: Map::new(48, 48), players: vec![Player { people, ..Player::default() }, Player { team: 1, ..Player::default() }], ..World::default() };
+        let mut w = World {
+            map: Map::new(48, 48),
+            players: vec![Player { people, ..Player::default() }, Player { team: 1, ..Player::default() }],
+            ..World::default()
+        };
         let rules = sg_rules::rules();
-        for (x, y) in [(29, 19), (30, 20), (30, 22), (31, 23), (31, 25), (30, 26), (30, 28), (29, 29)] {
+        for (x, y) in [(17, 23), (17, 25), (17, 22), (18, 27), (18, 20), (19, 28), (19, 19), (17, 26)] {
             let f = Field { good: Good::Salt, at: Tile::new(x, y), left: 1500, full: 1500, used_by: None };
             w.block(f.middle(), (1, 1), true);
             w.fields.add(f);
         }
-        w.fields.add(Field { good: Good::Glow, at: Tile::new(24, 17), left: 5000, full: 5000, used_by: None });
+        w.fields.add(Field { good: Good::Glow, at: Tile::new(23, 17), left: 5000, full: 5000, used_by: None });
         let mut lab = Lab { w, rules, out: Vec::new() };
         let main = lab.rules.main_of(people);
         lab.put(main, middle_of(Tile::new(24, 24), (4, 4)));
@@ -28,7 +32,7 @@ impl Lab {
     }
     fn worker(&mut self) -> UnitId {
         let kind = self.rules.worker_of(self.w.player(ME).people);
-        self.put(kind, Pos { x: 27 * ONE, y: 24 * ONE })
+        self.put(kind, Pos { x: 21 * ONE, y: 24 * ONE })
     }
     fn on_vent(&mut self, key: &str) -> (UnitId, FieldId) {
         let (f, at) = self.w.fields.iter().find(|(_, x)| x.good == Good::Glow).map(|(f, x)| (f, x.middle())).unwrap();
@@ -192,14 +196,14 @@ fn a_reef_becomes_a_siphon_again() {
 #[test]
 fn a_gleaner_needs_a_mirror() {
     let mut lab = Lab::new(People::Vit);
-    let far = Tile::new(44, 24);
+    let far = Tile::new(4, 24);
     let f = lab.w.fields.add(Field { good: Good::Salt, at: far, left: 500, full: 500, used_by: None });
     let id = lab.worker();
     lab.order(id, Order::Harvest(f));
     lab.run(15);
     assert_eq!(lab.w.player(ME).salt, 0);
     let mirror = lab.rules.named("mirror");
-    lab.put(mirror, Tile::new(38, 30).middle());
+    lab.put(mirror, Tile::new(10, 30).middle());
     lab.run(15);
     assert!(lab.w.player(ME).salt > 0);
     assert_eq!(lab.w.units.get(id).unwrap().order(), Some(&Order::Harvest(f)));

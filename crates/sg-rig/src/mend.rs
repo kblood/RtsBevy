@@ -1,4 +1,5 @@
-//! Mending: Torchers, Hoists and Mules bring machines and buildings back to full health for a little salt. Idle Torchers do it by themselves.
+//! Mending: Torchers, Hoists and Mules bring machines and buildings back to full health for a little salt. Idle Torchers and Hoists do
+//! it by themselves.
 
 use sg_contract::*;
 
@@ -23,8 +24,9 @@ const LEASH: i32 = 7 * ONE;
 const DANGER: i32 = 4 * ONE;
 /// Below this much salt nobody mends without being told.
 const PURSE: i32 = 10;
-/// Can't get there.
+/// Can't get there; tries again after a while.
 const LOST: u32 = secs(3);
+const AGAIN: u32 = secs(10);
 
 /// Can this one mend that one (now or as soon as it is there)? For the right click.
 pub fn can_mend(w: &World, rules: &Rules, mender: UnitId, target: UnitId) -> bool {
@@ -56,16 +58,17 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
                     mend(w, rules, out, id, t, mine);
                 }
             }
-            None if rules.kind(u.kind).key == "torcher" => {
+            None if !rules.kind(u.kind).worker => {
                 if (now + id.0).is_multiple_of(STROKE) {
                     look_round(w, rules, id);
                 }
             }
+            // On its way back.
+            Some(Order::Move(p)) if u.rig.post == Some(p) => {}
             // Somebody has told it something else.
             _ => forget(w, id),
         }
     }
-    // An order that isn't ours any more leaves nothing behind.
 }
 fn forget(w: &mut World, id: UnitId) {
     if let Some(u) = w.units.get_mut(id) {
@@ -80,9 +83,10 @@ fn leave(w: &mut World, id: UnitId) {
 }
 
 fn calm(w: &World, rules: &Rules, u: &Unit) -> bool {
-    w.around(u.at, DANGER).into_iter().filter_map(|id| w.units.get(id)).all(|e| {
-        e.gone.is_some() || !w.enemies(u.player, e.player) || !w.sees(u.player, e) || rules.kind(e.kind).weapons.is_empty()
-    })
+    w.around(u.at, DANGER)
+        .into_iter()
+        .filter_map(|id| w.units.get(id))
+        .all(|e| e.gone.is_some() || !w.enemies(u.player, e.player) || !w.sees(u.player, e) || rules.kind(e.kind).weapons.is_empty())
 }
 fn stays_with(w: &World, rules: &Rules, id: UnitId, t: UnitId) -> bool {
     let (Some(u), Some(t)) = (w.units.get(id), w.units.get(t)) else { return false };
@@ -94,7 +98,10 @@ fn look_round(w: &mut World, rules: &Rules, id: UnitId) {
     let post = u.rig.post.unwrap_or(u.at);
     let ready = u.fight.target.is_none() && w.player(u.player).salt >= PURSE && !u.has(Affliction::Stunned, w.tick);
     let found = if ready && calm(w, rules, u) {
-        let near = w.around(post, LOOK).into_iter().filter(|t| can_mend(w, rules, id, *t));
+        let near = w
+            .around(post, LOOK)
+            .into_iter()
+            .filter(|t| u.rig.skip.is_none_or(|s| s.0 != *t || s.1 <= w.tick) && can_mend(w, rules, id, *t));
         // The worst off first.
         near.filter_map(|t| w.units.get(t).map(|x| (x.hp * 100 / rules.most_hp(x).max(1), t))).min().map(|x| x.1)
     } else {
@@ -109,6 +116,7 @@ fn look_round(w: &mut World, rules: &Rules, id: UnitId) {
     (u.rig.tending, u.rig.post) = (None, None);
     // Back to where it stood, but not out of a fight.
     if ready && u.at.dist(post) > ONE * 3 / 2 {
+        u.rig.post = Some(post);
         u.orders.push(Order::Move(post));
     }
 }
@@ -128,6 +136,7 @@ fn mend(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId, t: UnitI
     let Some(u) = w.units.get_mut(id) else { return };
     if gap > REACH {
         if u.walk.stuck > LOST {
+            u.rig.skip = Some((t, now + AGAIN));
             out.extend((!mine).then_some(Event::Refused { player, why: Refusal::Reach }));
             return leave(w, id);
         }

@@ -1,0 +1,14 @@
+{
+ "id": "life_moth",
+ "name": "Glow Moth",
+ "side": "brine",
+ "height": 0.35,
+ "about": "Drinks light.",
+ "clips": {
+  "idle": {
+   "seconds": 0.9,
+   "loop": true
+  }
+ },
+ "attacks": {}
+}

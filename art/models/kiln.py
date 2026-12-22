@@ -112,8 +112,9 @@ m.bone('halo', (0, 0, 3.05), (0, 0, 3.35), 'root')
 m.bone('drop', (0, 0, 3.95), (0, 0, 4.5), 'root')
 
 # ---- plinth, fire inside, shell of six porcelain petals with the fire showing between them
-m.lathe('base', (0, 0, 0), [(2.2, 0), (2.2, .16), (1.95, .28)], WHITE, seg=12)
-m.band('base', (0, 0, .17), 2.12, 2.30, .16, GOLD, n=12, metal=True)
+m.lathe('base', (0, 0, 0), [(2.85, 0), (2.85, .12), (2.1, .16), (1.95, .28)], WHITE, seg=12)
+m.band('base', (0, 0, .10), 2.72, 2.92, .16, GOLD, n=12, metal=True)
+for a0, a1 in ((-129, -111), (-69, -51), (-8, 188)): m.band('base', (0, 0, .15), 2.12, 2.62, .12, TEAM, a0=a0, a1=a1, n=2 if a0 < -9 else 7)
 m.lathe('core', (0, 0, 0), [(1.45, .28), (1.60, 1.3), (1.30, 2.2), (.72, 2.95)], '#ff7a24', seg=12, glow=2)
 prof = [(1.62, .28), (1.78, 1.25), (1.46, 2.25), (.80, 3.02)]
 for i, a in enumerate(PET):
@@ -125,7 +126,7 @@ def chapel(b, a, c):
     arch = [(-.66, .1), (-.66, 1.25), (0, 2.30), (.66, 1.25), (.66, .1)]
     for (x0, z0), (x1, z1), glass in zip(arch, arch[1:], (0, 1, 1, 0)):
         q = [at(x1, 2.40, z1), at(x0, 2.40, z0), at(x0, 1.15, z0), at(x1, 1.15, z1)][::-1]
-        if glass: m.pane(b, q, c, lead=.09, thick=.10)
+        if glass: m.pane(b, q, c, lead=.09, thick=.10, glow=2)
         else: m.slab(b, q, .12, WHITE)
     m.slab(b, [at(x, 2.34, z) for x, z in arch][::-1], .06, '#fff0c4', glow=3)
     big = [(-.78, .0), (-.78, 1.32), (-.52, 1.98), (0, 2.5), (.52, 1.98), (.78, 1.32), (.78, .0)]
@@ -141,8 +142,9 @@ for n, a, c in DOORS: chapel(n, a, c)
 m.lathe('halo', (0, 0, 2.92), [(.92, 0), (.98, .16), (.72, .24)], GOLD, seg=12, metal=True)
 for i in range(6): m.spike('halo', P(.88, 60 * i, 3.05), P(1.0, 60 * i, 3.62), .13, GOLD, seg=4, metal=True)
 m.lathe('core', (0, 0, 3.1), [(.70, .0), (.62, .09)], '#ffe08a', seg=10, glow=4)
-m.band('halo', (0, 0, 3.05), 1.35, 1.80, .10, TEAM, n=18)
-m.band('halo', (0, 0, 3.05), 1.76, 1.86, .18, GOLD, n=18, metal=True)
+for i in range(6):                                             # a cape of six leaves: no flat ring, other houses have those
+    a = 60 * i; m.shell('halo', a - 27, a + 27, [(1.68, 2.56), (1.30, 2.92), (.84, 3.16)], .08, TEAM, cols=2)
+    m.band('halo', (0, 0, 2.54), 1.60, 1.74, .11, GOLD, a0=a - 27, a1=a + 27, n=2, metal=True)
 m.ball('drop', (0, 0, 3.95), (.50, .50, .56), '#ff9a3c', seg=10, rings=7, glow=2.5)
 m.tube([(0, .05, 4.15), (.28, .55, 4.72), (.66, 1.24, 5.5)], [.13, .09, .09], GOLD, 'pipe', seg=6, metal=True)
 m.tube([(.26, .52, 4.68), (.36, .70, 4.88)], [.16, .16], WHITE, 'pipe', seg=6)

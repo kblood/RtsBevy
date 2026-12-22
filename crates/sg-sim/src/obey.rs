@@ -136,9 +136,7 @@ fn jobs(u: &Unit) -> usize {
 fn casters(w: &World, rules: &Rules, ids: &[UnitId], ability: Ability, target: Target) -> Vec<UnitId> {
     let mut able: Vec<UnitId> =
         ids.iter().copied().filter(|id| w.units.get(*id).is_some_and(|u| sense::has_ability(rules, u, ability))).collect();
-    let state = |id: &UnitId| {
-        w.units.get(*id).is_some_and(|u| if ability == Ability::Pack { u.rig.packed } else { u.set })
-    };
+    let state = |id: &UnitId| w.units.get(*id).is_some_and(|u| if ability == Ability::Pack { u.rig.packed } else { u.set });
     match ability {
         // A mixed group: first all the same, only then back.
         Ability::Set | Ability::Pack => {
@@ -170,16 +168,20 @@ fn put(w: &mut World, rules: &Rules, id: UnitId, order: Order, queue: bool) {
     let steps = w.units.get(id).map(|u| sense::steps(w, rules, u, order, queue)).unwrap_or_default();
     let still = |o: &Order| if let Order::Harvest(f) = o { w.fields.get(*f).is_some_and(|f| f.left > 0) } else { false };
     let Some(u) = w.units.get_mut(id) else { return };
-    // Puff, Overtime, Tide: in passing, the way goes on afterwards.
-    if let Order::Cast(a, Target::None) = order
+    // A trick in passing: the way or the fight goes on afterwards. Only who settles or packs up means to stay.
+    if let Order::Cast(a, _) = order
         && !matches!(a, Ability::Set | Ability::Pack)
         && !queue
     {
-        if u.orders.first() != Some(&order) {
-            u.orders.insert(0, order);
-            u.orders.truncate(MOST_ORDERS);
-            u.go = Go::Stay;
+        if u.orders.first() == Some(&order) {
+            return;
         }
+        if matches!(u.orders.first(), Some(Order::Cast(..))) {
+            u.orders.remove(0);
+        }
+        u.orders.insert(0, order);
+        u.orders.truncate(MOST_ORDERS);
+        u.go = Go::Stay;
         return;
     }
     // Who is taken from the salt for a job goes back to it.

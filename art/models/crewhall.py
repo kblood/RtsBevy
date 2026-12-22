@@ -69,9 +69,11 @@ for b, y in (('axle_f', -1.55), ('axle_b', 1.6)):
 m.span('root', (-.55, -2.1, .42), (.55, 2.2, .74), DARK, metal=True)
 # wagon: orange box, cream belt, barrel roof with hoops
 m.span('body', (-.95, -2.1, .74), (.95, 2.2, 1.55), ORANGE); m.span('body', (-.93, -2.08, 1.55), (.93, 2.18, 2.62), CREAM)
-m.prism('body', arch(1.08, .5, 2.6, 6), -2.3, 2.4, CREAM)
-for y in (-2.36, 2.3): m.prism('body', arch(1.14, .56, 2.56, 6), y, y + .16, ORANGE)
-m.span('body', (-.4, .98, 3.02), (.42, 1.62, 3.13), ORANGE)                                                  # a patch on the roof
+m.prism('lamp', arch(1.08, .5, 2.6, 6), -2.3, 2.4, CREAM)        # the roof rides on `lamp`, so that it can come off
+m.prism('lamp', arch(1.12, .54, 2.6, 6), .5, 1.75, TEAM)
+m.span('body', (-.88, -2.0, 2.6), (.88, 2.1, 2.64), BLACK)      # what one sees when the roof is gone
+for y, a in ((-1.2, 25), (.2, -18), (1.3, 32)): m.box('body', (0, y, 2.68), (1.7, .22, .12), WOOD, rot=rz(a))
+for y in (-2.36, 2.3): m.prism('lamp', arch(1.14, .56, 2.56, 6), y, y + .16, ORANGE)
 # face of the wagon: door with a cloth, headlamps, bumper
 m.span('body', (-.42, -2.16, .9), (.42, -2.08, 2.45), DARK); m.span('body', (-.34, -2.2, 1.55), (.34, -2.14, 2.4), WARM, glow=2)
 m.span('body', (-.36, -2.23, .92), (.36, -2.15, 1.6), TEAM)
@@ -133,21 +135,28 @@ def fold(o):             # o(part): 0 packed .. 1 open
             'pot': size(max(.02, o('pot'))) * move(1.45 * (1 - o('pot')), .5 * (1 - o('pot')), .55 * (1 - o('pot'))), 'steps': rx(152 * (1 - o('steps'))), 'bell': size(max(o('pipe'), .02)), 'body': move(0, 0, .06 * (1 - o('steps')))}
 OPEN = lambda p: 1.0
 def idle(t):
-    return merge(fold(OPEN), {'awn': ry(1.6 * wave(t)), 'poles': ry(-1.6 * wave(t)), 'boot': rz(3 * wave(t)), 'bell': rx(5 * wave(t)), 'puff1': puff(t, 1.0, .8), 'lamp': rx(6 * wave(t))})
+    return merge(fold(OPEN), {'awn': ry(1.6 * wave(t)), 'poles': ry(-1.6 * wave(t)), 'boot': rz(3 * wave(t)), 'bell': rx(5 * wave(t)), 'puff1': puff(t, 1.0, .8)})
 def work(t):
     tap = max(0, wave(t, 0, 2)); j = abs(wave(t, 0, 2))
     return merge(fold(OPEN), {'boot': ry(-24 * tap) * move(-.04 * tap, 0, .1 * tap), 'body': move(0, 0, .05 * j) , 'awn': ry(-3 * j), 'poles': ry(3 * j), 'bell': rx(38 * wave(t, 0, 2)), 'puff1': puff(t, 1.3, 1.1),
-                              'puff2': puff((t + .5) % 1, 1.3, 1.1) if t not in (0.0, 1.0) else puff(.5, 1.3, 1.1), 'pipe': size(1 + .06 * j, 1 + .06 * j, 1 - .05 * j), 'lamp': rx(12 * wave(t, 0, 2)), 'pot': rx(4 * wave(t, 0, 4)) * ry(5 * wave(t, 0, 2)) * size(1, 1, 1 + .05 * j)})
+                              'puff2': puff((t + .5) % 1, 1.3, 1.1) if t not in (0.0, 1.0) else puff(.5, 1.3, 1.1), 'pipe': size(1 + .06 * j, 1 + .06 * j, 1 - .05 * j), 'pot': rx(4 * wave(t, 0, 4)) * ry(5 * wave(t, 0, 2)) * size(1, 1, 1 + .05 * j)})
 KEY = {'steps': (.02, .22), 'drawer': (.12, .42), 'rack': (.4, .58), 'awn': (.25, .62), 'poles': (.5, .72), 'table': (.58, .82), 'pot': (.48, .68), 'boot': (.62, .9), 'pipe': (.75, .95)}
 def build(t): return merge(fold(lambda p: ramp(t, *KEY[p])), {'boot': rx(-7 * bump(t, .84, .91, 1.0))})
 def walk(t):
     p = fold(lambda p: 0.0); w = {'axle_f': rx(-360 * t), 'axle_b': rx(-360 * t), 'body': move(0, 0, .025 * wave(t, 0, 2)) * ry(1.3 * wave(t)) * rx(.6 * wave(t, 0, 2)), 'bell': rx(9 * wave(t))}
     return merge(p, w)
+def drop(p, bone, mid, target, rot, k, arc=.5):
+    """A part breaks off: at k = 1 its rest point `mid` lies at `target` (model space) and it is turned by `rot`."""
+    h, _, par = m.bones[bone]; h = Vector(h); a = p.get(bone, Pose()); d = m.deltas(p, par)[par]; q = d.to_quaternion().inverted() @ rot.q
+    to = d.inverted() @ Vector(target) - h - q @ Vector([x * s for x, s in zip(Vector(mid) - h, a.s)])
+    p[bone] = Pose(a.q.slerp(q, k), a.loc.lerp(to, k) + Vector((0, 0, arc * 4 * k * (1 - k))), a.s)
+    return p
 def death(t):
     f = bounce(t, .05, .4); g = ramp(t, .1, .55); b = bounce(t, .12, .62)
-    return merge(fold(OPEN), {'body': move(0, 0, -.42 * f) * ry(-13 * f) * rx(7 * f) * size(1, 1, 1 - .14 * f), 'awn': ry(36 * bounce(t, .05, .5)) , 'poles': ry(-70 * g), 'table': size(1, 1, 1 - .5 * g) * ry(9 * g),
-        'drawer': ry(-14 * g) * move(-.1 * g, 0, -.2 * g), 'rack': size(1, 1, 1 - .6 * g) * ry(14 * g), 'boot': move(1.55 * g, -1.0 * g, -2.35 * b + .5 * bump(t, .1, .3, .6)) * ry(82 * b) * rz(-30 * g),
+    p = merge(fold(OPEN), {'body': move(0, 0, -.42 * f) * ry(9 * f) * rx(7 * f) * size(1, 1, 1 - .30 * f), 'awn': ry(36 * bounce(t, .05, .5)) , 'poles': ry(-70 * g), 'table': size(1, 1, 1 - .5 * g) * ry(9 * g),
+        'drawer': ry(-14 * g) * move(-.1 * g, 0, -.2 * g) * size(1, 1, 1 - .5 * g), 'rack': size(1, 1, 1 - .6 * g) * ry(14 * g), 'boot': move(1.55 * g, -1.0 * g, -2.35 * b + .5 * bump(t, .1, .3, .6)) * ry(82 * b) * rz(-30 * g),
         'pipe': rx(48 * f) * ry(-20 * f), 'pot': move(-.1 * g, -.15 * g, .3 * bump(t, .2, .35, .5)) * ry(-80 * g) * move(0, 0, .28 * g), 'steps': rx(-20 * g), 'bell': move(.2 * g, -.1 * g, -1.7 * bounce(t, .1, .5)) * ry(80 * g), 'axle_f': rz(24 * f) * ry(-12 * f) * move(-.2 * f, -.3 * f), 'axle_b': rz(-16 * f),
         'dust': size(.3 + 1.0 * ramp(t, .25, .8)) * size(1, 1, max(.001, 1.2 * bump(t, .25, .45, .95))) if .25 < t < .95 else size(0)})
+    return drop(p, 'lamp', (0, .05, 2.6), (-1.95, .25, 1.0), rz(17) * ry(-40), bounce(t, .15, .62), .7)
 m.clip('idle', 3.2, idle); m.clip('work', 1.8, work); m.clip('build', 3.0, build); m.clip('death', 1.5, death); m.clip('walk', 1.5, walk, speed=2 * pi * .46 / 1.5)
 m.done()

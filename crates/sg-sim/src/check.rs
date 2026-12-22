@@ -75,7 +75,8 @@ impl Watch {
         self.spots.retain(|id, _| w.units.get(*id).is_some());
         for (id, u) in w.units.iter() {
             let row = self.spots.entry(id).or_insert((u.at, w.tick));
-            let goes = matches!(u.order(), Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_)));
+            let goes =
+                matches!(u.order(), Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_)));
             let busy = u.fight.target.is_some() || !u.ails.is_empty() || u.inside.is_some() || rules.kind(u.kind).size.is_some();
             // Whoever builds, digs or burns stands with good reason.
             let works = u.harvest.working || u.harvest.until > w.tick || matches!(u.clip, Clip::Work | Clip::Special);
@@ -150,7 +151,10 @@ fn lasting(w: &World, rules: &Rules, id: UnitId, u: &Unit, now: &mut BTreeSet<(&
     say("dead cargo", u.cargo.iter().any(|c| dead(*c)));
     say("dead target", u.fight.target.is_some_and(dead));
     say("dead fusing", u.vit.fusing.as_ref().is_some_and(|f| f.1.iter().any(|p| dead(*p))));
-    say("dead order", matches!(u.order(), Some(Order::Attack(t) | Order::Follow(t) | Order::Board(t) | Order::Mend(t) | Order::Help(t)) if dead(*t)));
+    say(
+        "dead order",
+        matches!(u.order(), Some(Order::Attack(t) | Order::Follow(t) | Order::Board(t) | Order::Mend(t) | Order::Help(t)) if dead(*t)),
+    );
     say("dead swallowed", u.brine.swallowed.is_some_and(|s| dead(s.0)));
     if let Some(host) = u.inside {
         let known = w.units.get(host).is_some_and(|h| {

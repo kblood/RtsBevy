@@ -2,7 +2,7 @@
 
 use crate::atlas::{Atlas, class_of};
 use crate::body::is_house;
-use crate::ground::{Ground, way_out};
+use crate::ground::{Footing, way_out};
 use sg_contract::*;
 
 /// So near one can climb in.
@@ -162,7 +162,7 @@ pub fn place_for(w: &World, atlas: &mut Atlas, k: &Kind, radius: i32, at: Pos, d
     }
     let class = class_of(radius);
     atlas.need(k.moves, class);
-    let g = Ground::of(atlas, k.moves, class, radius)?;
+    let g = Footing::of(atlas, k.moves, class, radius)?;
     let others: Vec<(Pos, i32)> =
         w.around(at, 6 * ONE).into_iter().filter_map(|id| w.units.get(id)).filter(|u| u.here()).map(|u| (u.at, u.radius)).collect();
     let empty = |p: Pos| {

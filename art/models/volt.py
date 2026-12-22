@@ -159,7 +159,7 @@ def death(t):
     # the neck: first stiff, then it falls to the ground in front, belly up
     p.update({'n1': rz(-a * .6 * (1 - k)) * rx(track(t, (0, 0), (.12, 20), (.3, 14), (.60, -56), (.68, -66), (.76, -56), (1, -56))), 'n2': rx(track(t, (0, 0), (.12, 12), (.62, -56), (1, -56))) * ry(10 * jolt),
               'head': rx(track(t, (0, 0), (.14, -16), (.6, 100), (1, 100))) * ry(-74 * k + 8 * jolt), 'jaw': rx(track(t, (0, 5), (.1, 34), (.6, 14), (.75, 30), (1, 30)))})
-    p.update(pair('barb', lambda s: rz(-s * 30 * k) * rx(20 * jolt - 46 * k))); p.update(pair('tip', lambda s: rx(30 * jolt - 40 * k)))
+    p.update(pair('barb', lambda s: rz(-s * 30 * k) * rx(20 * jolt - 46 * k))); p.update(pair('tip', lambda s: rx(30 * jolt - 40 * k) * size(1 - .7 * ramp(t, .6, .9))))       # the lamps go out
     p.update(pair('gill', lambda s: rz(s * 20 * k))); p.update(lids(track(t, (0, 0), (.4, 0), (.62, .95), (1, .95)))); p['lid_l'] = rx(-55 * k)
     z = bump(t, .02, .1, .24) + bump(t, .68, .72, .78)
     if z > .05: p['zap'] = size(1.1, 1, z)

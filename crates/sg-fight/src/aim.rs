@@ -54,9 +54,10 @@ pub fn able(w: &World, u: &Unit) -> bool {
 pub fn stand<'w>(w: &'w World, rules: &Rules, u: &'w Unit) -> Option<&'w Unit> {
     match u.inside {
         None => Some(u),
-        Some(c) => w.units.get(c).filter(|c| {
-            c.here() && c.player == u.player && rules.kind(c.kind).open_hatches && !c.has(Affliction::Stunned, w.tick)
-        }),
+        Some(c) => w
+            .units
+            .get(c)
+            .filter(|c| c.here() && c.player == u.player && rules.kind(c.kind).open_hatches && !c.has(Affliction::Stunned, w.tick)),
     }
 }
 
@@ -159,7 +160,7 @@ pub fn find(w: &World, rules: &Rules, id: UnitId, u: &Unit, arms: &[Arm], wish: 
         }
         let k = rules.kind(b.kind);
         let mut score = far;
-        if !armed(w, rules, b, mine_high) || !b.finished() || b.rig.packed {
+        if k.worker || !armed(w, rules, b, mine_high) || !b.finished() || b.rig.packed {
             score += if k.size.is_some() { BUILDING } else { UNARMED };
         }
         if !reached {

@@ -1,5 +1,6 @@
 //! The program's parts: one line for each picture crate. The coordinator owns this file.
 
+pub mod hands;
 pub mod play;
 
 use bevy::{app::PluginGroupBuilder, audio::AudioPlugin, audio::AudioSource, prelude::*};
@@ -31,6 +32,7 @@ pub fn add_game(app: &mut App, assets: &Path) {
     app.insert_resource(ClearColor(Color::BLACK)).insert_resource(sg_view::Game::new(assets));
     app.add_plugins(sg_view::ViewPlugin);
     app.add_plugins(sg_terrain::TerrainPlugin);
+    app.add_plugins(sg_life::LifePlugin);
     app.add_plugins(sg_figures::FiguresPlugin);
     app.add_plugins(sg_effects::EffectsPlugin);
     app.add_plugins(sg_control::ControlPlugin);

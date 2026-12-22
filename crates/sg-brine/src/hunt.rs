@@ -44,16 +44,6 @@ pub fn fallen(w: &mut World, rules: &Rules, b: &Beasts, out: &mut Vec<Event>) {
         // Shot on the way it bursts, too, but only half as hard: shoot early.
         burst(w, rules, id, 50, out);
     }
-    // `fight` may have thought of another way in the meantime; in the air there is none.
-    for id in all_of(w, b.courser) {
-        if let Some(u) = w.units.get_mut(id)
-            && let Some((_, until)) = u.brine.leaping
-            && let Some(land) = u.brine.leap_to
-            && until > w.tick
-        {
-            u.go = Go::Flung(land, LEAP_SPEED);
-        }
-    }
 }
 
 /// Is there something to burst at? On the way of a plain Move it rolls past everybody.
@@ -118,8 +108,6 @@ fn courser(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     u.face = way(u.at, land);
     u.aim = u.face;
     u.go = Go::Flung(land, LEAP_SPEED);
-    u.fight.blow = None;
-    u.brine.leap_to = Some(land);
     u.brine.leaping = Some((whom, now + ticks));
     u.brine.leap_ready = now + LEAP_RESTS;
     u.busy_until = now + ticks;
@@ -153,9 +141,7 @@ fn landing(w: &World, rules: &Rules, u: &Unit, whom: UnitId) -> Option<Pos> {
     let side = Pos { x: v.at.x - d.y, y: v.at.y + d.x };
     let other = Pos { x: v.at.x + d.y, y: v.at.y - d.x };
     let places = [beyond(u.at, v.at, far), v.at.toward(side, far), v.at.toward(other, far), beyond(u.at, v.at, -far)];
-    places
-        .into_iter()
-        .find(|p| w.map.open_to(p.tile(), Moves::Swims) && w.map[p.tile()].level == here && clear(&w.map, u.at, *p, here))
+    places.into_iter().find(|p| w.map.open_to(p.tile(), Moves::Swims) && w.map[p.tile()].level == here && clear(&w.map, u.at, *p, here))
 }
 /// Over heads, salt and houses, but not up a cliff and not over rock.
 fn clear(map: &Map, from: Pos, to: Pos, level: u8) -> bool {
@@ -170,7 +156,6 @@ fn landed(w: &mut World, rules: &Rules, id: UnitId, whom: UnitId, out: &mut Vec<
     let there = w.units.get(whom).is_some_and(Unit::here);
     let Some(u) = w.units.get_mut(id) else { return };
     u.brine.leaping = None;
-    u.brine.leap_to = None;
     u.go = Go::Stay;
     if !there {
         return;

@@ -1,7 +1,7 @@
 //! Plays without a window and takes pictures, for the farm: a fixed 30 frames a second of game time, as fast as the card draws.
 //! Each picture looks at something worth seeing, and every seat has a computer. More arguments than main.rs knows of:
 //! `--shots whole,base,fight,unit:mule,row:0-9,at:24:20:18:0.3:0.9` what to look at in turn (see [`Look`]; without it by level),
-//! `--skip <seconds>` plays so long without drawing first, `--people rig,brine` and `--skill calm|even|sharp` for the seats in order,
+//! `--skip <seconds>` plays so long without drawing first, `--peoples rig,brine` and `--skills calm,sharp` for the seats in order,
 //! `--coarse` long steps between two pictures and small ones only just before each: for computers without a graphics card.
 //! `--title` stays on the start screen; `--hands "<script>"` lets scripted hands play the first seat with mouse and keys (see
 //! `hands.rs`), which also take pictures of their own and move the camera; with `--skip` a computer builds the base they find.
@@ -22,7 +22,8 @@ use bevy::{
     time::TimeUpdateStrategy,
 };
 use look::{Look, base, looks_named, looks_of, rows, stand};
-use sg_contract::{HZ, People, Setup, Skill, UnitId, Unit};
+use sg_contract::{HZ, People, Setup, Skill, Unit, UnitId};
+use sg_sim::check::Watch;
 use sg_view::{Eye, Game, Mode, Rig, Screen, Show, StartGame};
 use std::{
     collections::BTreeMap,
@@ -53,6 +54,8 @@ struct Run {
     step: f32,
     coarse: bool,
     taken: u32,
+    /// Which picture the camera stands for. It stays until the last one is safely taken.
+    aimed: u32,
     skip: u32,
     looks: Vec<Look>,
     names: Vec<String>,
@@ -70,6 +73,9 @@ struct Run {
     title: bool,
     /// Nothing more to look at: ends before its time.
     done: bool,
+    /// What must always be true and wasn't: by sort, how often, when first, what.
+    watch: Watch,
+    broken: BTreeMap<String, (u32, u32, String)>,
 }
 const FRAMES: f32 = 30.0;
 /// With `--coarse`: one frame far from a picture, one near it, and how near that is. In seconds.
@@ -95,7 +101,7 @@ impl Plugin for PlayPlugin {
         let script = value("--hands");
         let skip = value("--skip").and_then(|s| s.parse().ok()).unwrap_or(0);
         let mut start = self.start.clone();
-        seats(&mut start.0, value("--people"), value("--skill"), script.is_some() && skip == 0);
+        seats(&mut start.0, value("--peoples"), value("--skills"), script.is_some() && skip == 0);
         if let Some(script) = script {
             app.insert_resource(Hands::new(script, self.out.clone())).add_plugins(HandsPlugin);
         }
@@ -111,6 +117,7 @@ impl Plugin for PlayPlugin {
                 step: 1.0 / FRAMES,
                 coarse: args.iter().any(|a| a == "--coarse"),
                 taken: 0,
+                aimed: 0,
                 skip,
                 looks,
                 names: Vec::new(),
@@ -123,6 +130,8 @@ impl Plugin for PlayPlugin {
                 ending: 0,
                 title: args.iter().any(|a| a == "--title"),
                 done: false,
+                watch: Watch::default(),
+                broken: BTreeMap::new(),
             })
             .add_systems(Update, run.before(Show::Sim))
             // After sg-control, which keeps the camera within what a player may do.
@@ -131,19 +140,23 @@ impl Plugin for PlayPlugin {
 }
 
 /// Who plays. Where nobody builds (`arena`, `showcase`) the level itself says who does what.
-fn seats(setup: &mut Setup, people: Option<&String>, skill: Option<&String>, person: bool) {
-    let skill = match skill.map(String::as_str) {
-        Some("calm") => Skill::Calm,
-        Some("sharp") => Skill::Sharp,
-        _ => Skill::Even,
-    };
+fn seats(setup: &mut Setup, people: Option<&String>, skills: Option<&String>, person: bool) {
+    let skills: Vec<Skill> = skills
+        .into_iter()
+        .flat_map(|s| s.split(','))
+        .map(|s| match s.trim() {
+            "calm" => Skill::Calm,
+            "sharp" => Skill::Sharp,
+            _ => Skill::Even,
+        })
+        .collect();
     for (nr, word) in people.into_iter().flat_map(|p| p.split(',')).enumerate() {
         let people = match word.trim() {
             "rig" => People::Rig,
             "brine" => People::Brine,
             "vit" => People::Vit,
             _ => {
-                eprintln!("--people: don't know {word:?}");
+                eprintln!("--peoples: don't know {word:?}");
                 continue;
             }
         };
@@ -153,6 +166,7 @@ fn seats(setup: &mut Setup, people: Option<&String>, skill: Option<&String>, per
     }
     if !to_look_at(&setup.level) {
         for (nr, seat) in setup.seats.iter_mut().enumerate() {
+            let skill = skills.get(nr).or(skills.last()).copied().unwrap_or_default();
             seat.computer = (nr > 0 || !person).then_some(skill);
         }
     }
@@ -189,6 +203,7 @@ fn run(
     if since == 1 && !run.title {
         begin(run, &mut game, hands.is_some());
     }
+    look_after(run, &game);
     if let Some(hands) = &mut hands
         && !hands.go
     {
@@ -203,6 +218,9 @@ fn run(
         run.times.push(now.duration_since(last).as_secs_f32() * 1000.0);
     }
     run.busy = run.busy.saturating_sub(1);
+    if run.busy == 0 && run.aimed != run.taken {
+        (run.aimed, run.whom) = (run.taken, None);
+    }
 
     run.clock += run.step;
     let next = (run.taken + 1) as f32 * run.every;
@@ -214,8 +232,9 @@ fn run(
     {
         let look = run.look();
         run.taken += 1;
-        run.names.push(caption(run, &game, &look));
-        (run.busy, run.whom) = (AFTER_SHOT, None);
+        let caption = caption(run, &game, &look);
+        run.names.push(caption);
+        run.busy = AFTER_SHOT;
         let file = run.out.join(format!("{:02}.png", run.taken));
         commands.spawn(Screenshot::image(image.clone())).observe(save_to_disk(file));
     }
@@ -245,7 +264,7 @@ fn run(
             run.names.extend(hands.shots.iter().cloned());
         }
         let notes = hands.as_ref().map(|h| h.notes.clone()).unwrap_or_default();
-        let fine = report(run, &game, &screen, adapter.as_deref(), &notes) && run.taken > 0;
+        let fine = report(run, &game, &screen, adapter.as_deref(), &notes) && (run.taken > 0 || run.done);
         exit.write(if fine { AppExit::Success } else { AppExit::error() });
     }
 }
@@ -254,9 +273,9 @@ fn run(
 fn begin(run: &mut Run, game: &mut Game, hands: bool) {
     while game.sim.tick < run.skip * HZ && game.sim.over.is_none() {
         let before = Instant::now();
-        let game = &mut *game;
         sg_sim::step(&mut game.sim, &game.rules);
         run.ticks.push(before.elapsed().as_secs_f32() * 1000.0);
+        look_after(run, game);
     }
     if hands {
         // The computer built the base for the hands; from now on they play.
@@ -268,6 +287,14 @@ fn begin(run: &mut Run, game: &mut Game, hands: bool) {
     if run.skip > 0 {
         // Whoever draws has missed all that; this lets them begin anew.
         game.round += 1;
+    }
+}
+
+/// Is the world still sound? `Watch` itself passes over most ticks.
+fn look_after(run: &mut Run, game: &Game) {
+    for fault in run.watch.look(&game.sim, &game.rules) {
+        let sort = fault.split(':').next().unwrap_or_default().to_owned();
+        run.broken.entry(sort).or_insert((0, game.sim.tick, fault)).0 += 1;
     }
 }
 
@@ -301,9 +328,10 @@ fn report(run: &mut Run, game: &Game, screen: &Screen, adapter: Option<&RenderAd
         })
         .collect();
     let (errors, warnings) = (listen::heard(Level::ERROR), listen::heard(Level::WARN));
+    let broken: Vec<String> = run.broken.values().map(|(times, tick, what)| format!("{times}x, first at tick {tick}: {what}")).collect();
     let report = serde_json::json!({
-        "schema": "rts-bevy.smoke.v1", "pass": run.taken > 0 && errors.is_empty(), "pictures": run.names, "notes": notes,
-        "errors": errors, "warnings": warnings,
+        "schema": "rts-bevy.smoke.v1", "pass": (run.taken > 0 || run.done) && errors.is_empty() && run.broken.is_empty(), "pictures": run.names, "notes": notes,
+        "errors": errors, "warnings": warnings, "broken": broken,
         "level": game.level, "seed": sim.seed, "tick": sim.tick, "print": format!("{:016x}", sg_sim::print_of(sim)), "over": sim.over,
         "units": sim.units.len(), "wrecks": sim.wrecks.len(), "shots": sim.shots.len(), "players": players,
         "adapter": adapter.map(|a| a.name.clone()), "backend": adapter.map(|a| format!("{:?}", a.backend)),
@@ -322,11 +350,11 @@ fn spread(times: &mut [f32]) -> serde_json::Value {
 
 impl Run {
     fn look(&self) -> Look {
-        self.looks.get(self.taken as usize % self.looks.len().max(1)).cloned().unwrap_or(Look::Whole)
+        self.looks.get(self.aimed as usize % self.looks.len().max(1)).cloned().unwrap_or(Look::Whole)
     }
     /// How often the same look was taken before.
     fn again(&self, look: &Look) -> usize {
-        (0..self.taken as usize).filter(|i| self.looks.get(i % self.looks.len().max(1)) == Some(look)).count()
+        (0..self.aimed as usize).filter(|i| self.looks.get(i % self.looks.len().max(1)) == Some(look)).count()
     }
 }
 
@@ -346,7 +374,8 @@ fn aim(
         game.all_seeing = true;
     }
     let look = run.look();
-    if matches!(look, Look::Row(n) if n > 0 && n >= rows(&game).len()) {
+    let rows_only = || run.looks.iter().all(|l| matches!(l, Look::Whole | Look::Row(_)));
+    if matches!(look, Look::Row(n) if n > 0 && n >= rows(&game).len()) || run.aimed as usize >= run.looks.len() && rows_only() {
         run.done = true;
     }
     let nr = run.again(&look);

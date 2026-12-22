@@ -2,11 +2,14 @@
 
 use crate::atlas::{Atlas, DIRS, FAR, Key};
 use crate::body::{Body, Mood, is_house};
-use crate::ground::{Ground, way_out};
+use crate::ground::{Footing, way_out};
 use sg_contract::*;
 
-/// New fields a tick. Who has to wait goes on to its last corner, or straight.
-const NEW_FIELDS: usize = 4;
+/// New fields a tick, at least 1 and at most 4: as many as make this number of tiles. Who has to wait goes on to its last corner, or
+/// straight.
+const NEW_TILES: usize = 24_000;
+/// Goals in the same square of so many tiles share a field until they are near: a group in rows has a goal for each of them.
+const SHARED: u8 = 8;
 /// Everybody looks for the next corner at least every so many ticks.
 const THINK: u32 = 4;
 /// So far one looks for a straight way.
@@ -46,9 +49,7 @@ pub fn plan(w: &World, rules: &Rules, atlas: &mut Atlas, all: &mut [Body]) {
         let b = &mut all[i];
         let changed = !same(b.walk.of, b.go);
         if changed {
-            let old = std::mem::take(&mut b.walk);
-            let WalkPart { mark, side, slips, place, stood, next_out, speed, .. } = old;
-            b.walk = WalkPart { of: b.go, best: i32::MAX, way: b.at, mark, side, slips, place, stood, next_out, speed, ..WalkPart::default() };
+            (b.walk.stuck, b.walk.best, b.walk.there) = (0, i32::MAX, false);
         }
         b.walk.of = b.go;
         if !b.air && !atlas.is_open(b.at.tile(), b.moves) && !matches!(b.go, Go::Flung(..)) {
@@ -67,6 +68,13 @@ pub fn plan(w: &World, rules: &Rules, atlas: &mut Atlas, all: &mut [Body]) {
             continue;
         };
         if goal.left <= 0 {
+            if let Go::To(p, near) = b.go
+                && near < TOUCH
+                && (b.air || b.footing(atlas).is_some_and(|g| g.free(b.at.tile(), p)))
+            {
+                // Exactly there: a wagon unfolds on its tiles.
+                b.at = p;
+            }
             b.arrive(goal.pos);
             continue;
         }
@@ -77,6 +85,12 @@ pub fn plan(w: &World, rules: &Rules, atlas: &mut Atlas, all: &mut [Body]) {
             continue;
         }
         b.walk.there = false;
+        // No way through the crowd, and near enough for an order like "go there".
+        let near = [(3 * HZ, 4), (10 * HZ, 8)].iter().any(|(t, n)| b.walk.stuck > *t && goal.left < n * ONE);
+        if b.easy && near && matches!(b.go, Go::To(..)) {
+            b.arrive(goal.pos);
+            continue;
+        }
         if b.pace == 0 {
             continue;
         }
@@ -90,12 +104,13 @@ pub fn plan(w: &World, rules: &Rules, atlas: &mut Atlas, all: &mut [Body]) {
             waiting.push(i);
         }
     }
+    let most = (NEW_TILES / w.map.cells.len().max(1)).clamp(1, 4);
     let mut new = 0;
     for i in waiting {
         let b = &mut all[i];
         let k = key(b);
         if allowed.binary_search(&k).is_err() {
-            if new >= NEW_FIELDS {
+            if new >= most {
                 // The last corner is better than running at the wall and back.
                 if b.at.dist(b.walk.way) < ONE / 4 {
                     b.walk.way = b.walk.tile.middle();
@@ -109,7 +124,7 @@ pub fn plan(w: &World, rules: &Rules, atlas: &mut Atlas, all: &mut [Body]) {
         }
         b.walk.ready = version;
         let field = atlas.field(k);
-        if let Some(g) = b.ground(atlas) {
+        if let Some(g) = b.footing(atlas) {
             corner(&g, atlas.far(field), w.map.wide, b);
         }
     }
@@ -171,16 +186,18 @@ fn goal_of(w: &World, rules: &Rules, b: &Body) -> Option<Goal> {
 
 /// Finds the tile to go to and, in sight, the straight way. True: it needs a field.
 fn look(w: &World, atlas: &Atlas, b: &mut Body, goal: &Goal, version: u32) -> bool {
-    let Some(g) = b.ground(atlas) else { return false };
+    let Some(g) = b.footing(atlas) else { return false };
     let hunts = matches!(b.go, Go::Near(..)) && goal.size == (0, 0);
-    let fresh = b.walk.looked != version || b.walk.asked != goal.asked;
+    // Near the shared goal: now to its own.
+    let part = b.walk.shared && b.at.dist(b.walk.tile.middle()) < 5 * ONE;
+    let fresh = part || b.walk.looked != version || b.walk.asked != goal.asked;
     if fresh {
         (b.walk.looked, b.walk.asked) = (version, goal.asked);
         let home = match g.net.label(b.at.tile()) {
             0 => g.net.nearest(0, b.at, 3).map_or(0, |t| g.net.label(t)),
             l => l,
         };
-        let (tile, size, short) = if g.net.label(goal.asked) == home && goal.size == (0, 0) {
+        let (mut tile, size, short) = if g.net.label(goal.asked) == home && goal.size == (0, 0) {
             (goal.asked, (0, 0), false)
         } else if goal.size != (0, 0) && atlas.rim_has(b.moves, b.class, goal.asked, goal.size, home) {
             (goal.asked, goal.size, false)
@@ -188,6 +205,21 @@ fn look(w: &World, atlas: &Atlas, b: &mut Body, goal: &Goal, version: u32) -> bo
             let most = i32::from(w.map.wide.max(w.map.high));
             (g.net.nearest(home, goal.pos, most).unwrap_or(b.at.tile()), (0, 0), true)
         };
+        let square = |v: u8| (v / SHARED * SHARED).saturating_add(SHARED / 2);
+        let one = Tile::new(square(tile.x), square(tile.y));
+        b.walk.shared = !part
+            && !short
+            && size == (0, 0)
+            && g.net.label(one) == home
+            && b.at.dist(one.middle()) > 6 * ONE
+            && g.line(one.middle(), tile.middle(), None);
+        if b.walk.shared {
+            tile = one;
+        }
+        if (tile, size) != (b.walk.tile, b.walk.size) {
+            // The leave was for another field.
+            (b.walk.ready, b.walk.best, b.walk.way) = (0, i32::MAX, b.at);
+        }
         (b.walk.tile, b.walk.size, b.walk.short) = (tile, size, short);
     }
     if !fresh && !b.walk.direct && b.at.dist(b.walk.way) > ONE / 3 && !(w.tick + b.id.0).is_multiple_of(THINK) {
@@ -236,7 +268,7 @@ fn look(w: &World, atlas: &Atlas, b: &mut Body, goal: &Goal, version: u32) -> bo
 }
 
 /// The farthest place on the way that it can go to straight.
-fn corner(g: &Ground, far: &[u16], wide: u8, b: &mut Body) {
+fn corner(g: &Footing, far: &[u16], wide: u8, b: &mut Body) {
     let nr = |t: Tile| usize::from(t.y) * usize::from(wide) + usize::from(t.x);
     let at = |t: Tile| far.get(nr(t)).copied().unwrap_or(FAR);
     let mut t = b.at.tile();
@@ -297,10 +329,10 @@ fn corner(g: &Ground, far: &[u16], wide: u8, b: &mut Body) {
 
 /// Built over, just made, or thrown into a wall: straight to the nearest free place.
 fn leave_wall(atlas: &Atlas, b: &mut Body) {
-    let Some(g) = b.ground(atlas) else { return };
+    let Some(g) = b.footing(atlas) else { return };
     let goal = if let Go::To(p, _) = b.go { Some(p) } else { None };
     let out = way_out(atlas, &g, b.moves, b.at, goal, |_| true).or_else(|| {
-        let small = Ground { net: g.small, class: 0, ..g };
+        let small = Footing { net: g.small, class: 0, ..g };
         way_out(atlas, &small, b.moves, b.at, goal, |_| true)
     });
     if let Some(p) = out {

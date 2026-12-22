@@ -48,7 +48,8 @@ pub fn look(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId) {
     let most = if people == People::Rig { AT_CRYSTAL + 1 } else { AT_CRYSTAL };
     // Back to where it was, if there is room; else the best one at this base.
     let old = u.harvest.field.filter(|f| {
-        w.fields.get(*f).is_some_and(|x| x.good == Good::Salt && x.left > 0 && x.middle().dist(home) <= HOME_LAND) && board.others(u, *f) < AT_CRYSTAL
+        w.fields.get(*f).is_some_and(|x| x.good == Good::Salt && x.left > 0 && x.middle().dist(home) <= HOME_LAND)
+            && board.others(u, *f) < AT_CRYSTAL
     });
     if let Some(f) = old.or_else(|| board.next(w, id, Some(home), HOME_LAND, most)) {
         return go_to_field(w, board, id, f);
@@ -64,7 +65,11 @@ pub fn look(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId) {
 fn spare(w: &World, rules: &Rules, id: UnitId) -> bool {
     let Some(me) = w.units.get(id) else { return false };
     w.units.iter().any(|(o, u)| {
-        o != id && u.kind == me.kind && u.player == me.player && u.gone.is_none() && !matches!(u.order(), Some(Order::Harvest(_) | Order::Build(..)))
+        o != id
+            && u.kind == me.kind
+            && u.player == me.player
+            && u.gone.is_none()
+            && !matches!(u.order(), Some(Order::Harvest(_) | Order::Build(..)))
             && rules.kind(u.kind).worker
     })
 }

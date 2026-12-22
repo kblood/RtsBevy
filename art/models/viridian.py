@@ -213,9 +213,12 @@ m.clip('attack_a', 1.0, pour)
 m.attack('attack_a', 'Heavy light', 'projectile', .50, 6.0, LEAF, damage='magic', radius=.8, effect='slow', bone='can', at=(-.36, -1.12, 1.06), about='A gush of green light that sticks to enemies and makes them slow.')
 m.clip('special', 1.5, bless)
 m.attack('special', 'Watering', 'area', [.68, .90, 1.12], 5.0, LEAF, damage='magic', radius=4.0, effect='heal', bone='crown', at=tuple(CC), about='The tree opens and its light mends all friends around.')
-def die(t):
-    p = merge(idle(0), {'root': rx(12 * ramp(t, 0, .18)), 'chest': rx(14 * ramp(t, 0, .18)), 'arm_l': ry(-40 * ramp(t, 0, .18)), 'arm_r': ry(40 * ramp(t, 0, .18))})
-    return m.shatter(p, t, spread=.6, up=.7, start=.14, dur=.5)
+for b, a in (('robe', 100), ('hem', 80)):             # the bell lies on its side, not on its rim
+    c, q, _, r, r2 = m.shards()[b]; q = rz(40).q @ rx(a).q; m._sh[b] = (c, q, max(.02, -min((q @ (v - c)).z for v, w in zip(m.v, m.w) if max(w, key=w.get) == b)), r, r2)
+def die(t):               # the load wins: the tree topples over its shoulder and bursts on the ground
+    f = ramp(t, .06, .46) ** 1.5
+    p = merge(idle(0), {'trunk': ry(82 * f) * move(.28 * f, 0, -.35 * f), 'pot': ry(24 * f), 'robe': ry(-10 * f), 'hem': ry(-10 * f), 'top': move(0, 0, .25 * f), 'halo': move(0, 0, .45 * f), 'root': rx(12 * ramp(t, 0, .18)), 'chest': rx(14 * ramp(t, 0, .18)), 'arm_l': ry(-40 * ramp(t, 0, .18)), 'arm_r': ry(40 * ramp(t, 0, .18))})
+    return m.shatter(p, t, spread=.8, up=.7, start=.20, dur=.44)
 m.clip('death', 1.4, die)
 m.clip('spawn', 1.2, lambda t: m.gather(idle(0), t, wide=1.0, high=1.0))
 m.done()

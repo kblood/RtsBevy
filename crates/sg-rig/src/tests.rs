@@ -154,8 +154,8 @@ fn the_hook_drags_and_ends_beside_the_hoist() {
     assert!(y.w.gap(&y.r, y.u(hoist), y.u(prey)) <= ONE / 3);
     y.run(60);
     assert!(y.u(prey).rig.drag.is_none() && y.u(hoist).rig.hook.is_none());
-    let bertha = y.put("yard", 1, 16, 10);
-    y.order(hoist, Order::Cast(Ability::Hook, Target::Unit(bertha)));
+    let yard = y.put("yard", 1, 16, 10);
+    y.order(hoist, Order::Cast(Ability::Hook, Target::Unit(yard)));
     y.run(1);
     assert!(y.log.contains(&Event::Refused { player: PlayerId(0), why: Refusal::Target }));
 }
@@ -220,4 +220,22 @@ fn overtime_wears_a_building_down_to_a_quarter_and_legs_take_two_seconds() {
     y.order(p, Order::Move(Pos { x: 32 * ONE, y: 30 * ONE }));
     y.run(100);
     assert!(!y.u(p).set && y.u(p).at.x == 32 * ONE);
+}
+
+#[test]
+fn a_hoist_tows_a_wreck_home_and_comes_back() {
+    let mut y = Yard::new();
+    y.put("yard", 0, 10, 20);
+    let hoist = y.put("hoist", 0, 30, 20);
+    let dozer = y.put("dozer", 1, 34, 20);
+    y.hurt(dozer, 9999);
+    y.run(1);
+    y.order(hoist, Order::Move(Pos { x: 34 * ONE, y: 20 * ONE }));
+    y.run(50);
+    assert!(y.u(hoist).rig.tows.is_some());
+    y.run(180);
+    let at = y.w.wrecks.iter().next().map(|x| x.1.at.x / ONE);
+    assert!(at.is_some_and(|x| x < 18), "{at:?}");
+    y.run(200);
+    assert!(y.u(hoist).at.x == 34 * ONE && y.u(hoist).rig.tows.is_none());
 }

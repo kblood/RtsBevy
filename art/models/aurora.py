@@ -40,13 +40,17 @@ class Glass(Model):      # thrifty shapes, glass panes in lead lines, and bodies
         for a, b in zip(p, p[1:] + p[:1]): no += (a - p[0]).cross(b - p[0])
         no = no.normalized() * thick / 2
         self.raw([a + no for a in p] + [a - no for a in p], [list(range(n)), list(range(2 * n - 1, n - 1, -1))] + [[n + i, n + (i + 1) % n, (i + 1) % n, i] for i in range(n)], bone, color, **kw)
-    def pane(self, bone, pts, color, edge=.05, thick=.08, frame=LEAD, out=.03, **kw):
-        """Glass in its lead: a dark slab, and a smaller, slightly thicker one of glass."""
-        p = [Vector(a) for a in pts]; inner = []
+    def pane(self, bone, pts, color, edge=.05, thick=.08, frame=LEAD, mirror=False, **kw):
+        """Glass in its lead: a frame around the points, and one thin sheet of glass inside it that both sides show."""
+        p = [Vector(a) for a in pts]; n = len(p); inner = []; no = Vector()
         for i, a in enumerate(p):       # move every corner inwards by `edge` from both of its sides
-            u, w = (p[i - 1] - a).normalized(), (p[(i + 1) % len(p)] - a).normalized(); s = max(u.cross(w).length, .45)
-            inner.append(a + (u + w) * edge / s)
-        self.slab(bone, p, thick, frame, metal=frame != LEAD); self.slab(bone, inner, thick + out * 2, color, **kw)
+            u, w = (p[i - 1] - a).normalized(), (p[(i + 1) % n] - a).normalized(); s = max(u.cross(w).length, .45)
+            inner.append(a + (u + w) * edge / s); no += (a - p[0]).cross(p[(i + 1) % n] - p[0])
+        no = no.normalized() * thick / 2; f = []
+        for i in range(n):
+            j = (i + 1) % n; f += [[i, j, n + j, n + i], [2 * n + j, 2 * n + i, 3 * n + i, 3 * n + j], [2 * n + i, 2 * n + j, j, i]]
+        self.raw([a + no for a in p] + [a + no for a in inner] + [a - no for a in p] + [a - no for a in inner], f, bone, frame, metal=frame != LEAD, mirror=mirror)
+        self.raw([a + no * .8 for a in inner] + [a - no * .8 for a in inner], [list(range(n)), list(range(2 * n - 1, n - 1, -1))], bone, color, mirror=mirror, **kw)
 
     # ---- shards
     def shards(self, base, pieces):
@@ -111,7 +115,7 @@ class Glass(Model):      # thrifty shapes, glass panes in lead lines, and bodies
 
 
 m = Glass('aurora', 'Aurora', height=5.0, side='vit', about='Red, yellow and blue in one: white. Her beam sweeps the whole field, and she conducts it like an orchestra.')
-G = 1.15
+G, DEEP = 1.0, '#ff7612'      # orange a little deeper, so that it keeps apart from the yellow
 
 # ---- bones (she floats, toes just above the ground)
 m.bone('root', (0, 0, 0), (0, 0, .3))
@@ -129,7 +133,7 @@ m.bone('prism', PR, PR + Vector((0, 0, .4)), 'chest'); m.bone('ray', PR, PR + Ve
 
 # ---- wings: name, side, angle from up, lean back, turn of the blade, length, width, colour
 WINGS = [('w0', 1, 25, 12, 0, 2.35, 1.35, YELLOW), ('w1', 1, 68, 24, 4, 2.85, 1.50, GREEN), ('w2', 1, 104, 30, 66, 2.35, 1.35, BLUE),
-         ('w3', -1, 25, 12, 0, 2.35, 1.35, ORANGE), ('w4', -1, 68, 24, 4, 2.85, 1.50, RED), ('w5', -1, 104, 30, 66, 2.35, 1.35, VIOLET)]
+         ('w3', -1, 25, 12, 0, 2.35, 1.35, DEEP), ('w4', -1, 68, 24, 4, 2.85, 1.50, RED), ('w5', -1, 104, 30, 66, 2.35, 1.35, VIOLET)]
 ROOT = {0: (.20, .42, 3.10), 1: (.30, .44, 2.86), 2: (.26, .42, 2.58)}
 WD = {}
 def wing(n, k, ang, lean, turn, L, W, color):
@@ -137,12 +141,12 @@ def wing(n, k, ang, lean, turn, L, W, color):
     d = Vector((sin(a) * cos(l) * k, sin(l), cos(a) * cos(l))).normalized(); c = Vector((cos(a) * k, 0, -sin(a))); c = (c - d * c.dot(d)).normalized()
     c = Quaternion(d, math.radians(turn * k)) @ c; WD[n] = (d, k)       # the rear edge goes up and out: the blade shows its face to the sky
     P = lambda u, v: R + d * (u * L) + c * (v * W + .16 * W - .42 * W * sin(pi * min(u, 1) * .62))
-    U = [.06, .30, .56, .82, 1.06]; T = [.50, .84, .98, .72]; B = [.16, .40, .70, .84]
+    U = [.06, .30, .54, .78, 1.14]; T = [.52, .88, 1.02, .74]; B = [.16, .40, .70, .84]
     m.bone(n, R, P(.5, 0), 'chest'); m.bone(n + 't', P(.56, 0), P(1, 0), n)
-    pale = {YELLOW: '#fff3b8', GREEN: '#c8ffd8', BLUE: '#c4e0ff', ORANGE: '#ffdcae', RED: '#ffc4b4', VIOLET: '#e6ccff'}[color]
+    pale = {YELLOW: '#fff3b8', GREEN: '#c8ffd8', BLUE: '#c4e0ff', DEEP: '#ffd0a0', RED: '#ffc4b4', VIOLET: '#e6ccff'}[color]
     for i in range(4):
-        b = n if i < 2 else n + 't'; pts = [P(U[i], 0), P(U[i + 1], 0), P(U[i + 1] + .06, T[i]), P(U[i] + .07, B[i])]
-        m.pane(b, pts, pale if i == 0 else color, edge=.06, thick=.07, glow=.8 if i == 0 else G)
+        b = n if i < 2 else n + 't'; pts = [P(U[i], 0), P(U[i + 1], 0), P(U[i + 1] + (.06 if i < 3 else -.10), T[i]), P(U[i] + .07, B[i])]
+        m.pane(b, pts, pale if i == 0 else color, edge=.06, thick=.07, glow=0 if i == 0 else G)
     for i, b in ((0, n), (2, n + 't')):
         m.tube([P(U[i] - .03, -.03), P(U[i + 1], -.03), P(U[i + 2], -.03)], [.085, .075, .06] if i == 0 else [.06, .05, .02], GOLD, b, seg=4, metal=True)
 for w in WINGS: wing(*w)
@@ -151,10 +155,8 @@ m.ring('chest', (0, .36, 2.86), .30, .09, GOLD, rot=rx(90), n=10, metal=True); m
 # ---- the bell: six porcelain panels, the front and back ones in the player's colour
 for i, (b, a, e) in enumerate(SK):
     t = Vector((-e.y, e.x, 0)); q = lambda r, s, z: e * r + t * s + Vector((0, 0, z))
-    pts = [q(.80, 0, .48), q(.72, .40, .92), q(.27, .155, 2.08), q(.27, -.155, 2.08), q(.72, -.40, .92)]
-    m.slab(b, pts, .10, GOLD, metal=True); team = i in (0, 3)
-    lo = [q(.80, 0, .60), q(.715, .32, .98), q(.29, .115, 2.02), q(.29, -.115, 2.02), q(.715, -.32, .98)]
-    m.slab(b, lo, .17, TEAM if team else PORC)
+    pts = [q(1.04, 0, .42), q(.92, .52, .90), q(.27, .155, 2.10), q(.27, -.155, 2.10), q(.92, -.52, .90)]
+    m.pane(b, pts, TEAM if i in (0, 3) else PORC, edge=.085, thick=.14, frame=GOLD)
 m.lathe('hips', (0, 0, 0), [(.30, 1.2), (.24, 1.9), (.30, 2.10)], LEAD, seg=6)
 m.ring('hips', (0, 0, 2.10), .33, .085, GOLD, n=10, metal=True)
 m.gem('leg_l', (.17, 0, 1.25), (.14, -.04, .22), .14, PORC, k=.35, seg=5, mirror=True); m.gem('leg_l', (.15, .06, .38), (.13, -.24, .04), .11, GOLD, k=.35, seg=5, metal=True, mirror=True)
@@ -206,17 +208,17 @@ def walk(t):      # sails, bent forward, all six wings beating one after another
     p = body(t); b = wave(t); p['hips'] = move(0, 0, .20 + .10 * wave(t, -.12)) * rx(-15 - 2 * b); p['chest'] = rx(-3 + 2 * b); p['head'] = rx(12); p['halo'] = rx(-6 + 4 * wave(t, .2))
     p['leg_l'] = rx(-22 + 6 * wave(t, .2)); p['leg_r'] = rx(-28 + 6 * wave(t, .6)); p['prism'] = rz(120 * t)
     tail(p, lambda i: (-6, 2, 8, 14, 8, 2)[i] + 4 * wave(t, -.25 + i * .04))
-    for j, (n, *_) in enumerate(WINGS): w = wave(t, -.10 * (j % 3)); p[n] = fold(n, 2 + 24 * w, -6 * w); p[n + 't'] = fold(n, 18 * wave(t, -.10 * (j % 3) - .18))
+    for j, (n, *_) in enumerate(WINGS): w = wave(t, -.10 * (j % 3)); x = .5 if j % 3 == 2 else 1; p[n] = fold(n, 2 + 25 * w * x, -6 * w); p[n + 't'] = fold(n, 20 * x * wave(t, -.10 * (j % 3) - .18))
     return hands(p, .10, -.05 + .04 * b, .04)
 
 
 def fire(t, a, b, turn, big, secs):
-    """Wings spread, close like a lens behind the crystal, light. a..b: while the beam is on."""
+    """Wings close around the crystal and gather their colours, burst open, light. a..b: while the beam is on."""
     q = idle(0); c = ramp(t, 0, a * .72) * (1 - ramp(t, a * .8, a)); on = ramp(t, a * .85, a) * (1 - ramp(t, b, b + (1 - b) * .8)); lit = ramp(t, a - .03, a) * (1 - ramp(t, b, b + .05))
     p = {'hips': move(0, .16 * on, .12 * c * big) * rz(turn(t) * .45) * rx(5 * c - 5 * on), 'chest': rz(turn(t) * .55) * rx(8 * c - 4 * on), 'head': rx(6 * c - 6 * on), 'halo': size(1 + .25 * on), 'lamp': size(1 - .25 * c + .35 * on),
          'leg_l': rx(18 * c - 12 * on), 'leg_r': rx(10 * c - 18 * on), 'prism': move(0, -.10 * on, .22 * c + .10 * on) * rz(240 * ramp(t, 0, 1)) * size(1 - .2 * c + .45 * on)}
     tail(p, lambda i: 6 * c * big + 9 * on)
-    for j, (n, *_) in enumerate(WINGS): p[n] = fold(n, -20 * c * big + (34 + 5 * sin(t * secs * 34 + j)) * on, 8 * c + 5 * on * big); p[n + 't'] = fold(n, -14 * c * big + 26 * on)
+    for j, (n, *_) in enumerate(WINGS): x = .5 if j % 3 == 2 else 1; p[n] = fold(n, x * (36 * c * (.6 + .4 * big) - (14 + 4 * sin(t * secs * 34 + j)) * on), 6 * on * big) * size(1 + .16 * on * big); p[n + 't'] = fold(n, x * (30 * c - 12 * on))
     k = max(c, on); p = blend(q, p, ramp(t, 0, .12) * (1 - ramp(t, .86, 1))); hands(p, .10 * c - .02 * on, .16 * c + .05 * on, .22 * c * big + .16 * on)
     if lit > .01: p['ray'] = rz(0) * move(0, -.10, .10) * size(1 + .2 * sin(t * secs * 50), lit, 1 + .2 * sin(t * secs * 50))
     return p
@@ -230,5 +232,12 @@ m.clip('special', 2.4, lambda t: fire(t, .30, .78, lambda t: track(t, (.05, 0), 
 m.attack('special', 'Sweep', 'beam', [.80, 1.05, 1.30, 1.55, 1.80], 8, WHITE, damage='light', bone='prism', at=tuple(PR), about='The beam sweeps a quarter of the field from her right to her left.')
 P = [n + s for n, *_ in WINGS for s in ('', 't')] + [s[0] for s in SK] + ['chest', 'hips', 'head', 'halo', 'arm_l', 'arm_r', 'fore_l', 'fore_r', 'leg_l', 'leg_r']
 m.clip('spawn', 1.2, m.gather(idle(0), P, ['lamp', 'prism'], far=2.2))
-m.clip('death', 1.6, m.shatter(idle(0), P, 1.6, start=.15, force=1.5, lights=['lamp', 'prism']))
+fall = m.shatter(idle(0), P, 1.6, start=.26, force=1.6, lights=['lamp', 'prism'])
+def death(t):     # the light flares up in her, she trembles, and all her colours come apart
+    p = fall(t); k = bump(t, 0, .16, .25)
+    if t < .25:
+        p = idle(0); p['hips'] = p['hips'] * move(.05 * k * sin(t * 160), 0, .22 * k) * rx(12 * k); p['head'] = p['head'] * rx(18 * k); p['lamp'] = size(1 + .7 * k); p['prism'] = p['prism'] * size(1 + .5 * k); p['halo'] = size(1 + .3 * k)
+        for n, *_ in WINGS: p[n] = p[n] * fold(n, -16 * k + 5 * k * sin(t * 190))
+    return p
+m.clip('death', 1.6, death)
 m.done()

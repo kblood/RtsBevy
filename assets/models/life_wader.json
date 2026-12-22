@@ -1,0 +1,28 @@
+{
+ "id": "life_wader",
+ "name": "Tide Wader",
+ "side": "brine",
+ "height": 1.5,
+ "about": "Fishes in the pools at low tide and leaves before the sea does come.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.1,
+   "loop": true,
+   "speed": 0.758
+  },
+  "work": {
+   "seconds": 0.7,
+   "loop": true,
+   "speed": 5.5
+  },
+  "special": {
+   "seconds": 0.7,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

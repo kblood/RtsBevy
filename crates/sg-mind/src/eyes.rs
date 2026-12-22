@@ -245,8 +245,8 @@ impl<'a> Eyes<'a> {
                 continue;
             }
             let new = Sighting { unit: *id, kind: u.kind, player: u.player, at: u.at, tick: self.now };
-            match mind.seen.iter_mut().find(|s| s.unit == *id) {
-                Some(s) => *s = new,
+            match mind.seen.iter().position(|s| s.unit == *id) {
+                Some(nr) => mind.seen[nr] = new,
                 None if mind.seen.len() < 250 => mind.seen.push(new),
                 None => {}
             }
@@ -278,6 +278,9 @@ impl<'a> Eyes<'a> {
         }
         // Without knowing anything, or with little: as planned.
         ((sum + 300 * 100) / (all + 300)) as i32
+    }
+    pub fn kind_speed(&self, k: KindId) -> i32 {
+        self.rules.kind(k).speed
     }
     pub fn high_tide(&self) -> bool {
         self.w.tide.high

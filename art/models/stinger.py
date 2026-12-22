@@ -76,9 +76,9 @@ m.ball('barb', (0, 0, 1.46), .17, SPOT, seg=8, rings=5, glow=3); m.spike('barb',
 for n, a in ARMS:
     b = n[0]; out, h, w = {'a': (.92, 1.95, 16), 'b': (.98, 2.20, 14), 'c': (.84, 2.45, 12)}[b]      # they wind upwards and curl over at the end
     pts = [spot(a, .36, 1.10), spot(a - w * .6, .62, 1.36), spot(a, .70, 1.68), spot(a + w, .70, lerp(1.68, h, .62)), spot(a + w * .8, .82, h), spot(a, out + .06, h + .07), spot(a - w * .5, out + .16, h - .10)]
-    m.tube(pts, [.17, .165, .15, .13, .115, .095, .07], TEAL, [b + '1_l', b + '1_l', b + '2_l', b + '2_l'], seg=7, color2='#7fe3cc', mirror=True)
-    m.ball(b + '2_l', pts[-1], .13, CORAL2, seg=7, rings=5, mirror=True); d = (Vector(pts[-1]) - Vector(pts[-2])).normalized(); m.spike(b + '2_l', Vector(pts[-1]) + d * .06, Vector(pts[-1]) + d * .30, .085, SPOT, glow=3, mirror=True)
-    for q, r, bb in ((pts[1], .185, '1_l'), (pts[2], .17, '2_l'), (pts[3], .15, '2_l')):
+    m.tube(pts, [.20, .195, .18, .16, .14, .115, .08], '#5b35a0', [b + '1_l', b + '1_l', b + '2_l', b + '2_l'], seg=7, color2='#a874ea', mirror=True)
+    m.ball(b + '2_l', pts[-1], .16, CORAL2, seg=7, rings=5, mirror=True); d = (Vector(pts[-1]) - Vector(pts[-2])).normalized(); m.spike(b + '2_l', Vector(pts[-1]) + d * .06, Vector(pts[-1]) + d * .40, .13, SPOT, glow=3, mirror=True)
+    for q, r, bb in ((pts[1], .215, '1_l'), (pts[2], .20, '2_l'), (pts[3], .18, '2_l')):
         i = pts.index(q); dd = Vector(pts[i + 1]) - Vector(pts[i - 1]); m.lathe(b + bb, q, [(r, -.05), (r * 1.06, 0), (r * .96, .05)], CORAL2, seg=7, rot=Pose(Vector((0, 0, 1)).rotation_difference(dd)), mirror=True)
 for a in (77, 128, 172): p, q = spot(a, .52, 1.22), spot(a, .74, 1.62); m.spike('head', p, q, .11, CORAL, color2='#ffd0c2', mirror=True)
 

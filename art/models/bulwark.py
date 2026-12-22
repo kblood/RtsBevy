@@ -47,7 +47,7 @@ for i, (y0, y1, xf, ph) in enumerate(((-.50, -.62, 1.22, 0), (-.22, -.10, 1.34, 
 # ---- the boat, upside down: strakes from the gunwale (0) to the keel (90 degrees)
 Q = rx(-TILT)
 def H(x, u, h): return P + Q.q @ Vector((x, u, h))
-ST = [(-.42, .74, .80), (0, .86, .90), (.5, .90, .92), (1.0, .80, .86), (1.5, .55, .74), (1.9, .26, .58), (2.14, .05, .42)]
+ST = [(-.42, .76, .82), (-.04, .88, .93), (.36, .92, .95), (.76, .82, .88), (1.14, .57, .76), (1.45, .27, .58), (1.64, .05, .42)]      # a stubby boat: it must not cover its neighbours
 def sec(i, a, out=0.0):
     u, w, h = ST[i]; a = math.radians(a); return ((w + out) * cos(a) ** .75, (h + out) * sin(a) ** .8)
 def strake(a0, a1, color, lift=.03, **kw):
@@ -61,12 +61,12 @@ def strake(a0, a1, color, lift=.03, **kw):
         f += [[a + 1, b + 1, b + 2, a + 2], [a, b, b + 1, a + 1]]
     f += [[0, 1, 2]]
     m.raw(v, f, 'hull', color, mirror=True, **kw)
-strake(0, 20, SAND, .05, color2=SAND2); strake(20, 42, TEAM, .045, shade=.06); strake(42, 62, SAND, .04, color2=SAND2); strake(62, 88, TEAL, .035, color2=TEAL2)
+strake(0, 18, SAND, .05, color2=SAND2); strake(18, 48, TEAM, .045, shade=.06); strake(48, 62, SAND, .04, color2=SAND2); strake(62, 88, TEAL, .035, color2=TEAL2)
 # keel, one long beam; it ends in the stem
 kv = []
 for i in range(len(ST)):
     h = ST[i][2]; kv += [H(-.06, ST[i][0], h - .06), H(.06, ST[i][0], h - .06), H(.05, ST[i][0], h + .10), H(-.05, ST[i][0], h + .10)]
-n = len(ST); m.raw(kv + [H(-.05, 2.24, -.02), H(.05, 2.24, -.02)], [[i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j] for i in range(n - 1) for j in range(4)] +
+n = len(ST); m.raw(kv + [H(-.05, 1.73, -.02), H(.05, 1.73, -.02)], [[i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j] for i in range(n - 1) for j in range(4)] +
       [[3, 2, 1, 0], [4 * n - 1, 4 * n - 2, 4 * n + 1, 4 * n], [4 * n - 4, 4 * n - 1, 4 * n], [4 * n - 3, 4 * n + 1, 4 * n - 2]], 'hull', '#8a5a3c', color2='#b07c50')
 # underside and the dark inside
 m.raw([H(s * (ST[i][1] - .02), ST[i][0], .03) for i in range(1, n) for s in (-1, 1)], [[2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1] for i in range(n - 2)], 'hull', '#6a4632')
@@ -77,14 +77,14 @@ def knob(i, a, r, h, side=1):
     x, z = sec(i, a, -.02); x *= side; at = H(x, ST[i][0] + .2, z); d = (Q.q @ Vector((x * .9, .0, z))).normalized()
     m.lathe('hull', at, [(r, 0), (r * .55, h)], SAND2, seg=5, rot=Pose(Vector((0, 0, 1)).rotation_difference(d)), color2='#fff6e2'); m.ball('hull', at + d * h, r * .42, DARK, seg=4, rings=2)
 knob(1, 72, .14, .14, -1); knob(2, 58, .11, .12, -1); knob(3, 70, .12, .12, 1)
-sx, sz = sec(1, 58, .03); at = H(sx, .42, sz); d = (Q.q @ Vector((sx, 0, sz * 1.1))).normalized(); sq = Vector((0, 0, 1)).rotation_difference(d)
+sx, sz = sec(1, 58, .03); at = H(sx, .32, sz); d = (Q.q @ Vector((sx, 0, sz * 1.1))).normalized(); sq = Vector((0, 0, 1)).rotation_difference(d)
 star = [at + sq @ Vector((r * cos(a), r * sin(a), 0)) for a, r in [(pi * i / 5, .27 if i % 2 == 0 else .11) for i in range(10)]]
 m.raw(star + [at + d * .10], [[i, (i + 1) % 10, 10] for i in range(10)], 'hull', '#ff8a5e', color2=CORAL2)
 # the lifebuoy on the bow, tossed there by somebody
-RQ = Q.q @ rx(90 - 14).q; RC = H(0, 1.62, .30)
+RQ = Q.q @ rx(90 - 14).q; RC = H(0, 1.22, .32)
 for i in range(8):
     v = [RC + RQ @ Vector(((.50 + .105 * cos(b)) * cos(a), (.50 + .105 * cos(b)) * sin(a), .105 * sin(b))) for a in (2 * pi * i / 8, 2 * pi * (i + 1) / 8) for b in (0, pi / 2, pi, 1.5 * pi)]
-    m.raw(v, [[j, 4 + j, 4 + (j + 1) % 4, (j + 1) % 4] for j in range(4)], 'ring', CORAL if i % 4 in (0, 1) else '#fff6e2', shade=.05)
+    m.raw(v, [[j, 4 + j, 4 + (j + 1) % 4, (j + 1) % 4] for j in range(4)], 'ring', TEAM if i % 4 in (0, 1) else '#fff6e2', shade=.05)
 
 # ---- the crab
 m.ball('body', (0, -.50, .68), (.56, .52, .36), CORAL, seg=9, rings=5, color2=CORAL2)
@@ -141,7 +141,7 @@ I0 = idle(0)
 def attack(t):          # winds up high, brings the big claw down like a gate
     w, s = track(t, (0, 0), (.32, 1), (.45, 0), (1, 0)), track(t, (0, 0), (.32, 0), (.45, 1), (.62, 1), (1, 0)); e = (1 - ramp(t, 0, .15)) + ramp(t, .85, 1)
     p = base(z=.12 * w - .14 * s, y=.16 * w - .30 * s, tilt=10 * w - 8 * s, hull=9 * w - 9 * s, turn=16 * w - 14 * s); m.plant(p, LEGS)
-    arms(p, (.05 * w - .35 * s, .25 * w - .42 * s, .70 * w - .22 * s), (0, .1 * w, .1 * w), lq=rz(-18) * rx(42 * w - 14 * s), jaw=4 + 34 * w - 6 * s * bump(t, .4, .5, .9), jawr=12)
+    arms(p, (.12 * w - .35 * s, .12 * w - .42 * s, 1.15 * w - .22 * s), (0, .1 * w, .1 * w), lq=rz(-18) * rx(62 * w - 14 * s), jaw=4 + 44 * w - 6 * s * bump(t, .4, .5, .9), jawr=12)
     p.update({'eye_l': ry(3) * rx(-14 * s + 12 * w), 'eye_r': ry(-3) * rx(-14 * s + 12 * w), 'ring': rx(-14 * s)}); return blend(p, I0, e) if e > 0 else p
 def tuck(k, l=0.0, peek=0.0, t=0.0):            # 0 standing, 1 everything inside and the claw for a door. l: the claw thrusts out
     a, b = ramp(k, 0, .4), ramp(k, .2, 1); drop = b

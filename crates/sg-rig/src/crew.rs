@@ -1,10 +1,10 @@
-//! Hook of the Hoist, Overtime and Flare of the Bosun, the legs of the Piledriver, and the energy for them.
+//! Hook of the Hoist, Overtime and Flare of the Bosun, and the legs of the Piledriver. (Energy comes back in lane `vit`, for all.)
 
 use crate::ground::{in_map, spot};
 use sg_contract::*;
 
-/// Legs down or up.
-const SET: u32 = secs(2);
+/// Ticks to put the legs down or take them up, for the picture: it ends at `RigPart::setting`.
+pub const SET: u32 = secs(2);
 /// The hook flies, then the catch slides at ten tiles a second and lies stunned for a moment.
 const THROW: u32 = 6;
 const SLIDE: i32 = speed(1000);
@@ -16,8 +16,6 @@ const OVERTIME: u32 = secs(10);
 const CALLS: i32 = 3 * ONE;
 const FLARE: u32 = secs(12);
 const LIT: i32 = 5 * ONE;
-/// Tenths of energy that come back a second.
-const ENERGY: i32 = 7;
 /// Without a row in the rules: energy, pause, reach.
 const USUAL: (i32, u32, i32) = (50, HZ, 7 * ONE);
 /// The arm is up for so long after a call.
@@ -27,11 +25,6 @@ const LOST: u32 = secs(3);
 pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let now = w.tick;
     for (_, u) in w.units.iter_mut().filter(|(_, u)| u.gone.is_none()) {
-        let k = rules.kind(u.kind);
-        // Seven tenths a second in even steps: `energy` never jumps.
-        if k.people == People::Rig && k.energy > 0 && now * ENERGY as u32 % HZ < ENERGY as u32 {
-            u.energy = (u.energy + 1).min(k.energy * 10);
-        }
         if u.rig.hook.is_some_and(|h| h.1 <= now) {
             u.rig.hook = None;
         }

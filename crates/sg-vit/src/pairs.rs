@@ -8,11 +8,7 @@ pub type Part = (UnitId, KindId, Pos);
 /// How often `recipe` can be made of `parts`.
 pub fn times(recipe: &[KindId], parts: &[Part]) -> u32 {
     let count = |k: KindId, of: &mut dyn Iterator<Item = KindId>| of.filter(|x| *x == k).count() as u32;
-    recipe
-        .iter()
-        .map(|k| count(*k, &mut parts.iter().map(|p| p.1)) / count(*k, &mut recipe.iter().copied()).max(1))
-        .min()
-        .unwrap_or(0)
+    recipe.iter().map(|k| count(*k, &mut parts.iter().map(|p| p.1)) / count(*k, &mut recipe.iter().copied()).max(1)).min().unwrap_or(0)
 }
 
 /// Groups in the order of the recipe. First always the nearest that are left, then neighbours exchange parts as long as that shortens ways.

@@ -41,9 +41,9 @@
    "effect": "push",
    "bone": "claw",
    "at": [
-    -0.326,
-    -0.941,
-    0.744
+    -0.389,
+    -1.202,
+    0.758
    ],
    "about": "Snaps its claw shut so fast that a pressure bubble flies out."
   }

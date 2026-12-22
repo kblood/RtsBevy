@@ -18,8 +18,9 @@ mod tests;
 pub use fuse::{fusions, possible, unlocked};
 use sg_contract::*;
 
-/// Changing the Focus.
-pub const CHANGE: u32 = secs(4);
+/// Changing the Focus, and with the upgrade `quick_shutters`.
+const CHANGE: u32 = secs(4);
+const CHANGE_QUICK: u32 = secs(1);
 /// Energy comes back in tenths: so many in a second.
 const ENERGY: u32 = 7;
 
@@ -115,7 +116,7 @@ fn commands(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
             continue;
         }
         match c.what {
-            What::Focus(on) => turn(w, c.by, on),
+            What::Focus(on) => turn(w, rules, c.by, on),
             What::Fuse(kind) => {
                 if let Err(why) = fuse::command(w, rules, c, kind) {
                     out.push(Event::Refused { player: c.by, why });
@@ -127,9 +128,13 @@ fn commands(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     w.now = now;
 }
 
+/// How many ticks a change of the Focus takes this player.
+pub fn change_time(rules: &Rules, p: &Player) -> u32 {
+    if p.knows(rules, "quick_shutters") { CHANGE_QUICK } else { CHANGE }
+}
 /// The old Focus works until the new one does. Asking for what one has breaks off a change.
-fn turn(w: &mut World, by: PlayerId, on: Focus) {
-    let until = w.tick + CHANGE;
+fn turn(w: &mut World, rules: &Rules, by: PlayerId, on: Focus) {
+    let until = w.tick + change_time(rules, w.player(by));
     let p = w.player_mut(by);
     if p.people != People::Vit || p.lost {
         return;

@@ -24,13 +24,9 @@ fn price(rules: &Rules, a: Ability) -> (i32, u32, i32) {
             Ability::Blink => (40, secs(8), 6 * ONE),
             Ability::Images => (75, secs(12), 6 * ONE),
             Ability::Sweep => (75, secs(20), 7 * ONE),
-            Ability::MirrorStep => (0, secs(20), 0),
             _ => (0, 0, 0),
         },
     }
-}
-pub fn rest_of(rules: &Rules, a: Ability) -> u32 {
-    price(rules, a).1
 }
 fn reach_of(rules: &Rules, a: Ability) -> i32 {
     price(rules, a).2.max(ONE)
@@ -93,7 +89,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
             Some(Order::Cast(Ability::Images, Target::Unit(t))) => images(w, rules, id, t, out),
             Some(Order::Cast(Ability::Sweep, Target::Place(p))) => sweep(w, rules, id, p, out),
             Some(Order::Cast(Ability::Set, _)) => {
-                let able = rules.kind(u.kind).key == "bastion";
+                let able = rules.kind(u.kind).abilities.contains(&Ability::Set);
                 if able { set(w, id, true, out) } else { Err(Refusal::Target) }
             }
             Some(Order::Cast(..)) | None => Err(Refusal::Target),
@@ -109,7 +105,14 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
 fn marches(order: Option<&Order>) -> bool {
     matches!(
         order,
-        Some(Order::Move(_) | Order::AttackMove(_) | Order::Patrol(..) | Order::Follow(_) | Order::Cast(Ability::MirrorStep, _) | Order::Board(_))
+        Some(
+            Order::Move(_)
+                | Order::AttackMove(_)
+                | Order::Patrol(..)
+                | Order::Follow(_)
+                | Order::Cast(Ability::MirrorStep, _)
+                | Order::Board(_)
+        )
     )
 }
 
@@ -268,7 +271,10 @@ fn sweep_on(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     let long = reach_of(rules, Ability::Sweep) + radius;
     let beam = s.beam(now);
     let size = Pos::default().dist(beam).max(1);
-    let point = |d: Pos| Pos { x: at.x + (i64::from(d.x) * i64::from(long) / i64::from(size)) as i32, y: at.y + (i64::from(d.y) * i64::from(long) / i64::from(size)) as i32 };
+    let point = |d: Pos| Pos {
+        x: at.x + (i64::from(d.x) * i64::from(long) / i64::from(size)) as i32,
+        y: at.y + (i64::from(d.y) * i64::from(long) / i64::from(size)) as i32,
+    };
     let end = point(beam);
     let weapon = Weapon { shot: ShotKind::Beam, damage: SWEEP_DAMAGE, ..Weapon::default() };
     let damage = rules.damage_of(u, w.player(player), &weapon);
@@ -276,7 +282,12 @@ fn sweep_on(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     for other in w.around(at, long) {
         let Some(o) = w.units.get(other) else { continue };
         let wide = i64::from(o.radius + SWEEP_WIDE);
-        if o.here() && w.enemies(player, o.player) && !s.hit.contains(&other) && ground::off_line2(o.at, at, end) <= wide * wide {
+        if o.here()
+            && !o.has(Affliction::Domed, now)
+            && w.enemies(player, o.player)
+            && !s.hit.contains(&other)
+            && ground::off_line2(o.at, at, end) <= wide * wide
+        {
             hits.push(other);
         }
     }

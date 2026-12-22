@@ -1,6 +1,10 @@
 //! Abilities by order: Ink, Grab, Puff, Swallow and the call of the Moon Altar. (`Set` is in `set.rs`.)
 
-use crate::{beasts::{free, way}, tide};
+use crate::{
+    beasts::{free, way},
+    life::KILL,
+    tide,
+};
 use sg_contract::*;
 
 /// While it does it.
@@ -19,8 +23,7 @@ const FEEDS: i32 = 50;
 
 pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     // Grips and bellies first: they can end by any order, or by none.
-    let busy: Vec<UnitId> =
-        w.units.iter().filter(|(_, u)| u.brine.grab.is_some() || u.brine.swallowed.is_some()).map(|r| r.0).collect();
+    let busy: Vec<UnitId> = w.units.iter().filter(|(_, u)| u.brine.grab.is_some() || u.brine.swallowed.is_some()).map(|r| r.0).collect();
     for id in busy {
         hold(w, rules, id);
         digest(w, rules, id, out);
@@ -48,12 +51,8 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
 }
 /// The Leviathan has fallen: out comes who was in it, alive.
 pub fn fallen(w: &mut World) {
-    let bellies: Vec<(UnitId, Pos)> = w
-        .units
-        .iter()
-        .filter(|(_, u)| u.gone.is_some())
-        .filter_map(|(_, u)| u.brine.swallowed.map(|s| (s.0, u.at)))
-        .collect();
+    let bellies: Vec<(UnitId, Pos)> =
+        w.units.iter().filter(|(_, u)| u.gone.is_some()).filter_map(|(_, u)| u.brine.swallowed.map(|s| (s.0, u.at))).collect();
     for (id, at) in bellies {
         if let Some(v) = w.units.get_mut(id) {
             v.inside = None;
@@ -117,7 +116,7 @@ fn cast(w: &mut World, rules: &Rules, id: UnitId, a: Ability, target: Target, ou
         }
         return Ok(Done::OnTheWay);
     }
-    if a == Ability::CallTide && !tide::call(w, player, out) {
+    if a == Ability::CallTide && !tide::call(w, rules, player, out) {
         return Err(Refusal::Target);
     }
     let Some(u) = w.units.get_mut(id) else { return Ok(Done::Yes) };
@@ -125,7 +124,6 @@ fn cast(w: &mut World, rules: &Rules, id: UnitId, a: Ability, target: Target, ou
     u.brine.resting.retain(|r| r.0 != a && r.1 > now);
     u.brine.resting.push((a, now + rest));
     u.go = Go::Stay;
-    u.fight.blow = None;
     u.play_again(Clip::Special, now);
     if to != from {
         u.face = way(from, to);
@@ -151,8 +149,6 @@ fn cast(w: &mut World, rules: &Rules, id: UnitId, a: Ability, target: Target, ou
                 v.inside = Some(id);
                 v.orders.clear();
                 v.go = Go::Stay;
-                v.fight.target = None;
-                v.fight.blow = None;
                 v.harvest.working = false;
                 v.brine.grab = None;
             }
@@ -176,9 +172,9 @@ fn hold(w: &mut World, rules: &Rules, id: UnitId) {
         && matches!(u.order(), Some(Order::Cast(Ability::Grab, _)))
         && !u.has(Affliction::Stunned, now)
         && u.hp >= u.brine.grab_hp - rules.most_hp(u) * GRAB_PAIN / 100
-        && w.units.get(whom).is_some_and(|v| {
-            v.here() && w.gap(rules, u, v) <= rules.ability(Ability::Grab).map_or(ONE, |r| r.reach) + GRAB_SLIPS
-        });
+        && w.units
+            .get(whom)
+            .is_some_and(|v| v.here() && w.gap(rules, u, v) <= rules.ability(Ability::Grab).map_or(ONE, |r| r.reach) + GRAB_SLIPS);
     let by = u.player;
     let Some(u) = w.units.get_mut(id) else { return };
     if !holds {
@@ -228,7 +224,9 @@ fn digest(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     }
     if let Some(u) = w.units.get_mut(id) {
         u.brine.swallowed = None;
-        u.fight.kills += 1;
+        // A meal is a kill, too.
+        u.brine.deeds += KILL;
+        u.brine.grown += KILL;
     }
     w.asks.heal.push((id, much));
 }

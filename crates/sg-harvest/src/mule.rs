@@ -146,6 +146,8 @@ fn crystal(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, out: &mut V
             board.starts(id, f);
             look_at(u, at);
             u.play(Clip::Work, tick);
+        } else if u.clip == Clip::Work {
+            u.play(Clip::Idle, tick);
         }
         return;
     }

@@ -25,9 +25,7 @@ fn springs(w: &World, rules: &Rules) -> Vec<Spring> {
             // One that walks: only whole tiles count, or the ground would never come to rest.
             None => (u.at.tile().middle(), u.at.tile()),
         };
-        let more = if w.player(u.player).knows(rules, "deep_springs") { 2 } else { 0 };
-        let tiles = (k.wets + more) * if w.tide.high { 2 } else { 1 };
-        all.push(Spring { at, tile, radius: tiles * ONE });
+        all.push(Spring { at, tile, radius: k.wets * ONE * if w.tide.high { 2 } else { 1 } });
     }
     all
 }

@@ -1,0 +1,14 @@
+{
+ "id": "life_arch",
+ "name": "Sea Gate",
+ "side": "brine",
+ "height": 4.8,
+ "about": "Cut by a sea that once stood higher.",
+ "clips": {
+  "idle": {
+   "seconds": 1.0,
+   "loop": true
+  }
+ },
+ "attacks": {}
+}

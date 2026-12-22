@@ -12,7 +12,7 @@ pub fn who_stands_on(w: &mut World, rules: &Rules) {
     let reef = board::reef_kind(rules);
     let mut on: Vec<(Pos, UnitId)> = Vec::new();
     let mut reefs: Vec<(FieldId, UnitId)> = Vec::new();
-    for (id, u) in w.units.iter().filter(|(_, u)| u.here() && !u.rig.packed) {
+    for (id, u) in w.units.iter().filter(|(_, u)| u.here() && !u.rig.packed && !u.rig.closing) {
         if Some(u.kind) == reef {
             reefs.extend(u.harvest.field.map(|f| (f, id)));
         } else if rules.kind(u.kind).on_vent {

@@ -33,6 +33,10 @@ impl Hand {
     pub fn free(&self, id: UnitId) -> bool {
         !self.taken.contains(&id)
     }
+    /// They have been told something that isn't an order.
+    pub fn keep(&mut self, units: &[UnitId]) {
+        self.taken.extend(units);
+    }
     pub fn say(&mut self, units: Vec<UnitId>, what: What) {
         self.said.push((units, what));
     }

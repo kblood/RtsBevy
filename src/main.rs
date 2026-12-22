@@ -1,12 +1,12 @@
-#![cfg_attr(not(debsg_assertions), windows_subsystem = "windows")]
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Without arguments it opens a window with the start screen. `--level <key> [--seed <n>]` goes straight into a game.
 //! `--smoke [--level <key>] [--seconds <n>] [--every <n>] [--size <w>x<h>] [--out <dir>]` plays without a window or sound and writes
 //! pictures and `smoke.json`.
 
-use bevy::{app::ScheduleRunnerPlugin, prelude::*, window::ExitCondition, window::WindowResolution, winit::WinitPlugin};
+use bevy::{app::ScheduleRunnerPlugin, log::LogPlugin, prelude::*, window::ExitCondition, window::WindowResolution, winit::WinitPlugin};
 use rts_bevy::{TITLE, add_game, engine, find_assets, play};
-use std::{path::PathBuf, process::ExitCode, time::Duration};
 use sg_view::{Folder, Screen, StartGame};
+use std::{path::PathBuf, process::ExitCode, time::Duration};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -32,6 +32,7 @@ fn main() -> ExitCode {
         app.add_plugins((
             engine(&assets)
                 .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
+                .set(LogPlugin { custom_layer: play::ear, ..default() })
                 .disable::<WinitPlugin>(),
             ScheduleRunnerPlugin::run_loop(Duration::ZERO),
         ));
@@ -40,7 +41,7 @@ fn main() -> ExitCode {
             Window { title: TITLE.into(), resolution: WindowResolution::new(size.x, size.y).with_scale_factor_override(1.0), ..default() };
         app.add_plugins(engine(&assets).set(WindowPlugin { primary_window: Some(window), ..default() }));
         let home = std::env::var_os("LOCALAPPDATA").or(std::env::var_os("XDG_DATA_HOME")).or(std::env::var_os("HOME"));
-        app.insert_resource(Folder(home.map(|h| PathBuf::from(h).join("DungeonBevy"))));
+        app.insert_resource(Folder(home.map(|h| PathBuf::from(h).join("SaltAndGlow"))));
     }
     add_game(&mut app, &assets);
     if smoke {

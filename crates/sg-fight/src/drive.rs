@@ -139,7 +139,8 @@ pub fn drive(w: &mut World, rules: &Rules, id: UnitId) -> bool {
         };
         let Some(u) = w.units.get_mut(id) else { return false };
         let f = &mut u.fight;
-        (f.target, f.post, f.hint, f.seen_at, f.skip, f.busy, f.on_wreck) = (m.target, m.post, m.hint, m.seen_at, m.skip, m.busy, m.on_wreck);
+        (f.target, f.post, f.hint, f.seen_at, f.skip, f.busy, f.on_wreck) =
+            (m.target, m.post, m.hint, m.seen_at, m.skip, m.busy, m.on_wreck);
         if !fights {
             cancel(u, tick);
         }
@@ -279,9 +280,19 @@ fn place_for(rules: &Rules, u: &Unit, kit: &Kit, m: &mut Mind, high: bool, far: 
         return None;
     }
     let of = if siege { &kit.all } else { &kit.now };
-    // With several weapons it goes on until the strongest one reaches; the others strike on the way.
-    let strongest = of.iter().filter(|a| a.fits(high)).max_by_key(|a| (a.weapon.damage * 100 / a.weapon.pause.max(1) as i32, a.reach))?;
-    (far > strongest.reach).then(|| strongest.reach - strongest.reach / 16 - 8)
+    // With several weapons it goes on until enough of them reach; the longer ones strike on the way.
+    let mut fit: Vec<(i32, i32)> =
+        of.iter().filter(|a| a.fits(high)).map(|a| (a.reach, a.weapon.damage * 100 / a.weapon.pause.max(1) as i32)).collect();
+    fit.sort_unstable_by(|a, b| b.cmp(a));
+    let mut place = fit.first()?.0;
+    let (mut good, mut all) = (0, 0);
+    for (reach, strength) in fit {
+        all += strength;
+        if reach == place || 2 * all >= 3 * good {
+            (place, good) = (reach, all);
+        }
+    }
+    (far > place).then(|| (place - place / 16 - 8).max(0))
 }
 
 fn idle(w: &World, rules: &Rules, id: UnitId, u: &Unit, m: &mut Mind) -> bool {
@@ -419,9 +430,10 @@ fn sweep(w: &World, rules: &Rules, id: UnitId, u: &Unit, to: Pos, there: Next, m
 }
 fn threat(w: &World, rules: &Rules, u: &Unit) -> bool {
     let high = aim::high(rules, u);
-    w.around(u.at, SHY).into_iter().filter_map(|b| w.units.get(b)).any(|b| {
-        w.enemies(u.player, b.player) && w.sees(u.player, b) && b.finished() && aim::armed(w, rules, b, high)
-    })
+    w.around(u.at, SHY)
+        .into_iter()
+        .filter_map(|b| w.units.get(b))
+        .any(|b| w.enemies(u.player, b.player) && w.sees(u.player, b) && b.finished() && aim::armed(w, rules, b, high))
 }
 
 fn attack(w: &World, rules: &Rules, u: &Unit, t: UnitId, m: &mut Mind) -> bool {

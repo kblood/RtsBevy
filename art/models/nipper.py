@@ -50,7 +50,8 @@ KNEE = dict(a=(.46, -.22, .36), b=(.54, .08, .38), c=(.42, .36, .36))
 FOOT = dict(a=(.50, -.32, 0), b=(.64, .10, 0), c=(.48, .50, 0))
 SH, EL, WR = Vector((.24, -.18, .32)), Vector((.46, -.20, .40)), Vector((.42, -.36, .42))
 L = Vector((-.10, -.84, .62)).normalized(); W = Vector((-1, .35, -.1)); W = (W - L * W.dot(L)).normalized(); NN = L.cross(W)
-def cl(s, w=0, n=0): return WR + L * s + W * w + NN * n
+BIG = 1.16
+def cl(s, w=0, n=0): return WR + (L * s + W * w + NN * n) * BIG
 m.bone('root', (0, 0, 0), (0, 0, .15))
 m.bone('body', (0, .02, .28), (0, .02, .48), 'root')
 m.bones_lr('eye', (.10, -.20, .42), (.13, -.25, .64), 'body')
@@ -61,7 +62,7 @@ m.bone('snap', cl(.80, .02), cl(.95, .02), 'claw', hidden=True)
 
 # ---- shell: a wide bun
 def ring(r, z, k=.76, y=.02): return [Vector((r * cos(2 * pi * j / 12) * (1 + .04 * (j % 2)), y + r * k * sin(2 * pi * j / 12) * (1 + .04 * (j % 2)), z)) for j in range(12)]
-m.coat([ring(.20, .16), ring(.37, .26), ring(.40, .32), ring(.33, .43), ring(.17, .50)], 'body', lambda i, j: (SAND, SAND, HULL, TEAM if j not in (7, 8, 9, 10) else HULL)[i], (SAND, HULL), shade=.12)
+m.coat([ring(.20, .16), ring(.37, .26), ring(.40, .32), ring(.33, .43), ring(.17, .50)], 'body', lambda i, j: (SAND, SAND, HULL, TEAM if j not in (7, 8, 9, 10) else HULL)[i], (SAND, TEAM), shade=.12)
 for a in (.35, 1.1, 2.04, 2.79): m.spike('body', (.36 * cos(a), .02 + .28 * sin(a), .33), (.48 * cos(a), .02 + .38 * sin(a), .38), .055, SAND)
 m.raw([(-.13, -.272, .385), (-.06, -.31, .335), (.06, -.31, .335), (.13, -.272, .385), (0, -.295, .37)], [[0, 1, 4], [1, 2, 4], [2, 3, 4]], 'body', '#fff6e6')       # a small smile
 for s in (1, -1): m.tube([(s * .10, -.19, .40), (s * .13, -.25, .58)], [.05, .04], HULL, 'eye_l' if s > 0 else 'eye_r', seg=5, cap=False)
@@ -74,10 +75,10 @@ for k in 'abc':
     m.tube([h, n], [.045, .058], HULL, k + 'up_l', seg=5, mirror=True, cap=False); m.spike(k + 'lo_l', n + (n - f) * .12, f, .062, CORAL, seg=5, mirror=True)
 # ---- the claw
 m.tube([SH, EL, WR + L * .04], [.07, .085, .075], CORAL, 'arm', seg=6, cap=False)
-m.loft('claw', WR, L, W, [(-.04, .07, .07), (.06, .18, .13, -.01), (.23, .285, .20, -.02), (.40, .275, .185, -.03), (.47, .18, .12, -.05)], lambda i, j: TEAM if i == 0 else CORAL if i < 3 else RED, 9, (None, RED), shade=.14)
-def finger(bone, pts, c):      # pts: (s, w, half width, half thickness); the tip is sand
-    rows = [[cl(s, w) + W * a * cos(2 * pi * j / 5) + NN * b * sin(2 * pi * j / 5) for j in range(5)] for s, w, a, b in pts]
-    m.coat(rows, bone, lambda i, j: c if i == 0 else SAND, (None, SAND), shade=.1)
+m.loft('claw', WR, L, W, [tuple(x * BIG for x in s) for s in ((-.04, .07, .07), (.06, .18, .13, -.01), (.23, .285, .20, -.02), (.40, .275, .185, -.03), (.47, .18, .12, -.05))], lambda i, j: TEAM if i == 0 else CORAL if i < 3 else RED, 9, (None, RED), shade=.14)
+def finger(bone, pts, c):      # pts: (s, w, half width, half thickness); the tip is dark, for the ground is pale
+    rows = [[cl(s, w) + (W * a * cos(2 * pi * j / 5) + NN * b * sin(2 * pi * j / 5)) * BIG for j in range(5)] for s, w, a, b in pts]
+    m.coat(rows, bone, lambda i, j: c if i == 0 else VIOLET, (None, VIOLET), shade=.1)
 finger('claw', [(.40, -.16, .12, .13), (.63, -.21, .10, .10), (.90, -.04, .015, .02)], CORAL)
 finger('pinch', [(.36, .16, .11, .13), (.60, .24, .09, .095), (.87, .07, .015, .02)], CORAL)
 m.spike('claw', cl(.59, -.13), cl(.62, .01), .05, SAND); m.spike('pinch', cl(.52, .16), cl(.55, .05), .05, SAND)

@@ -101,7 +101,7 @@ fn guard(rules: &Rules, u: &Unit, s: &Strike, tick: u32) -> Option<i32> {
         return Some(1);
     }
     if key == "dozer" && !blow && !s.near && !crate::land::arcs(s.shot) && in_front(u, s.from) {
-        return Some(1);
+        return Some(2);
     }
     Some(3)
 }
@@ -120,7 +120,9 @@ fn strike(w: &mut World, rules: &Rules, s: Strike, out: &mut Vec<Event>) {
     let (at, high) = (u.at, k.flies);
     let mut damage = s.damage + s.bonus.filter(|b| b.0 == k.body).map_or(0, |b| b.1);
     let thirds = guard(rules, u, &s, tick);
-    if s.damage > 0 && let Some(thirds) = thirds {
+    if s.damage > 0
+        && let Some(thirds) = thirds
+    {
         damage = (damage - rules.armour_of(u, w.player(u.player))).max(1);
         damage = ((damage * thirds + 2) / 3).max(1);
     } else {
@@ -216,7 +218,11 @@ fn answer(w: &mut World, rules: &Rules, id: UnitId, by: UnitId, quiet: bool) {
     let mut helpers = w.around(place, SHOUT);
     helpers.retain(|h| {
         w.units.get(*h).is_some_and(|h| {
-            h.player == player && h.orders.is_empty() && h.fight.target.is_none() && !rules.kind(h.kind).worker && aim::armed(w, rules, h, high)
+            h.player == player
+                && h.orders.is_empty()
+                && h.fight.target.is_none()
+                && !rules.kind(h.kind).worker
+                && aim::armed(w, rules, h, high)
         })
     });
     for h in helpers {

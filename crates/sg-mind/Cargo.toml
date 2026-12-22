@@ -10,6 +10,9 @@ publish = false
 [dependencies]
 sg-contract.workspace = true
 sg-base.workspace = true
+sg-harvest.workspace = true
+sg-vit.workspace = true
+sg-rig.workspace = true
 
 [dev-dependencies]
 sg-rules.workspace = true

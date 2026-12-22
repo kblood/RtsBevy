@@ -110,8 +110,8 @@ pub fn after(w: &mut World, rules: &Rules, keys: &Keys, out: &mut Vec<Event>) {
         }
         if matches!(shot, ShotKind::Ray | ShotKind::Beam) {
             let all = facets.get_or_insert_with(|| ready_facets(w, keys));
-            if let Some(i) = passed(w, all, *player, *from, *to)
-                && let Some(jump) = bounce(w, rules, *unit, *shot, *to, all[i].2)
+            if let Some(i) = passed(w, all, (*unit, *player), *from, *to)
+                && let Some(jump) = bounce(w, rules, *unit, *shot, (*from, *to), all[i].2)
             {
                 if let Some(f) = w.units.get_mut(all[i].0) {
                     f.vit.step_ready = w.tick + FACET_REST;
@@ -129,15 +129,15 @@ fn ready_facets(w: &World, keys: &Keys) -> Vec<(UnitId, PlayerId, Pos)> {
     w.units.iter().filter(|(_, u)| ready(u)).map(|(id, u)| (id, u.player, u.at)).collect()
 }
 /// The friendly Facet nearest to the way of this ray.
-fn passed(w: &World, facets: &[(UnitId, PlayerId, Pos)], by: PlayerId, from: Pos, to: Pos) -> Option<usize> {
+fn passed(w: &World, facets: &[(UnitId, PlayerId, Pos)], (unit, by): (UnitId, PlayerId), from: Pos, to: Pos) -> Option<usize> {
     let near = |(i, f): (usize, &(UnitId, PlayerId, Pos))| (ground::off_line2(f.2, from, to), i);
-    let of = facets.iter().enumerate().filter(|(_, f)| !w.enemies(by, f.1)).map(near).min()?;
+    let of = facets.iter().enumerate().filter(|(_, f)| f.0 != unit && !w.enemies(by, f.1)).map(near).min()?;
     (of.0 <= i64::from(PASSES).pow(2)).then_some(of.1)
 }
 
 /// From the Facet to the nearest enemy that was not the target.
-fn bounce(w: &mut World, rules: &Rules, unit: UnitId, shot: ShotKind, to: Pos, at: Pos) -> Option<Event> {
-    let u = w.units.get(unit)?;
+fn bounce(w: &mut World, rules: &Rules, unit: UnitId, shot: ShotKind, (from, to): (Pos, Pos), at: Pos) -> Option<Event> {
+    let u = w.units.get(unit).filter(|u| u.image_until.is_none())?;
     let k = rules.kind(u.kind);
     let weapon = k.weapons.iter().find(|x| x.shot == shot)?;
     let good = |o: &Unit| {
@@ -147,7 +147,8 @@ fn bounce(w: &mut World, rules: &Rules, unit: UnitId, shot: ShotKind, to: Pos, a
             && w.sees(u.player, o)
             && !o.has(Affliction::Domed, w.tick)
             && if flies { weapon.air } else { weapon.ground }
-            && o.at.dist2(to) > i64::from(o.radius).pow(2)
+            // A long beam has already gone through everybody on its line.
+            && if weapon.line { ground::off_line2(o.at, from, to) } else { o.at.dist2(to) } > i64::from(o.radius).pow(2)
     };
     let mut best: Option<(bool, i64, UnitId, Pos)> = None;
     for id in w.around(at, BOUNCES) {
@@ -173,6 +174,10 @@ fn ambush(w: &mut World, rules: &Rules, unit: UnitId) {
         return;
     }
     let (Some(who), by) = (u.fight.target.or(u.fight.blow.map(|b| b.2)), u.player) else { return };
+    let reach = rules.reach_of(u, w.player(by), weapon) + ONE * 3 / 4;
+    if w.units.get(who).is_none_or(|t| !t.here() || gap(rules, u, t) > reach) {
+        return;
+    }
     let damage = rules.damage_of(u, w.player(by), weapon);
     w.asks.hurt.push(Hurt { who, by, by_unit: Some(unit), damage, pure: false });
     if let Some(u) = w.units.get_mut(unit) {

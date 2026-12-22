@@ -8,7 +8,7 @@ pub const HARD: i32 = ONE * 45 / 100;
 
 /// The map as one body meets it.
 #[derive(Clone, Copy)]
-pub struct Ground<'a> {
+pub struct Footing<'a> {
     pub small: &'a Net,
     /// The same as `small` for class 0.
     pub net: &'a Net,
@@ -16,9 +16,9 @@ pub struct Ground<'a> {
     /// How far its middle keeps from walls.
     pub hard: i32,
 }
-impl<'a> Ground<'a> {
-    pub fn of(atlas: &'a Atlas, moves: Moves, class: u8, radius: i32) -> Option<Ground<'a>> {
-        Some(Ground { small: atlas.net(moves, 0)?, net: atlas.net(moves, class)?, class, hard: radius.min(HARD) })
+impl<'a> Footing<'a> {
+    pub fn of(atlas: &'a Atlas, moves: Moves, class: u8, radius: i32) -> Option<Footing<'a>> {
+        Some(Footing { small: atlas.net(moves, 0)?, net: atlas.net(moves, class)?, class, hard: radius.min(HARD) })
     }
     /// Can it come from `prev` (its tile, or one beside it) and stand at `p`?
     pub fn free(&self, prev: Tile, p: Pos) -> bool {
@@ -110,7 +110,7 @@ fn reach_in(x: i32, y: i32, dx: i32, dy: i32) -> i32 {
 
 /// The nearest place where such a body can stand, for one that is inside a building or a rock: on its own level, if there is any, and
 /// rather on the side where it wants to go. `ok` may refuse places.
-pub fn way_out(atlas: &Atlas, g: &Ground, moves: Moves, at: Pos, goal: Option<Pos>, ok: impl Fn(Pos) -> bool) -> Option<Pos> {
+pub fn way_out(atlas: &Atlas, g: &Footing, moves: Moves, at: Pos, goal: Option<Pos>, ok: impl Fn(Pos) -> bool) -> Option<Pos> {
     let t = at.tile();
     let level = if moves == Moves::Climbs { None } else { atlas.level(t) };
     for strict in [true, false] {

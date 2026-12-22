@@ -99,7 +99,7 @@ class Glass(Model):      # thrifty shapes, glass panes in lead lines, and bodies
         return fn
 
 
-YEL, SUN, AMBER = '#ffd23e', '#ffe26a', '#e79a1c'
+YEL, SUN, AMBER, RAY = '#ffd23e', '#ffe26a', '#e79a1c', '#fffbe0'
 m = Glass('glint', 'Glint', height=1.7, side='vit', about='An archer whose bow is a hoop of light. Shoots straight through it and is never impressed by the result.')
 
 # ---- bones (she floats; the panes of the skirt end at z = .06)
@@ -141,13 +141,14 @@ m.tube([(.18, 0, 1.16), (.36, .06, .95)], [.055, .05], GOLD, 'arm_l', seg=5, mir
 m.tube([(.36, .06, .95), H], [.075, .04], PORC, 'fore_l', seg=5, mirror=True)
 # ---- the hoop: hangs under the hand at rest
 HC = H - Vector((0, 0, R))
-m.ring('bow', HC, R, .045, SUN, rot=rx(-90), n=18, glow=2)
+m.ring('bow', HC, R, .07, SUN, rot=rx(-90), n=16, glow=2)
 m.ball('bow', H, .075, GOLD, seg=6, rings=4, metal=True)
 for i in range(1, 8):
-    a = pi / 2 + 2 * pi * i / 8; e = Vector((cos(a), 0, sin(a))); m.spike('bow', HC + e * R, HC + e * (R + (.17 if i % 2 == 0 else .11)), .055, GOLD, seg=4, flat=.7, metal=True)
-m.gem('arrow', HR + Vector((0, .08, 0)), HR + Vector((0, -.95, 0)), .085, '#fff0a0', k=.85, glow=2.5)
+    a = pi / 2 + 2 * pi * i / 8; e = Vector((cos(a), 0, sin(a))); m.spike('bow', HC + e * R, HC + e * (R + (.26 if i % 2 == 0 else .15)), .085, GOLD, seg=4, flat=.7, metal=True)
+m.gem('arrow', HR + Vector((0, .10, 0)), HR + Vector((0, -1.15, 0)), .12, RAY, k=.85, glow=3)
 for i in range(6):
-    a = 2 * pi * i / 6; m.gem('flash', (-.06, -.55, 1.14), (-.06 + .42 * cos(a), -.62, 1.14 + .42 * sin(a)), .075, '#fff0a0', seg=3, glow=2.5)
+    a = 2 * pi * i / 6; m.gem('flash', (-.06, -.55, 1.14), (-.06 + .55 * cos(a), -.62, 1.14 + .55 * sin(a)), .10, RAY, seg=3, glow=3)
+m.gem('flash', (-.06, -.40, 1.14), (-.06, -2.0, 1.14), .13, RAY, k=.25, glow=3)          # the ray leaves
 
 
 def arms(p, hand_l, bow, hand_r, arrow=None, k=1.0):
@@ -182,20 +183,21 @@ def attack(t):    # hoop up before her, a ray drawn back through it, let go
     p = body(0); p['hips'] = p['hips'] * move(0, .10 * r + .04 * d, .03 * up) * rx(7 * r + 3 * d) * rz(-10 * up); p['chest'] = rz(4 * up); p['head'] = rz(10 + 4 * up) * rx(4 * up + 6 * r); p['feather'] = rx(16 * r)
     p['quiver'] = rx(-8 * r)
     for i, (n, a, e) in enumerate(SK): p[n] = rx(-12 * r) * p[n]
-    lh = LH.lerp(AH, up) + Vector((0, .10 * r, .10 * sin(pi * up)))
+    out = ramp(t, .12, .30) * (1 - ramp(t, .70, .92)); lh = LH.lerp(AH, up) + Vector((0, .10 * r, .10 * sin(pi * up)))
     q = Quaternion().slerp(Quaternion((0, 1, 0), pi / 2), up); bow = Pose(q) if up > .999 else Pose(rz(24 * (1 - up)).q @ q)
     ctr = Vector((-.06, -.40, 1.20)); rh = RH.lerp(ctr, ramp(t, .04, .24)).lerp(Vector((-.16, .16, 1.22)), d)
     if t > .5: rh = Vector((-.16, .16, 1.22)).lerp(Vector((-.40, .20, 1.10)), ramp(t, .5, .58)).lerp(RH, ramp(t, .68, 1))
     k = ramp(t, .16, .30) if t < .505 else 0
-    p = arms(p, lh, bow, rh, Pose(), k); s = 1 - .12 * d + .14 * r; p['bow'] = p['bow'] * size(s, 1, s)
-    if .48 < t < .72: p['flash'] = size(bump(t, .48, .54, .72) * 1.2 + .01)
+    p = arms(p, lh, bow, rh, Pose(), k); s = 1 + .22 * out - .16 * d + .22 * r; p['bow'] = p['bow'] * size(s, 1 + .3 * r, s)
+    p['bow'].loc += m.deltas(p, 'fore_l')['fore_l'].to_3x3().inverted() @ Vector((-.10 * out, -.42 * out - .10 * d, .10 * out))      # the hoop leaves her hand and floats before her
+    if .48 < t < .72: g = bump(t, .48, .54, .72); p['flash'] = move(0, -.30, .10) * size(g * 1.1 + .01, .4 + 1.1 * ramp(t, .48, .58), g * 1.1 + .01)
     return p
 
 
 m.clip('idle', 2.8, idle)
 m.clip('walk', 1.4, walk, speed=2.6)
 m.clip('attack_a', 1.1, attack)
-m.attack('attack_a', 'Ray', 'projectile', .56, 6, YEL, damage='light', bone='root', at=(-.06, -.6, 1.2), about='A ray of light through the hoop.')
+m.attack('attack_a', 'Ray', 'projectile', .56, 6, YEL, damage='light', bone='root', at=(-.06, -.95, 1.25), about='A ray of light through the hoop.')
 P = [s[0] for s in SK] + ['chest', 'hips', 'quiver', 'head', 'cap', 'feather', 'arm_l', 'arm_r', 'fore_l', 'fore_r', 'bow']
 m.clip('spawn', 1.0, m.gather(idle(0), P, ['lamp']))
 m.clip('death', 1.4, m.shatter(idle(0), P, 1.4, lights=['lamp']))

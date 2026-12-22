@@ -14,7 +14,7 @@ pub const SALT: i32 = 50;
 /// The players of a setup, with nothing on the map.
 pub fn seat(w: &mut World, setup: &Setup, seats: &[Seat], rules: &Rules) {
     w.seed = setup.seed;
-    w.tide = Tide { high: false, turns: LOW_TIDE, level: 0 };
+    w.tide = Tide { turns: LOW_TIDE, ..Tide::default() };
     for s in seats {
         w.players.push(Player {
             people: s.people,
@@ -24,7 +24,7 @@ pub fn seat(w: &mut World, setup: &Setup, seats: &[Seat], rules: &Rules) {
             learnt: vec![0; rules.upgrades.len()],
             ..Player::default()
         });
-        w.known.push(Known { tiles: vec![0; w.map.cells.len()], remembered: Vec::new() });
+        w.known.push(Known { tiles: vec![0; w.map.cells.len()], ..Known::default() });
         w.income.push(Income::default());
         w.minds.push(Mind::default());
     }

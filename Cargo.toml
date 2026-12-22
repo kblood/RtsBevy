@@ -1,6 +1,7 @@
 [workspace]
 members = ["crates/*"]
 resolver = "3"
+"NOTE FOR LANES: if cargo hangs, run it with CARGO_HOME=E:/Devstuff/GameDev/RtsBevy-cargo (ours, never locked) and check again" = true
 
 [workspace.package]
 version = "0.1.0"
@@ -48,6 +49,8 @@ sg-control = { path = "crates/sg-control" }
 sg-hud = { path = "crates/sg-hud" }
 sg-menu = { path = "crates/sg-menu" }
 sg-sound = { path = "crates/sg-sound" }
+sg-life = { path = "crates/sg-life" }
+sg-story = { path = "crates/sg-story" }
 
 [workspace.lints.clippy]
 # Bevy systems take what they need as arguments, and `chunks_exact(4)` reads better than `as_chunks::<4>().0`.
@@ -88,6 +91,8 @@ sg-control.workspace = true
 sg-hud.workspace = true
 sg-menu.workspace = true
 sg-sound.workspace = true
+sg-life.workspace = true
+sg-story.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

@@ -47,6 +47,7 @@ def hazard(m, bone, a, b, n, thick):       # yellow and black blocks from a to b
         s = [abs(d[k]) if abs(d[k]) > 1e-4 else thick[k] for k in range(3)]
         m.box(bone, a + d * (i + .5), s, YEL if i % 2 == 0 else BLACK)
 def turn(axis, a): return Pose(Quaternion(axis, math.radians(a)))
+def bounce(t, a, b): return ramp(t, a, b) ** 2 - .06 * bump(t, b, b + .07, b + .14)
 def between(t, A, B, W):       # every bone goes from pose A to pose B in its own part of the time
     n = Pose(); out = {}
     for b in [*A, *(x for x in B if x not in A)]: out[b] = blend({b: A.get(b, n)}, {b: B.get(b, n)}, ramp(t, *W.get(b, (0, 1))))[b]
@@ -81,15 +82,17 @@ m.slab('hull', cut(-2.4, .5, 2.9, 1.15, .12), -1.95, 1.95, DARK)
 m.slab('hull', cut(-2.4, 1.1, 2.9, 2.0, .10), -1.90, 1.90, ORANGE)
 m.slab('hull', [(-2.44, 1.50), (2.94, 1.50), (2.94, 1.70), (-2.44, 1.70)], -1.94, 1.94, CREAM)
 m.slab('hull', cut(-.4, 1.98, 2.75, 2.10, .04), -1.78, 1.78, STEEL)
-for y in (-2.33, -1.33): m.slab('hull', arch(0, 1.98, 1.84, 1.27), y, y + .82, 'TEAM', axis='y')
-for y in (-2.42, -1.42, -.42): m.slab('hull', arch(0, 1.98, 1.93, 1.36), y - .09, y + .09, CREAM, axis='y')
+for y in (-2.33, -1.33): m.slab('lamp', arch(0, 1.98, 1.84, 1.27), y, y + .82, 'TEAM', axis='y')       # the roof rides on `lamp`, so that it can come off
+for y in (-2.42, -1.42, -.42): m.slab('lamp', arch(0, 1.98, 1.93, 1.36), y - .09, y + .09, CREAM, axis='y')
+m.slab('hull', cut(-2.38, 1.99, -.45, 2.05, .02), -1.7, 1.7, BLACK)      # what one sees when the roof is gone
+for x, a in ((-1.1, 20), (.1, -30), (1.0, 12)): m.box('hull', (x, -1.4, 2.30), (.24, 1.5, .24), STEEL, rot=rz(a) * rx(a * .4))
 m.slab('hull', arch(0, 1.98, 1.80, 1.22, foot=1.42), -2.52, -2.40, CREAM, axis='y')
 m.slab('hull', [(-1.0, .62), (1.0, .62), (1.0, 2.5), (-1.0, 2.5)], -2.55, -2.50, '#ffb45a', axis='y', glow=1.2)
 for s in (1, -1): hazard(m, 'hull', (s * 1.13, -2.6, .55), (s * 1.13, -2.6, 2.55), 5, (.26, .24, 0))
-m.box('hull', (0, -2.62, 2.64), (2.6, .3, .24), DARK)
+m.box('lamp', (0, -2.62, 2.64), (2.6, .3, .24), DARK)
 for i in range(4): m.box('door', (0, -2.60, .85 + .47 * i), (2.0, .10, .47), ORANGE if i % 2 else '#d9651d')
 for x in (-.62, .62):
-    m.lathe('hull', (x, -2.50, 2.93), [(.16, 0), (.25, .2), (.22, .24)], BRASS, seg=8, rot=rx(-90), metal=True); m.lathe('hull', (x, -2.72, 2.93), [(.20, 0), (.12, .06)], WARM, seg=8, rot=rx(-90), glow=3)
+    m.lathe('lamp', (x, -2.50, 2.93), [(.16, 0), (.25, .2), (.22, .24)], BRASS, seg=8, rot=rx(-90), metal=True); m.lathe('lamp', (x, -2.72, 2.93), [(.20, 0), (.12, .06)], WARM, seg=8, rot=rx(-90), glow=3)
 m.slab('ramp', [(-2.6, .62), (-3.65, .10), (-3.65, 0), (-2.6, .46)], -1.0, 1.0, DARK)
 for k in (.2, .5, .8): m.box('ramp', (0, lerp(-2.6, -3.65, k), lerp(.62, .10, k) + .03), (1.8, .14, .08), YEL, rot=rx(-26))
 # ---- decks that fold out of the sides
@@ -159,11 +162,18 @@ def work(t):
     p['hull'] = size(1, 1, 1 + .008 * wave(t, 0, 8)); return p
 def walk(t):
     return merge(P, {'axle_f': rx(-360 * t), 'axle_r': rx(-360 * t), 'hull': move(0, 0, .03 * wave(t, 0, 4)) * rx(.7 * wave(t, 0, 2)) * ry(.6 * wave(t, .0, 2)), 'crane': rz(1.5 * wave(t, 0, 2))})
+def drop(p, bone, mid, target, rot, k, arc=.5):
+    """A part breaks off: at k = 1 its rest point `mid` lies at `target` (model space) and it is turned by `rot`."""
+    h, _, par = m.bones[bone]; h = Vector(h); a = p.get(bone, Pose()); d = m.deltas(p, par)[par]; q = d.to_quaternion().inverted() @ rot.q
+    to = d.inverted() @ Vector(target) - h - q @ Vector([x * s for x, s in zip(Vector(mid) - h, a.s)])
+    p[bone] = Pose(a.q.slerp(q, k), a.loc.lerp(to, k) + Vector((0, 0, arc * 4 * k * (1 - k))), a.s)
+    return p
 def death(t):
     s = track(t, (0, 0), (.12, 1), (.24, -1), (.34, .6), (.45, 0)); k = ramp(t, .25, .62); e = ramp(t, .5, .85); j = -UP * 1.25 * ramp(t, .15, .6)
     p = {**F, 'hull': ry(2.5 * s) * ry(-9 * k) * rx(6 * k) * move(0, 0, -.50 * k), 'crane': rz(SIDE + 14 * k) * ry(-34 * e) * rx(-30 * e) * move(-.2 * e, 0, -1.3 * e), 'hopper': ry(58 * e) * rx(-14 * e) * move(.5 * e, -.1 * e, -.75 * e),
          'salt': size(1 + .06 * e, 1 + .06 * e, 1 - .1 * e) * move(.42 * e, 0, -.06 * e), 'deck_l': ry(24 * ramp(t, .35, .7)), 'deck_r': ry(-8 * ramp(t, .3, .55)), 'dial': ry(34 * ramp(t, .4, .75)) * rx(-20 * ramp(t, .4, .75)),
          'needle': turn(N, 60 - 700 * smooth(t)), 'door': ry(13 * k) * move(.05 * k, -.08 * k, -.25 * k), 'crates': ry(-20 * e) * move(-.15 * e, 0, 0), 'ramp': rx(-3 * k), 'axle_f': rx(5 * k)}
-    p.update(rope(j, 1 - .55 * ramp(t, .15, .6))); return p
+    p.update(rope(j, 1 - .55 * ramp(t, .15, .6)))
+    return drop(p, 'lamp', (0, -1.42, 1.98), (.75, -2.75, .75), rz(24) * ry(30) * rx(-10), bounce(t, .2, .68), .9)
 m.clip('idle', 4.0, idle); m.clip('work', 4.0, work); m.clip('walk', 2.8, walk, speed=2 * pi * .60 / 2.8); m.clip('build', 3.0, build); m.clip('death', 1.5, death)
 m.done()

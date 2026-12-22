@@ -156,7 +156,12 @@ fn toot(size: usize, mood: Mood, take: u32, seed: u32) -> Wave {
         let (at, long) = (at * slow, long * slow);
         if mood == Mood::Falling {
             // The air runs out of it.
-            lay(&mut out, &glide(long, hz, hz * 0.6, &[(1.0, 0.6), (2.0, 0.4), (3.0, 0.35), (5.0, 0.2)], |t| swell(t, long, 0.03, long * 0.6)), at, 0.8);
+            lay(
+                &mut out,
+                &glide(long, hz, hz * 0.6, &[(1.0, 0.6), (2.0, 0.4), (3.0, 0.35), (5.0, 0.2)], |t| swell(t, long, 0.03, long * 0.6)),
+                at,
+                0.8,
+            );
         } else {
             // Two horns side by side, a fourth apart when they are cross.
             lay(&mut out, &brass(hz, long, 0.25), at, 0.8);
@@ -285,7 +290,9 @@ pub fn house(side: Side, take: u32) -> Wave {
             (0.0, 0.9, bubbles(740 + take, 0.5, 14, 110.0, 520.0)),
             (0.0, 0.5, glide(0.5, 90.0 * k, 130.0 * k, &[(1.0, 1.0), (2.0, 0.6), (3.0, 0.3)], |t| swell(t, 0.5, 0.12, 0.3))),
         ]),
-        Side::Vit => all(&[(0.0, 0.8, bowl(329.6 * k, 1.1, 0.04)), (0.03, 0.4, glass(987.8 * k, 0.6)), (0.0, 0.3, bowl(164.8 * k, 1.1, 0.1))]),
+        Side::Vit => {
+            all(&[(0.0, 0.8, bowl(329.6 * k, 1.1, 0.04)), (0.03, 0.4, glass(987.8 * k, 0.6)), (0.0, 0.3, bowl(164.8 * k, 1.1, 0.1))])
+        }
     };
     room(&out, RATE, 0.3, 0.3)
 }

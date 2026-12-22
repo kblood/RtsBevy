@@ -48,18 +48,23 @@ pub(crate) fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     }
 }
 
-/// The building order is over, done or not. Whoever has nothing else to do goes back to its salt.
-fn leave(w: &mut World, id: UnitId, to: Option<FieldId>) {
+/// The building order is over, done or not. What comes next is in the orders, or `harvest` sends it back to its salt.
+/// Whoever has built a pump goes to work in it instead, unless its player has said otherwise.
+fn leave(w: &mut World, id: UnitId, pump: Option<FieldId>) {
     let now = w.tick;
-    let Some(u) = w.units.get(id) else { return };
-    let back = to.or(u.harvest.field).filter(|f| u.orders.len() == 1 && w.fields.get(*f).is_some_and(|f| f.left > 0));
-    if let Some(u) = w.units.get_mut(id) {
-        u.base.trying = None;
-        u.done();
-        u.orders.extend(back.map(Order::Harvest));
-        if u.clip == Clip::Work {
-            u.play(Clip::Idle, now);
-        }
+    let Some(u) = w.units.get_mut(id) else { return };
+    u.base.trying = None;
+    u.done();
+    let salt = match u.orders[..] {
+        [] => true,
+        [Order::Harvest(f)] => u.harvest.field == Some(f),
+        _ => false,
+    };
+    if let (true, Some(f)) = (salt, pump) {
+        u.orders = vec![Order::Harvest(f)];
+    }
+    if u.clip == Clip::Work {
+        u.play(Clip::Idle, now);
     }
 }
 fn give_up(w: &mut World, out: &mut Vec<Event>, id: UnitId, why: Refusal) {

@@ -143,9 +143,9 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
 
 /// Are all still there and of one mind?
 fn whole(w: &World, kind: KindId, parts: &[UnitId]) -> bool {
-    parts.iter().all(|p| {
-        w.units.get(*p).is_some_and(|u| u.here() && u.vit.fusing.as_ref().is_some_and(|(k, with)| *k == kind && with == parts))
-    })
+    parts
+        .iter()
+        .all(|p| w.units.get(*p).is_some_and(|u| u.here() && u.vit.fusing.as_ref().is_some_and(|(k, with)| *k == kind && with == parts)))
 }
 
 fn lead(w: &mut World, rules: &Rules, kind: KindId, parts: &[UnitId], out: &mut Vec<Event>) {
@@ -170,15 +170,17 @@ fn lead(w: &mut World, rules: &Rules, kind: KindId, parts: &[UnitId], out: &mut 
         return;
     }
     let stuck = all.iter().map(|u| u.walk.stuck).max().unwrap_or(0);
+    // `walk` calls it arrived when a crowd stands in the way.
+    let halted = all.iter().all(|u| u.walk.there && u.go == Go::To(meet, ONE / 2));
     let gap = all.iter().map(|u| u.at.dist(at) - u.radius - radius).max().unwrap_or(0);
-    if gap <= if stuck > HZ { CROWDED } else { TOGETHER } {
+    if gap <= if stuck > HZ || halted { CROWDED } else { TOGETHER } {
         for p in parts {
             if let Some(u) = w.units.get_mut(*p) {
                 u.vit.melt = Some(now + MELT);
                 u.go = Go::Stay;
             }
         }
-    } else if stuck > LOST {
+    } else if stuck > LOST || (halted && now >= first.vit.wait) {
         for p in parts {
             if let Some(u) = w.units.get_mut(*p) {
                 u.vit.fusing = None;
@@ -190,6 +192,9 @@ fn lead(w: &mut World, rules: &Rules, kind: KindId, parts: &[UnitId], out: &mut 
         for p in parts {
             if let Some(u) = w.units.get_mut(*p) {
                 u.go = Go::To(meet, ONE / 2);
+                if !halted {
+                    u.vit.wait = now + LOST;
+                }
             }
         }
     }

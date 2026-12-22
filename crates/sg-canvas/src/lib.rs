@@ -1,15 +1,25 @@
 //! Drawing panels and letters into a picture on the CPU, for HUD and menus. Engine-free.
+//! `skin` is the look of each people (tin, shell, glass), `icon(name)` gives small pictures (`kind.mule`, `order.stop`, `ui.salt` ...),
+//! `sheet.rs` ties areas to actions, `panels` are the boards of the HUD: plain data in, a drawn sheet out, so they can be looked at
+//! without an engine (`tests/look.rs`).
+//!
 //! Owner: lane `hud`. Read by `menu`.
 
 #![forbid(unsafe_code)]
 
 mod canvas;
+mod icons;
+mod panels;
 mod pen;
 mod sheet;
+pub mod skin;
 
 pub use canvas::*;
-pub use pen::Pen;
+pub use icons::icon;
+pub use panels::*;
+pub use pen::{Pen, SIDE};
 pub use sheet::*;
+pub use skin::Skin;
 
 /// A small picture; `dots` is RGBA from the top left. What is see-through shows the panel.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

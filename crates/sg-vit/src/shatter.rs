@@ -1,25 +1,24 @@
-//! Glass breaks: what was fused falls apart into smaller shards. And who takes every hit twice.
+//! Glass breaks: what was fused falls apart into smaller shards. And while glass melts, every hit counts twice.
 
 use crate::ground;
 use sg_contract::*;
 
-/// Health of the shards in percent.
+/// Health of the shards in percent, and with the upgrade `thick_lead`.
 pub const LEFT: i32 = 40;
+const LEFT_THICK: i32 = 70;
 /// How far they fly.
 pub const FAR: i32 = ONE * 3 / 2;
 
 pub fn fallen(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let broken = |u: &Unit| {
-        matches!(u.gone, Some(Gone::Killed(_)))
-            && u.inside.is_none()
-            && u.image_until.is_none()
-            && !rules.kind(u.kind).fused_of.is_empty()
+        matches!(u.gone, Some(Gone::Killed(_))) && u.inside.is_none() && u.image_until.is_none() && !rules.kind(u.kind).fused_of.is_empty()
     };
     let ids: Vec<UnitId> = w.units.iter().filter(|(_, u)| broken(u)).map(|r| r.0).collect();
     for id in ids {
         let Some(u) = w.units.get(id) else { continue };
         let (kind, player, at, face) = (u.kind, u.player, u.at, u.face);
         let mut parts = rules.kind(kind).fused_of.clone();
+        let hp = if w.player(player).knows(rules, "thick_lead") { LEFT_THICK } else { LEFT };
         let mut dice = w.dice(Stream::Vit, id.0);
         // A pair leaves one of its parts, all three leave two.
         parts.remove(dice.below(parts.len() as u32) as usize);
@@ -37,15 +36,15 @@ pub fn fallen(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
             let to = turned.into_iter().map(|t| ground::out_from(from, way + t, FAR)).find(|p| ground::clear(&w.map, from, *p, moves));
             // See `cast::thrown`.
             let orders = to.map(|p| Order::Cast(Ability::Blink, Target::Place(p))).into_iter().collect();
-            w.ask_unit(NewUnit { face, hp: LEFT, orders, ..NewUnit::of(part, player, from) });
+            w.ask_unit(NewUnit { face, hp, orders, ..NewUnit::of(part, player, from) });
         }
     }
 }
 
-/// Before the fight: how much the ones have who take double damage, those who melt and false images.
+/// Before the fight: how much those have who melt and therefore take double damage. (For false images `fight` counts twice itself.)
 pub fn weigh(w: &mut World) {
     for (_, u) in w.units.iter_mut() {
-        let frail = u.gone.is_none() && (u.vit.melt.is_some() || u.image_until.is_some());
+        let frail = u.gone.is_none() && u.vit.melt.is_some();
         u.vit.frail = frail.then(|| (u.hp + u.shield, u.vit.frail.map_or(0, |f| f.1)));
     }
 }

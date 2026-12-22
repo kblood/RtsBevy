@@ -3,7 +3,7 @@
 use crate::beasts::{Beasts, all_of, bite, free, prey, way};
 use sg_contract::*;
 
-/// In and out again. How much of a hit goes through a closed shell: `sg_contract::SHELL_TAKES`.
+/// In and out again. That a closed shell takes a third of a hit is the business of `fight`.
 const SHELL: [u32; 2] = [16, 12];
 /// Digging takes longer: not in the middle of a fight.
 const DIG: [u32; 2] = [28, 8];
@@ -13,6 +13,8 @@ const LURE: i32 = ONE * 7 / 4;
 const JAWS: u32 = 5;
 const JAWS_REACH: i32 = LURE + ONE * 3 / 4;
 const FIRST_BITE: i32 = 3;
+/// Only who has lain still so long bites so hard; otherwise digging and biting by turns would beat every other way to fight.
+const PATIENCE: u32 = secs(4);
 /// Afterwards it chews.
 const CHEW: u32 = 16;
 /// It digs itself in again after so long without a fight.
@@ -36,6 +38,7 @@ fn one(w: &mut World, id: UnitId, [down, up]: [u32; 2], out: &mut Vec<Event>) {
         if u.busy_until <= now {
             u.set = on;
             u.brine.setting = None;
+            u.brine.set_since = now;
             if matches!(u.order(), Some(Order::Cast(Ability::Set, _))) {
                 u.done();
             }
@@ -51,17 +54,19 @@ fn one(w: &mut World, id: UnitId, [down, up]: [u32; 2], out: &mut Vec<Event>) {
             u.brine.lurks = !u.set;
             !u.set
         }
-        // Whoever is sent somewhere gets up first, without being told.
-        Some(Order::Hold) | None => return,
-        Some(_) if u.set => {
+        // For its own orders `fight` asks for `Set` when one must get up; into a transport it is us who say so.
+        Some(Order::Board(_)) if u.set => {
             u.brine.lurks = false;
             false
         }
-        Some(_) => return,
+        Some(_) => {
+            // Sent somewhere: it doesn't dig itself in again there.
+            u.brine.lurks &= u.set;
+            return;
+        }
+        None => return,
     };
     u.go = Go::Stay;
-    u.fight.target = None;
-    u.fight.blow = None;
     u.brine.setting = Some(on);
     u.busy_until = now + if on { down } else { up };
     u.play_again(Clip::Special, now);
@@ -112,32 +117,16 @@ fn snap(w: &mut World, rules: &Rules, id: UnitId, whom: UnitId, out: &mut Vec<Ev
         u.brine.bite = None;
     }
     let (Some(u), Some(v)) = (w.units.get(id), w.units.get(whom)) else { return };
-    let Some(weapon) = rules.kind(u.kind).weapons.first() else { return };
+    // The one for those who lie in the ground.
+    let weapons = &rules.kind(u.kind).weapons;
+    let Some(weapon) = weapons.iter().find(|x| x.when == When::OnlySet).or(weapons.first()) else { return };
+    let patient = w.tick >= u.brine.set_since + PATIENCE;
     let (from, to) = (u.at, v.at);
     out.push(Event::Shot { unit: id, kind: u.kind, player: u.player, shot: ShotKind::Blow, from, to, high: false, id: None });
     if v.here() && w.gap(rules, u, v) <= JAWS_REACH {
-        let damage = FIRST_BITE * bite(w, rules, u, weapon, v);
+        let damage = if patient { FIRST_BITE } else { 1 } * bite(w, rules, u, weapon, v);
         out.push(Event::Hit { shot: ShotKind::Blow, at: to, high: false, splash: 0, on: Some(whom), damage, shield: v.shield > 0 });
         let by = u.player;
         w.asks.hurt.push(Hurt { who: whom, by, by_unit: Some(id), damage, pure: false });
-    }
-}
-
-/// After `fight` and before `walk`: nobody walks out of a shell, a moult or a bite.
-pub fn hold_still(w: &mut World, rules: &Rules) {
-    let now = w.tick;
-    for (_, u) in w.units.iter_mut() {
-        if rules.kind(u.kind).people != People::Brine || !u.here() {
-            continue;
-        }
-        let b = &u.brine;
-        if u.set || b.setting.is_some() || b.moult.is_some() || b.bite.is_some() || (b.leaping.is_none() && b.grab.is_some()) {
-            if !matches!(u.go, Go::Flung(..)) {
-                u.go = Go::Stay;
-            }
-            if u.set && u.busy_until <= now && matches!(u.clip, Clip::Special | Clip::Walk | Clip::Idle) {
-                u.play(Clip::SetIdle, now);
-            }
-        }
     }
 }

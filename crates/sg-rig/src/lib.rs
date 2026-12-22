@@ -6,15 +6,17 @@
 mod crew;
 mod ground;
 mod mend;
+mod tow;
 mod wagon;
 mod wreck;
 
 #[cfg(test)]
 mod tests;
 
+pub use crew::SET;
 pub use mend::can_mend;
-pub use wagon::{overtime_can, packs};
-pub use wreck::{may_man, wreck_near};
+pub use wagon::{FOLD, overtime_can, packs};
+pub use wreck::{LIES, START, may_man, wreck_near};
 
 use sg_contract::*;
 
@@ -22,6 +24,8 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     wreck::step(w, rules, out);
     wagon::step(w, rules, out);
     crew::step(w, rules, out);
+    // Before `mend`: whoever has just arrived at a wreck is not idle.
+    tow::step(w, rules);
     mend::step(w, rules, out);
 }
 

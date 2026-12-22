@@ -1,0 +1,23 @@
+{
+ "id": "life_snail",
+ "name": "Hermit Snail",
+ "side": "brine",
+ "height": 0.7,
+ "about": "Lives in whatever the first ships lost.",
+ "clips": {
+  "idle": {
+   "seconds": 3.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.8,
+   "loop": true,
+   "speed": 0.18
+  },
+  "special": {
+   "seconds": 0.7,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

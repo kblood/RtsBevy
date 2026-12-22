@@ -6,13 +6,13 @@ use crate::{
 };
 use sg_contract::*;
 
-/// How long a wreck lies there.
-const LIES: u32 = secs(60);
+/// Ticks a wreck lies there (from `Wreck::since`).
+pub const LIES: u32 = secs(60);
 /// So much of the price is left in it, in percent; and one part in so many of the health.
 const SALT_LEFT: i32 = 40;
 const HP_PART: i32 = 3;
-/// One crew member needs so long to start it; a second one who helps makes it half as quick again.
-const START: u32 = secs(6);
+/// Ticks of work until it runs (`Wreck::started`, for a bar); a second pair of hands makes it half as quick again.
+pub const START: u32 = secs(6);
 /// Health in percent: of a machine that was started again, and of those who climbed out.
 const STARTS_WITH: i32 = 40;
 const CREW_WITH: i32 = 50;

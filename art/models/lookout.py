@@ -88,22 +88,22 @@ def capw(x, y, z):
     w = {'chest': 1 - a}
     if a: w['arm_l' if x > 0 else 'arm_r'] = a
     return w
-cloth([(.80, .02, .36, .27), (.98, .01, .24, .19), (1.10, 0, .09, .09)], capw, TEAM, seg=8, rag=lambda i, j: (-.10 if j % 2 == 0 else .03) if i == 0 else 0, shade=.2)
+cloth([(.80, .02, .36, .27), (.98, .01, .24, .19), (1.10, 0, .09, .09)], capw, '#ff9a4a', seg=8, rag=lambda i, j: (-.10 if j % 2 == 0 else .03) if i == 0 else 0, shade=.2)
 m.raw([(-.13, .17, .98), (.13, .17, .98), (.10, .36, .62), (0, .42, .52), (-.10, .36, .62)], [[0, 1, 2, 3, 4], [4, 3, 2, 1, 0]], [{'chest': 1}] * 2 + [{'tail': 1}] * 3, TEAM)
 # blanket roll across the back
 B = 'chest'
-m.tube([(-.36, .27, 1.0), (.36, .27, 1.0)], .125, ORANGE, B, seg=8, color2='#ff9a4a')
-for x in (-.19, .19): m.tube([(x - .035, .27, 1.0), (x + .035, .27, 1.0)], .139, CREAM, B, seg=8, cap=False)
-for k in (1, -1): m.raw([(k * .366, .27 + r * cos(a), 1.0 + r * sin(a)) for r in (.085, .045) for a in (2 * pi * j / 6 for j in range(6))], [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j][::k] for j in range(6)], B, CREAM)
+m.tube([(-.47, .29, 1.0), (.47, .29, 1.0)], .165, '#c8442c', B, seg=8, color2='#e2603a')
+for x in (-.25, .25): m.tube([(x - .05, .29, 1.0), (x + .05, .29, 1.0)], .182, CREAM, B, seg=8, cap=False)
+for k in (1, -1): m.raw([(k * .476, .29 + r * cos(a), 1.0 + r * sin(a)) for r in (.115, .06) for a in (2 * pi * j / 6 for j in range(6))], [[j, (j + 1) % 6, 6 + (j + 1) % 6, 6 + j][::k] for j in range(6)], B, CREAM)
 # head: a nose, a moustache, and a hat down over the eyes
 m.ball('head', (0, -.01, 1.20), (.165, .165, .17), SKIN, seg=8, rings=5)
 m.tube([(0, -.13, 1.19), (0, -.33, 1.20), (0, -.45, 1.165)], [.05, .075, .035], '#ea7a55', 'head', seg=5)
 for k in (1, -1): m.tube([(0, -.20, 1.12), (.13 * k, -.24, 1.12), (.31 * k, -.20, 1.01)], [.05, .062, .008], HAIR, 'tache', seg=4, cap=False)
 m.ball('head', (0, -.10, 1.04), (.10, .08, .10), HAIR, seg=5, rings=3)
 # the hat: wide brim, tall crown, brass periscope
-m.lathe('hat', (0, 0, 1.255), [(.16, .03), (.37, .0), (.36, .045), (.19, .075)], CREAM, seg=9, rot=rx(9), color2='#fff3d2', shade=.08)
+m.lathe('hat', (0, 0, 1.255), [(.18, .03), (.45, .0), (.44, .055), (.20, .085)], TEAM, seg=9, rot=rx(9), shade=.08)
 m.tube([(0, 0, 1.315), (0, 0, 1.38)], [.215, .205], ORANGE, 'hat', seg=8, cap=False)
-m.lathe('hat', (0, 0, 1.37), [(.20, 0), (.165, .11), (.08, .13)], CREAM, seg=8, color2='#fff3d2')
+m.lathe('hat', (0, 0, 1.37), [(.215, 0), (.185, .13), (.09, .16)], CREAM, seg=8, color2='#fff3d2')
 m.tube([(0, .02, 1.40), (0, .02, 1.60)], .066, DARK, 'hat', seg=5, cap=False)
 m.tube([(0, .02, 1.40), (0, .02, 1.72)], .048, BRASS, 'scope', seg=5, metal=True, cap=False)
 m.tube([(0, .10, 1.72), (0, -.16, 1.72)], [.075, .085], BRASS, 'eye', seg=6, metal=True)
@@ -111,15 +111,15 @@ m.tube([(0, -.155, 1.72), (0, -.185, 1.72)], [.115, .12], DARK, 'eye', seg=8)
 dome('eye', (0, -.19, 1.72), .095, .06, LAMP, seg=8, glow=3)
 # the rifle, longer than he is
 g = lambda x, y, z: G + Vector((x, y, z))
-m.box('gun', g(0, .17, -.045), (.075, .24, .17), WOOD); m.box('gun', g(0, -.06, 0), (.08, .30, .11), WOOD)
-m.tube([g(0, -.10, .03), g(0, -1.08, .03)], [.052, .044], STEEL, 'gun', seg=6, metal=True, cap=False)
-m.tube([g(0, -1.0, .03), g(0, -1.12, .03)], [.065, .075], BRASS, 'gun', seg=6, metal=True)
-m.tube([g(-.06, -.30, -.05), g(.06, -.30, -.05)], .10, YELLOW, 'gun', seg=7)       # reel of line
-m.box('gun', g(0, -.52, .0), (.085, .26, .09), WOOD)
-m.tube([g(0, -1.10, .03), g(0, -1.34, .03)], .026, DARK, 'harp', seg=4)
+m.box('gun', g(0, .17, -.045), (.11, .30, .22), WOOD); m.box('gun', g(0, -.06, 0), (.11, .30, .14), WOOD)
+m.tube([g(0, -.10, .03), g(0, -1.08, .03)], [.078, .066], DARK, 'gun', seg=6, metal=True, cap=False)
+m.tube([g(0, -1.0, .03), g(0, -1.12, .03)], [.095, .11], BRASS, 'gun', seg=6, metal=True)
+m.tube([g(-.09, -.30, -.04), g(.09, -.30, -.04)], .15, YELLOW, 'gun', seg=7)       # reel of line
+m.box('gun', g(0, -.52, .0), (.12, .28, .12), WOOD)
+m.tube([g(0, -1.10, .03), g(0, -1.36, .03)], .040, STEEL, 'harp', seg=4)
 H = -1.30
-m.raw([g(0, H - .26, .03), g(.10, H + .06, .03), g(0, H - .0, .065), g(-.10, H + .06, .03), g(0, H, -.005)], [[0, 2, 1], [0, 3, 2], [0, 1, 4], [0, 4, 3], [1, 2, 3, 4]], 'harp', '#e9eef4', metal=True)
-bang('flash', g(0, -1.13, .03), .20)
+m.raw([g(0, H - .34, .03), g(.17, H + .10, .03), g(0, H - .0, .10), g(-.17, H + .10, .03), g(0, H, -.04)], [[0, 2, 1], [0, 3, 2], [0, 1, 4], [0, 4, 3], [1, 2, 3, 4]], 'harp', '#e9eef4', metal=True)
+bang('flash', g(0, -1.13, .03), .32)
 for i, (x, y, z, r) in enumerate(((.03, -.02, 0, .12), (-.08, -.12, .07, .09))): m.ball('puff', g(x, -1.17 + y, .06 + z), r, '#e9e2d6', seg=5, rings=3, rot=rx(20 + 30 * i))
 
 LEGS = [dict(u='thigh_l', l='shin_l', f='foot_l', phase=0), dict(u='thigh_r', l='shin_r', f='foot_r', phase=.5)]

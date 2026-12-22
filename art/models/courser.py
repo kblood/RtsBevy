@@ -53,18 +53,18 @@ m.bones_lr('tipw', W1, Vector((.85, .36, 1.62)), 'wing')
 m.bone('fin', (0, .24, 1.08), (0, .5, 1.1), 'hip')
 m.bone('crest', HD + Vector((0, .06, .16)), HD + Vector((0, .16, .45)), 'head')
 
-BODY, BELLY, RIDGE = CORAL, SAND, '#d9506a'
+BODY, BELLY, RIDGE = '#ff7258', '#ffe2b0', '#6b3f9c'      # strong on pale sand: a violet back, a striped spring
 def paint(n, fn):
     for i in range(n, len(m.v)):
         c = fn(m.v[i])
         if c: m.c[i] = tuple(clamp(x * (.9 + .16 * clamp((m.v[i].z - .1) / 1.8))) for x in rgb(c))
 K = 27; pts = [helix(i / (K - 1)) for i in range(K)]
 n = len(m.v)
-m.tube(pts, [lerp(.165, .095, (i / (K - 1)) ** .7) * (1.06 if i % 2 else .94) * (1 if i < K - 1 else .35) for i in range(K)], BODY, [f't{i}' for i in range(TN)], seg=6, blendness=1)
+m.tube(pts, [lerp(.185, .125, (i / (K - 1)) ** .7) * (1.06 if i % 2 else .94) * (1 if i < K - 1 else .35) for i in range(K)], BODY, [f't{i}' for i in range(TN)], seg=6, blendness=1)
 for i in range(K):          # rings of coral and sand
-    for j in range(6): m.c[n + i * 6 + j] = tuple(x * (.88 + .02 * i / K) for x in rgb(BODY if i % 6 < 3 else '#ffd0a0'))
+    for j in range(6): m.c[n + i * 6 + j] = tuple(x * (.88 + .02 * i / K) for x in rgb(BODY if i % 6 < 3 else RIDGE))
 # ---- body: ridged like armour, sand-coloured belly
-ST = [(.04, .78, .17), (.0, .88, .24), (-.05, .98, .275), (-.08, 1.08, .335), (-.07, 1.18, .31), (-.03, 1.29, .33), (.04, 1.39, .26), (.10, 1.49, .245), (.12, 1.60, .18), (.07, 1.72, .18)]
+ST = [(.04, .78, .19), (.0, .88, .28), (-.05, .98, .33), (-.08, 1.08, .40), (-.07, 1.18, .375), (-.03, 1.29, .40), (.04, 1.39, .32), (.10, 1.49, .28), (.12, 1.60, .20), (.07, 1.72, .19)]
 n = len(m.v); m.tube([(0, y, z) for y, z, r in ST], [(r * .88, r) for y, z, r in ST], BODY, 'hip', seg=10)
 for i in range(n, len(m.v)):
     z = m.v[i].z; a, b = ramp(z, 1.02, 1.24), ramp(z, 1.40, 1.60); m.w[i] = {k: v for k, v in {'hip': 1 - a, 'chest': a * (1 - b), 'neck': a * b}.items() if v > 0}
@@ -72,7 +72,7 @@ def mid(z):
     for a, b in zip(ST, ST[1:]):
         if z <= b[1]: return lerp(a[0], b[0], clamp((z - a[1]) / (b[1] - a[1])))
     return ST[-1][0]
-paint(n, lambda v: BELLY if v.y - mid(v.z) < -.10 else BODY if v.y < mid(v.z) + .12 else RIDGE)
+paint(n, lambda v: BELLY if v.y - mid(v.z) < -.10 else BODY if v.y < mid(v.z) + .08 else RIDGE)
 # ---- head: a horse with a trumpet
 n = len(m.v)
 m.ball('head', HD + Vector((0, -.04, .05)), (.185, .24, .20), BODY, seg=10, rings=6, rot=rx(-10))
@@ -90,9 +90,9 @@ vane('crest', [(HD.y + y, HD.z + z) for y, z in ((-.14, .15), (.10, .02), (.24, 
 vane('fin', [(.20, .92), (.46, .84), (.44, .98), (.60, 1.06), (.48, 1.14), (.56, 1.30), (.36, 1.27), (.20, 1.28)], .11)
 # wings
 def ww(x, z): k = ramp(x, .30, .52); return {'wing_l': 1 - k, 'tipw_l': k} if 0 < k < 1 else {('tipw_l' if k else 'wing_l'): 1}
-q = rz(18) * rx(38)
-m.plate('wing_l', [(0, -.10), (.22, -.20), (.34, -.10), (.55, -.16), (.58, .02), (.80, .06), (.62, .22), (.30, .26), (0, .14)], .08, TEAM, at=(.17, .14, 1.36), rot=q, bones=lambda x, z: ww(x + .17, z), mirror=True)
-for (y, z, r) in ((-.02, 1.20, .055), (.0, 1.02, .045), (.05, 1.42, .042)): m.ball('hip' if z < 1.1 else 'chest', (.262 if z > 1.1 and z < 1.3 else .225, y, z), (.03, r, r), LIGHT, glow=2.5, seg=6, rings=3, mirror=True)
+q = rz(18) * rx(66)       # leaning far back, so that they show from above on both sides
+m.plate('wing_l', [(0, -.11), (.20, -.21), (.32, -.10), (.52, -.17), (.54, .02), (.80, .06), (.58, .22), (.30, .27), (0, .15)], .09, TEAM, at=(.22, .14, 1.36), rot=q, bones=lambda x, z: ww(x + .17, z), mirror=True)
+for (y, z, r) in ((-.02, 1.20, .055), (.0, 1.02, .045), (.05, 1.42, .042)): m.ball('hip' if z < 1.1 else 'chest', (.325 if z > 1.1 and z < 1.3 else .275, y, z), (.03, r, r), LIGHT, glow=2.5, seg=6, rings=3, mirror=True)
 
 # ---- poses. The spring hangs between the hip and its foot
 REST = Vector((0, .02, .84))

@@ -41,9 +41,9 @@
    "effect": null,
    "bone": "claw",
    "at": [
-    0.31,
-    -1.028,
-    0.918
+    0.293,
+    -1.135,
+    0.998
    ],
    "about": "Swings the claw and snaps it shut."
   }

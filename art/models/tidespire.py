@@ -40,24 +40,24 @@ class Lean(Model):       # thrifty shapes: small things get few sides, spikes ar
 
 SAND, SAND2, CORAL, CORAL2, TEAL, TEAL2, VIOLET, VIOLET2, SPOT, PEARL = '#e3bf88', '#fbeac6', '#e85a52', '#ff9a86', '#157a7c', '#2dc0b4', '#4b2f7a', '#7d55b5', '#7dfff0', '#ffe3dc'
 
-m = Lean('tidespire', 'Tidespire', height=3.1, side='brine', about='Tall coral with a waterfall. Spreads wet ground.')
+m = Lean('tidespire', 'Tidespire', height=4.3, side='brine', about='Tall coral with a waterfall. Spreads wet ground.')
 m.joint('root', (0, 0, 0))
 m.joint('pool', (0, 0, 0), 'root')
 m.joint('trunk', (0, .16, .15), 'root')
-m.joint('mid', (.02, .16, 1.10), 'trunk')
-m.joint('high', (0, .16, 2.0), 'mid')
+m.joint('mid', (.02, .16, 1.55), 'trunk')
+m.joint('high', (0, .16, 2.85), 'mid')
 D = Vector((-.42, -.91, 0)).normalized()       # the tip curls over this way, like a wave that breaks
 def horn(k):
-    if k < .66: q = k / .66; return Vector((.09 * sin(5 * q), .24 + .06 * sin(pi * q), .10 + 2.16 * q))
-    q = (k - .66) / .34; a = math.radians(180 - 285 * q); r = lerp(.42, .15, q); return Vector((.09 * sin(5), .24, 2.26)) + D * (.42 + r * cos(a)) + Vector((0, 0, r * 1.05 * sin(a)))
-B = (('low', (-.40, -.26, .74), .40, 'trunk'), ('middle', (.44, -.12, 1.42), .32, 'mid'), ('crown', (-.17, -.22, 1.80), .29, 'high'))
+    if k < .66: q = k / .66; return Vector((.09 * sin(5 * q), .24 + .06 * sin(pi * q), .10 + 3.12 * q))
+    q = (k - .66) / .34; a = math.radians(180 - 285 * q); r = lerp(.42, .15, q); return Vector((.09 * sin(5), .24, 3.22)) + D * (.42 + r * cos(a)) + Vector((0, 0, r * 1.05 * sin(a)))
+B = (('low', (-.34, -.34, .92), .42, 'trunk'), ('middle', (.42, -.20, 1.80), .36, 'mid'), ('crown', (-.17, -.24, 2.62), .33, 'high'))
 for n, at, r, par in B: m.joint(n, at, par)
-m.joint('fall1', (-.16, -.05, 2.36), 'root'); m.joint('fall2', (.16, -.32, 1.66), 'root'); m.joint('fall3', (-.36, -.55, .98), 'root')
+m.joint('fall1', (-.16, -.05, 3.30), 'root'); m.joint('fall2', (.16, -.36, 2.0), 'root'); m.joint('fall3', (-.34, -.62, 1.14), 'root')
 for n in ('drop1', 'drop2', 'drop3'): m.joint(n, (0, 0, 0), 'root', hidden=True)
 m.joint('fingers', horn(.72), 'high')
 m.bones_lr('coral', (.50, .48, 0), (.50, .48, .25), 'root')
 m.joint('ripple', (0, -.1, .30), 'root', hidden=True)
-m.joint('exit', (0, -1.05, 0), 'root'); m.joint('lamp', (0, -.1, 2.7), 'root')
+m.joint('exit', (0, -1.05, 0), 'root'); m.joint('lamp', (0, -.1, 3.7), 'root')
 
 # pool at the foot: a scalloped shell full of light
 N = 18
@@ -72,11 +72,11 @@ for i in range(K):
 for j in range(4):
     pts, rad = [], []
     for i in range(K):
-        k = i / (K - 1); a = 2 * pi * (j / 4 + 1.3 * k); w = .19 * (1 - k) ** .7 + .045; pts.append(C[i] + FR[i][0] * w * cos(a) + FR[i][1] * w * sin(a)); rad.append(.185 * (1 - k) ** .7 + .06)
-    m.tube(pts, rad, CORAL if j % 2 == 0 else VIOLET, ['trunk', 'mid', 'high', 'fingers'], seg=5, color2=CORAL2 if j % 2 == 0 else '#8f63c8', shade=.16)
+        k = i / (K - 1); a = 2 * pi * (j / 4 + 1.3 * k); w = .23 * (1 - k) ** .7 + .05; pts.append(C[i] + FR[i][0] * w * cos(a) + FR[i][1] * w * sin(a)); rad.append(.235 * (1 - k) ** .7 + .07)
+    m.tube(pts, rad, CORAL if j % 2 == 0 else '#c23a52', ['trunk', 'mid', 'high', 'fingers'], seg=5, color2='#ffb3a0' if j % 2 == 0 else CORAL2, shade=.16)
 m.ball('fingers', C[-1], .13, SPOT, seg=8, rings=5, glow=2)
 for i in (6, 8, 10):     # lights along the back of the curl
-    o = (C[i] - Vector((C[7].x, C[7].y, 0)) - D * .42 - Vector((0, 0, 2.2))); o = -D if i < 8 else o.normalized(); m.ball('fingers' if i > 8 else 'high', C[i] + o * (.30 - .012 * i), .085, SPOT, seg=6, rings=4, glow=3)
+    o = (C[i] - Vector((C[7].x, C[7].y, 0)) - D * .42 - Vector((0, 0, 3.16))); o = -D if i < 8 else o.normalized(); m.ball('fingers' if i > 8 else 'high', C[i] + o * (.30 - .012 * i), .085, SPOT, seg=6, rings=4, glow=3)
 # basins that hang on it, each with a frill in the player's colour
 for n, at, r, par in B:
     at = Vector(at); m.rows([ring(at, r * .30, -.26, n=14), ring(at, r * .86, -.08, .06, n=14), ring(at, r, .06, .10, .05, n=14)], n, '#c98a6a', color2=SAND2, shade=.15)
@@ -88,10 +88,10 @@ def ribbon(bone, a, b, w0, w1, out):
     for i in range(6):
         k = i / 5; q = Vector((lerp(a.x, b.x, 1 - (1 - k) ** 2), lerp(a.y, b.y, 1 - (1 - k) ** 2), lerp(a.z, b.z, k ** 1.7))); w = lerp(w0, w1, k)
         rows.append([q - s * w - d * .015, q - s * w * .5 + d * .05, q + s * w * .5 + d * .05, q + s * w - d * .015, q - d * .05])
-    m.rows(rows[::-1], bone, '#86dfe8', color2='#eafdff', shade=0)
+    m.rows(rows[::-1], bone, '#d4f7fa', glow=1, shade=0)
     return lambda k: Vector((lerp(a.x, b.x, 1 - (1 - k) ** 2), lerp(a.y, b.y, 1 - (1 - k) ** 2), lerp(a.z, b.z, k ** 1.7))) + d * .07
-ribbon('fall1', C[-1] + Vector((0, 0, -.02)), (-.17, -.24, 1.86), .08, .13, 0)
-F = [ribbon('fall1', (.05, -.34, 1.95), (.38, -.26, 1.49), .10, .12, 0), ribbon('fall2', (.18, -.32, 1.57), (-.22, -.42, .82), .11, .13, 0), ribbon('fall3', (-.38, -.58, .90), (-.30, -.70, .25), .15, .19, 0)]
+ribbon('fall1', C[-1] + Vector((0, 0, -.02)), (-.17, -.26, 2.68), .10, .16, 0)
+F = [ribbon('fall1', (.06, -.40, 2.78), (.36, -.30, 1.87), .16, .19, 0), ribbon('fall2', (.16, -.42, 1.95), (-.18, -.50, 1.00), .17, .20, 0), ribbon('fall3', (-.34, -.70, 1.08), (-.22, -.72, .25), .21, .27, 0)]
 for i in range(3): m.ball(f'drop{i + 1}', (0, 0, 0), (.14, .08, .12), '#d8fffb', seg=6, rings=4, glow=2)
 m.rows([ring((0, -.1, .27), .5, 0, n=14), ring((0, -.1, .27), .42, 0, n=14)], 'ripple', '#e6fffb', glow=3)
 def branch(bone, p, q, r, col, col2, tip=None, **kw):
@@ -118,7 +118,7 @@ def build(t):
     return merge(g, idle(0))
 def death(t):
     dry = 1 - ramp(t, 0, .16); c = ramp(t, .14, .62); s = ramp(t, .5, 1); p = {f'fall{i}': size(dry) for i in (1, 2, 3)}
-    p.update({'trunk': ry(-14 * c) * rx(6 * c) * size(1, None, 1 - .15 * s), 'mid': ry(-84 * c) * move(-.10 * c, -.10 * c, -.46 * c), 'high': ry(-12 * ramp(t, .25, .7)) * rx(10 * c) , 'low': ry(-30 * c) * size(1 - .2 * s), 'middle': ry(30 * c), 'crown': size(1 - .2 * s), 'pool': size(1 + .05 * s, None, 1 - .5 * s)})
+    p.update({'trunk': ry(-14 * c) * rx(6 * c) * size(1, None, 1 - .15 * s), 'mid': ry(-86 * c) * move(-.05 * c, -.10 * c, -.86 * c) * size(1, None, 1 - .28 * c), 'high': ry(-12 * ramp(t, .25, .7)) * rx(10 * c) , 'low': ry(-30 * c) * size(1 - .2 * s), 'middle': ry(30 * c), 'crown': size(1 - .2 * s), 'pool': size(1 + .05 * s, None, 1 - .5 * s)})
     for k, i in (('_l', 1), ('_r', -1)): p['coral' + k] = ry(55 * i * ramp(t, .3, .8))
     return p
 

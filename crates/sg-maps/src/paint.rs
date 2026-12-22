@@ -152,7 +152,7 @@ impl Painter {
         /// Tiles of rock at each side, of even ground before and behind.
         const CHEEK: i32 = 2;
         const LANDING: i32 = 4;
-        let (dx, dy) = match up {
+        let (dx, dy): (i32, i32) = match up {
             Side::N => (0, -1),
             Side::S => (0, 1),
             Side::W => (-1, 0),

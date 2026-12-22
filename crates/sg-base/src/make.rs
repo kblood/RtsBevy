@@ -6,6 +6,8 @@ use sg_contract::*;
 /// Places in a queue, and eggs in a pool.
 pub const QUEUE: usize = 5;
 pub const EGGS: usize = 8;
+/// One round of the clip `work`.
+const BUSY: u32 = secs(3);
 
 /// Eggs, or one after the other?
 pub(crate) fn lays(rules: &Rules, building: &Unit, what: &Making) -> bool {
@@ -92,8 +94,27 @@ pub fn percent_done(rules: &Rules, u: &Unit) -> Option<u32> {
     Some((done.min(time) as u64 * 100 / u64::from(time)) as u32)
 }
 
+/// A house where something is being made looks busy. Pumps and Reefs are `harvest`'s, wagons on the road `rig`'s, towers `fight`'s.
+fn look_busy(w: &mut World, rules: &Rules) {
+    let now = w.tick;
+    for (_, u) in w.units.iter_mut() {
+        let k = rules.kind(u.kind);
+        let mine = k.size.is_some() && (k.main || k.made_by.is_some()) && !k.on_vent && k.weapons.is_empty();
+        if !mine || !u.finished() || u.gone.is_some() || u.rig.packed || u.rig.folding.is_some() {
+            continue;
+        }
+        let busy = !u.base.stuck && !(u.base.queue.is_empty() && u.brine.eggs.is_empty());
+        if busy && u.clip == Clip::Idle {
+            u.play(Clip::Work, now);
+        } else if !busy && u.clip == Clip::Work && now >= u.clip_from + BUSY {
+            u.play(Clip::Idle, now);
+        }
+    }
+}
+
 pub(crate) fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let now = w.tick;
+    look_busy(w, rules);
     let at_work = |u: &Unit| u.gone.is_none() && u.finished() && (!u.base.queue.is_empty() || u.base.stuck);
     let all: Vec<UnitId> = w.units.iter().filter(|(_, u)| at_work(u)).map(|r| r.0).collect();
     for id in all {
