@@ -8,6 +8,13 @@ use std::f32::consts::{PI, TAU};
 /// A little over the ground, so that it never flickers with it.
 const FLOOR: f32 = 0.06;
 
+/// Over bright sand light alone only turns white. A line of its deep colour lies below it, and carries it.
+fn deep(c: Ink, alpha: f32) -> Ink {
+    let most = c[0].max(c[1]).max(c[2]).max(0.01);
+    let own = |v: f32| (v / most).max(0.0).powf(1.6) * 0.8;
+    [own(c[0]), own(c[1]), own(c[2]), alpha]
+}
+
 pub fn mark(m: &Mark, now: f32, to: &mut Brush) {
     if m.age < 0.0 {
         return;
@@ -54,10 +61,22 @@ pub fn mark(m: &Mark, now: f32, to: &mut Brush) {
             // White at first, then its own colour, thinner and thinner.
             let wide = m.size * (1.0 - t).powf(0.6);
             let line = [m.at, m.at.lerp(end, 0.5), end];
+            ribbon(to.on(false), &line, eye, |_| wide * 1.9, |_| deep(c, c[3].min(1.0) * 0.55 * (1.0 - t)));
             for (far, much) in [(4.6, 0.045), (2.4, 0.12)] {
                 ribbon(to.on(true), &line, eye, |_| wide * far, |_| thin(c, c[3] * much));
             }
-            ribbon(to.on(true), &line, eye, |_| wide, |_| pale(c, 0.75 * (1.0 - t)));
+            ribbon(to.on(true), &line, eye, |_| wide, |_| pale(c, 0.6 * (1.0 - t)));
+        }
+        Sign::Trail { by, to: end } => {
+            // A bow through all three places.
+            let mut points = [m.at; 9];
+            for (i, p) in points.iter_mut().enumerate() {
+                let u = i as f32 / 8.0;
+                *p = m.at * ((1.0 - u) * (1.0 - 2.0 * u)) + by * (4.0 * u * (1.0 - u)) + end * (u * (2.0 * u - 1.0));
+            }
+            let wide = |u: f32| m.size * (1.0 - u).powf(0.7);
+            ribbon(to.on(false), &points, eye, |u| wide(u) * 1.8, |u| deep(c, c[3].min(1.0) * 0.65 * (1.0 - u)));
+            ribbon(to.on(m.add), &points, eye, wide, |u| thin(pale(c, 0.5 * (1.0 - u)), c[3] * (1.0 - u) * (1.0 - u)));
         }
         Sign::Rope { to: end, sag } => rope(m, end, sag, c, to),
         Sign::Cracks => cracks(m, floor, t, to),
@@ -88,7 +107,11 @@ pub fn mark(m: &Mark, now: f32, to: &mut Brush) {
 /// A ring on the ground that never gets thinner than the picture can show: from far away it would break into dots.
 fn hoop(to: &mut Brush, add: bool, at: Vec3, r: f32, thick: f32, sides: u32, c: Ink) {
     let least = to.eye.distance(at) * 0.0045 / r.max(0.05);
-    ring(to.on(add), at, r, thick.max(least).min(0.9), sides, c);
+    let thick = thick.max(least).min(0.9);
+    if add {
+        ring(to.on(false), at, r, thick, sides, deep(c, c[3].min(1.0) * 0.45));
+    }
+    ring(to.on(add), at, r, thick, sides, c);
 }
 
 /// Almost nothing in the middle, bright at the rim, with a glint that wanders.
@@ -153,22 +176,28 @@ fn arc(m: &Mark, [from, sweep, tilt]: [f32; 3], t: f32, c: Ink, to: &mut Brush) 
     }
     let q = Quat::from_rotation_y(m.turn) * Quat::from_rotation_z(tilt);
     let steps = if to.fine { 26 } else { 18 };
-    let rows = (0..=steps).map(|i| {
-        let u = i as f32 / steps as f32;
-        let a = from + sweep * (tail + (lead - tail) * u);
-        let out = q * Vec3::new(a.sin(), 0.0, a.cos()) * m.size;
-        // A thin crescent: nothing at the tail, widest shortly before the edge, sharp at the edge itself.
-        // A long blade is not a broader one.
-        let wide = (0.05 + 0.2 * u).min((0.05 + 0.25 * u) / m.size) * ((1.0 - u) * 7.0 + 0.12).min(1.0);
-        let bright = thin(pale(c, 0.35 + 0.55 * u), c[3] * u * u);
-        [
-            (m.at + out * (1.0 - wide), clear(c)),
-            (m.at + out * (1.0 - wide * 0.45), thin(c, c[3] * u * u * 0.3)),
-            (m.at + out * (1.0 - wide * 0.1), bright),
-            (m.at + out * 1.012, clear(c)),
-        ]
-    });
-    band(to.on(m.add), rows);
+    for cover in [true, false] {
+        if cover && !m.add {
+            continue;
+        }
+        let tone = |c: Ink, alpha: f32| if cover { deep(c, alpha.min(1.0) * 0.6) } else { thin(c, alpha) };
+        let rows = (0..=steps).map(|i| {
+            let u = i as f32 / steps as f32;
+            let a = from + sweep * (tail + (lead - tail) * u);
+            let out = q * Vec3::new(a.sin(), 0.0, a.cos()) * m.size;
+            // A thin crescent: nothing at the tail, widest shortly before the edge, sharp at the edge itself.
+            // A long blade is not a broader one.
+            let wide = (0.05 + 0.2 * u).min((0.05 + 0.25 * u) / m.size) * ((1.0 - u) * 7.0 + 0.12).min(1.0);
+            let edge = if cover { c } else { pale(c, 0.25 + 0.5 * u) };
+            [
+                (m.at + out * (1.0 - wide), tone(c, 0.0)),
+                (m.at + out * (1.0 - wide * 0.45), tone(c, c[3] * u * u * 0.3)),
+                (m.at + out * (1.0 - wide * 0.1), tone(edge, c[3] * u * u)),
+                (m.at + out * 1.012, tone(c, 0.0)),
+            ]
+        });
+        band(to.on(cover != m.add), rows);
+    }
 }
 
 fn bolt(m: &Mark, end: Vec3, now: f32, c: Ink, to: &mut Brush) {
@@ -182,8 +211,9 @@ fn bolt(m: &Mark, end: Vec3, now: f32, c: Ink, to: &mut Brush) {
         *p = m.at.lerp(end, u) + rand.dir() * far * 0.07 * (u * PI).sin().sqrt().max(0.0);
     }
     let eye = to.eye;
-    ribbon(to.on(true), &points, eye, |_| m.size * 3.2, |_| thin(c, c[3] * 0.28));
-    ribbon(to.on(true), &points, eye, |u| m.size * (1.2 - 0.5 * u), |_| pale(c, 0.8));
+    ribbon(to.on(false), &points, eye, |_| m.size * 2.4, |_| deep(c, c[3].min(1.0) * 0.6));
+    ribbon(to.on(true), &points, eye, |_| m.size * 3.6, |_| thin(c, c[3] * 0.22));
+    ribbon(to.on(true), &points, eye, |u| m.size * (1.1 - 0.5 * u), |_| pale(c, 0.55));
     for _ in 0..3 {
         let from = points[3 + (rand.one() * 9.0) as usize];
         let way = ((end - m.at).normalize_or(Vec3::NEG_Y) + rand.dir()) * far * 0.12;

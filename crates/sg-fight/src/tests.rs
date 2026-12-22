@@ -67,6 +67,9 @@ fn a_duel_is_fair() {
     for key in ["rivet", "nipper", "flint", "glint", "dozer"] {
         let mut y = Yard::new();
         let (a, b) = (y.put(key, 0, 1000, 1000), y.put(key, 1, 1500, 1000));
+        // Told to: idle ones look round at different ticks, and one would notice the other a moment sooner.
+        y.order(a, Order::Attack(b));
+        y.order(b, Order::Attack(a));
         let mut fell = 0;
         for _ in 0..secs(90) {
             fell += y.tick().iter().filter(|e| matches!(e, Event::Fell { .. })).count();

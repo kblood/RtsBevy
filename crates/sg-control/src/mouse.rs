@@ -9,7 +9,7 @@ use crate::{
     tools::{self, Did},
 };
 use bevy::prelude::*;
-use sg_contract::{Aim, KindId, Order, Target, UnitId, What};
+use sg_contract::{Aim, Event, KindId, Order, Target, UnitId, What};
 use sg_view::{Chosen, Game, Marked, Pointer, Ring, Tool};
 
 /// Dots the mouse must move before a click becomes a box.
@@ -133,8 +133,10 @@ pub(crate) fn mouse(
                 *tool = Tool::Select;
             }
         }
-        Did::No => {
-            ring.write(Ring::Refused);
+        // The HUD writes it down and the sound buzzes, as when the simulation refuses.
+        Did::No(why) => {
+            let player = game.me;
+            game.events.push(Event::Refused { player, why });
         }
     }
 }

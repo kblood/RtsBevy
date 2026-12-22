@@ -122,12 +122,7 @@ fn the_boards_fit_a_small_screen() {
             team: [60, 130, 255, 255],
             name: "Gammel Bertha den Uforfærdede".into(),
             below: "Voksen. Angriber på vej derhen".into(),
-            bars: vec![
-                bar(740, "214/290", skin::health_ink(740)),
-                bar(400, "40/100", skin::SHIELD),
-                bar(620, "93/150", skin::ENERGY),
-                bar(300, "Voksen", skin::FAIR),
-            ],
+            bars: vec![bar(740, "214/290", skin::health_ink(740)), bar(400, "40/100", skin::SHIELD), bar(620, "93/150", skin::ENERGY)],
             facts: vec![
                 fact("shot.Nail", "12 (+4 hårdt)", 2),
                 fact("shot.Flak", "8 pr. 1,2 s", 1),
@@ -211,7 +206,11 @@ fn the_boards_fit_a_small_screen() {
             text: "Laver: Bolværk, 12 s".into(),
         });
         one.draw(&mut s);
-        lay(&mut screen, &s, left.x + left.w + 2, 140);
+        lay(&mut screen, &s, left.x + left.w + 2, 180);
+        let few =
+            (0..5).map(|i| Face { icon: kind(i), health: 900, count: 1, lead: i == 0, act: Some(1), alt: None, tip: tip() }).collect();
+        Crowd { faces: few, wide }.draw(&mut s);
+        lay(&mut screen, &s, left.x + left.w + 2, 138);
         let face = |i: usize| Face {
             icon: kind(i),
             health: 1000 - (i as i32 * 137) % 960,

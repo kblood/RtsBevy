@@ -26,7 +26,7 @@ pub struct Mood {
     rim: (Color, f32),
     /// The sky from above, along the horizon, and the light that comes back from the ground.
     sky: [Color; 3],
-    /// What the distance fades into.
+    /// What the distance fades into, and what lies beyond the land: as dark as its last metres, or the map would be a box on a table.
     haze: Color,
     /// A tint for the whole picture: warmer over 0.
     warmth: f32,
@@ -36,14 +36,14 @@ pub struct Mood {
 /// A low sun over the shore: gold, long blue shadows.
 fn gold() -> Mood {
     Mood {
-        sun: Color::linear_rgb(1.0, 0.70, 0.40),
+        sun: Color::linear_rgb(1.0, 0.78, 0.54),
         strength: 1.05,
         from: Vec3::new(-0.90, 0.72, -0.22),
         fill: (Color::linear_rgb(0.72, 0.82, 1.0), 0.20),
         rim: (Color::linear_rgb(1.0, 0.62, 0.42), 0.22),
         sky: [Color::linear_rgb(0.36, 0.44, 0.68), Color::linear_rgb(0.46, 0.38, 0.40), Color::linear_rgb(0.34, 0.25, 0.18)],
-        haze: Color::linear_rgb(0.060, 0.050, 0.070),
-        warmth: 0.02,
+        haze: Color::linear_rgb(0.016, 0.018, 0.032),
+        warmth: 0.01,
         sea: Color::linear_rgba(1.0, 1.0, 1.0, 1.0),
         glint: Color::linear_rgb(2.4, 2.0, 1.5),
     }
@@ -57,7 +57,7 @@ fn pearl() -> Mood {
         fill: (Color::linear_rgb(0.86, 0.82, 1.0), 0.24),
         rim: (Color::linear_rgb(1.0, 0.58, 0.66), 0.20),
         sky: [Color::linear_rgb(0.50, 0.46, 0.66), Color::linear_rgb(0.60, 0.44, 0.52), Color::linear_rgb(0.36, 0.28, 0.24)],
-        haze: Color::linear_rgb(0.090, 0.062, 0.088),
+        haze: Color::linear_rgb(0.020, 0.018, 0.034),
         warmth: 0.0,
         sea: Color::linear_rgba(1.05, 0.98, 1.10, 1.0),
         glint: Color::linear_rgb(2.0, 1.7, 2.0),
@@ -72,7 +72,7 @@ fn blue() -> Mood {
         fill: (Color::linear_rgb(0.80, 0.80, 1.0), 0.20),
         rim: (Color::linear_rgb(1.0, 0.48, 0.26), 0.36),
         sky: [Color::linear_rgb(0.30, 0.38, 0.72), Color::linear_rgb(0.50, 0.36, 0.44), Color::linear_rgb(0.24, 0.22, 0.30)],
-        haze: Color::linear_rgb(0.026, 0.034, 0.075),
+        haze: Color::linear_rgb(0.011, 0.016, 0.036),
         warmth: -0.01,
         sea: Color::linear_rgba(0.85, 0.95, 1.15, 1.0),
         glint: Color::linear_rgb(1.7, 2.0, 2.6),

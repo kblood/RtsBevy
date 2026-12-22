@@ -17,7 +17,8 @@ pub fn smooth(low: f32, high: f32, x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 fn cloud(x: f32, z: f32, by: f32, seed: i32) -> f32 {
-    let (x, z) = (x * by, z * by);
+    // Turned as in `sg-terrain`.
+    let (x, z) = ((x * 0.80 - z * 0.60) * by, (x * 0.60 + z * 0.80) * by);
     let (x0, z0) = (x.floor(), z.floor());
     let (a, b) = (smooth(0.0, 1.0, x - x0), smooth(0.0, 1.0, z - z0));
     let at = |i: i32, j: i32| hash(x0 as i32 + i, seed, z0 as i32 + j);

@@ -344,6 +344,15 @@ fn at_once(fx: &mut Effects, stage: &Stage, bones: &mut Bones, unit: UnitId, act
             let far = from.distance(to).max(0.1);
             let way = (to - from) / far;
             let c = if shot == ShotKind::Nail { GOLD } else { ink };
+            // One line for the eye, so that one sees who is meant.
+            fx.pool.mark(Mark {
+                sign: Sign::Trail { by: to.lerp(from, 0.4), to: to.lerp(from, 0.8) },
+                at: to,
+                size: 0.06,
+                ink: hot(c, 1.8),
+                life: 0.12,
+                ..Mark::default()
+            });
             fx.pool.burst(if shot == ShotKind::Spines { 9.0 } else { 3.0 }, |r| {
                 let speed = 34.0 * r.within(0.8, 1.2);
                 Bit {

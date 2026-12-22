@@ -21,7 +21,7 @@ pub fn people_about(p: People) -> Words {
         ],
         People::Vit => [
             "Stained glass that decided to walk. Three colours, melted together in the field into whatever is needed.",
-            "Glasmosaik, der besluttede at gå selv. Tre farver, der smeltes sammen i felten til det, der er brug for.",
+            "Glasmosaik, der besluttede sig for at gå. Tre farver, der midt i kampen smelter sammen til det, der er brug for.",
         ],
     }
 }
@@ -51,13 +51,13 @@ pub fn focus_name(f: Focus) -> Words {
     match f {
         Focus::Kiln => ["Kiln", "Ovnen"],
         Focus::Ward => ["Ward", "Værnet"],
-        Focus::Edge => ["Edge", "Æggen"],
+        Focus::Edge => ["Edge", "Klingen"],
     }
 }
 pub fn focus_about(f: Focus) -> Words {
     match f {
-        Focus::Kiln => ["Everything is made a third faster.", "Alt bliver lavet en tredjedel hurtigere."],
-        Focus::Ward => ["Shields come back at once and three times as fast.", "Skjolde kommer igen med det samme og tre gange så hurtigt."],
+        Focus::Kiln => ["Everything is made a third faster.", "Alt laves en tredjedel hurtigere."],
+        Focus::Ward => ["Shields come back at once and three times as fast.", "Skjolde vender straks tilbage, og tre gange så hurtigt."],
         Focus::Edge => ["All weapons do a quarter more damage.", "Alle våben gør en fjerdedel mere skade."],
     }
 }

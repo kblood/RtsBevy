@@ -50,7 +50,7 @@ impl Fog {
 pub fn veil(v: f32) -> [f32; 4] {
     let (known, clear) = (smooth(0.1, 1.0, v), smooth(1.0, 1.9, v));
     let one = |never: f32, dim: f32| never + (dim - never) * known + (1.0 - dim) * clear;
-    [one(0.035, 0.36), one(0.055, 0.40), one(0.13, 0.54), known]
+    [one(0.016, 0.36), one(0.030, 0.40), one(0.085, 0.54), known]
 }
 
 /// 0 to 2 for each tile, straight from the game.

@@ -83,8 +83,9 @@ fn body(shot: ShotKind) -> (Shape, Coat) {
             Coat::Solid
         }
         ShotKind::Pearl => {
-            s.ball(Vec3::ZERO, Vec3::splat(0.26), 8, shade(hex(0xFFE9DF), 0.55));
-            Coat::Glow
+            // With the light of the evening on it, or it would be a flat white spot.
+            s.ball(Vec3::ZERO, Vec3::splat(0.3), 10, hex(0xFFC4D2));
+            Coat::Solid
         }
         ShotKind::Sting => {
             s.taper(v(0.0, 0.0, -0.35), v(0.0, 0.0, 0.1), 0.02, 0.07, 5, hex(0xFF7D6B));
@@ -110,6 +111,23 @@ fn lob(shot: ShotKind) -> f32 {
         ShotKind::Bubble => 0.35,
         ShotKind::Fire => 0.8,
         _ => 0.0,
+    }
+}
+/// The bright trail that tells who shoots at whom, also from high above: how long, half how wide, which colour.
+fn trail(shot: ShotKind, own: Ink, chance: f32) -> (f32, f32, Ink) {
+    match shot {
+        ShotKind::Nail => (2.4, 0.055, hot(hex(0xFFB24A), 2.2)),
+        ShotKind::Harpoon => (3.0, 0.05, thin(hot(hex(0xDDF0FF), 1.4), 0.8)),
+        ShotKind::Pile => (5.0, 0.15, hot(hex(0xFF8A3A), 1.8)),
+        ShotKind::Flak => (2.2, 0.08, hot(hex(0xFF8A3A), 1.8)),
+        ShotKind::Bomb => (1.6, 0.12, thin(hot(hex(0xFF9A40), 1.4), 0.7)),
+        ShotKind::Bubble => (2.4, 0.13, thin(hex(0x4FE8FF), 0.85)),
+        ShotKind::Pearl => (6.0, 0.18, thin(hot(hex(0xFF8FB4), 1.2), 0.9)),
+        ShotKind::Poison => (3.2, 0.15, thin(hex(0x8CFF2E), 0.9)),
+        ShotKind::Sting | ShotKind::Spines => (2.2, 0.075, hot(hex(0xE05CFF), 1.3)),
+        ShotKind::Shard => (2.8, 0.09, hot(SIX[(chance.abs() * 7.0) as usize % 6], 1.6)),
+        ShotKind::Fire | ShotKind::Flame => (2.0, 0.18, FIRE),
+        ShotKind::Lightning | ShotKind::Ray | ShotKind::Beam | ShotKind::Blow => (3.0, 0.11, hot(own, 1.8)),
     }
 }
 /// Turns a second, over its own front.
@@ -193,6 +211,19 @@ pub fn fly(
         let shown = stage.shows(at);
         if shown {
             p.floor = stage.ground(at);
+            let (long, size, ink) = trail(f.shot, f.ink, f.start.x);
+            let long = long.min(far * u);
+            if long > 0.15 {
+                // The way it came, bow and all.
+                let hand = Vec3::new(f.start.x - f.first.x, 0.0, f.start.z - f.first.z);
+                let back = |metres: f32| {
+                    let v = (u - metres / far).max(0.0);
+                    let high = height(f, end.y, v, far) - height(f, end.y, u, far);
+                    at - way * (u - v) * far + Vec3::Y * high + hand * (u - v)
+                };
+                let sign = Sign::Trail { by: back(long * 0.5), to: back(long) };
+                p.mark(Mark { sign, at, size: size * f.scale, ink, life: 0.0, ..Mark::default() });
+            }
             tail(p, f, far * u);
         }
         let Some((_, shape, paint)) = shapes.iter().find(|b| b.0 == f.shot) else { return true };
@@ -277,7 +308,7 @@ fn tail(p: &mut Pool, f: &Flight, gone: f32) {
         }
         ShotKind::Bubble => {
             let beat = 1.0 + 0.1 * (now * 21.0 + f.start.x).sin();
-            dot(Form::Bubble, 0.27 * beat, thin([0.5, 1.0, 0.95, 1.0], 0.95), false, 0.0);
+            dot(Form::Bubble, 0.32 * beat, thin([0.4, 0.95, 1.0, 1.0], 0.95), false, 0.0);
             dot(Form::Soft, 0.3, thin(hot(hex(0x7DFFF0), 0.7), 0.5), true, 0.0);
             p.rate(24.0, |r| {
                 let size = r.within(0.04, 0.09);
@@ -297,8 +328,7 @@ fn tail(p: &mut Pool, f: &Flight, gone: f32) {
             });
         }
         ShotKind::Pearl => {
-            dot(Form::Soft, 0.62, thin(hot(hex(0xFFC9D8), 1.0), 0.55), true, 0.0);
-            dot(Form::Star, 0.7, thin(hot(hex(0xFFF2E8), 1.5), 0.8), true, now * 3.0);
+            dot(Form::Soft, 0.7, thin(hex(0xFF9DBB), 0.45), true, 0.0);
             p.rate(36.0, |r| wet(r, at, go, [0.75, 0.9, 1.0, 0.7], 0.06));
         }
         ShotKind::Poison => {

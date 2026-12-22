@@ -82,6 +82,7 @@ bevy.workspace = true
 sg-contract.workspace = true
 sg-rules.workspace = true
 sg-maps.workspace = true
+sg-base.workspace = true
 sg-sim.workspace = true
 sg-view.workspace = true
 sg-terrain.workspace = true

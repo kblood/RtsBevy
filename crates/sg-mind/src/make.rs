@@ -69,16 +69,21 @@ pub fn army(e: &Eyes, mind: &Mind, hand: &mut Hand) -> Option<KindId> {
     let mut busy = true;
     for (id, u) in e.buildings().filter(|(_, u)| u.finished() && !u.rig.packed && u.rig.folding.is_none() && makes_army(e, u.kind)) {
         for _ in u.base.queue.len() + u.brine.eggs.len()..most {
-            busy = false;
+            // A free place for something that can't be paid (no Glow, mostly) is no reason to sit on a heap of salt.
             let Some(kind) = choose(e, hand, &mix, &have, u.kind, great) else { break };
+            busy = false;
             pay(e, hand, kind);
             hand.say(vec![id], What::Make { kind, one: true });
             have[usize::from(kind.0)] += i32::from(e.rules.kind(kind).brood.max(1));
             fuse(e, &mix, &mut have, |_| true);
         }
     }
-    let wanted = mix.iter().max_by_key(|m| (score(&have, **m), m.0)).map(|m| m.0)?;
-    let root = e.rules.kind(wanted).fused_of.first().copied().unwrap_or(wanted);
+    let root = |k: KindId| e.rules.kind(k).fused_of.first().copied().unwrap_or(k);
+    let best = |payable: bool| {
+        let fine = mix.iter().filter(|m| !payable || e.rules.kind(root(m.0)).glow <= hand.purse.glow);
+        fine.max_by_key(|m| (score(&have, **m), m.0)).map(|m| root(m.0))
+    };
+    let root = best(busy && rich).or_else(|| best(false))?;
     let hall = e.rules.kind(root).made_by?;
     // A hall for something new, or one more of a kind that has its hands full.
     if e.all(hall) == 0 || (busy && rich) { Some(hall) } else { None }

@@ -136,6 +136,8 @@ pub(crate) struct Panes {
     pub all: Vec<Pane>,
     /// Dots of the screen for one of the HUD.
     pub dot: i32,
+    /// Whose button the words of [`Board::Tip`] are about.
+    pub tip_of: Option<usize>,
 }
 impl Panes {
     pub fn pane(&self, board: Board) -> Option<&Pane> {
@@ -165,13 +167,18 @@ impl Panes {
         }
     }
     /// Lays them out on a screen of `w` by `h` dots.
-    fn lay(&mut self, w: i32, h: i32, mouse: Option<IVec2>) {
+    fn lay(&mut self, w: i32, h: i32) {
         let size = |b: Board| self.pane(b).map_or((0, 0), |p| (p.wide(), p.high()));
         let (goods, tide, plot, chosen, card) =
             (size(Board::Goods), size(Board::Tide), size(Board::Plot), size(Board::Chosen), size(Board::Card));
         let (switch, said, tip) = (size(Board::Switch), size(Board::Said), size(Board::Tip));
         let (aims, speech) = (size(Board::Aims), size(Board::Speech));
-        for pane in &mut self.all {
+        // Between the map and the card, whether that one is there or not.
+        let middle = (plot.0 + w - Card::<Do>::WIDE) / 2;
+        let tip_of = self.tip_of;
+        // Corner and size of that board; the tip comes last in the list.
+        let mut by = (IVec2::new(w / 2, h / 2), IVec2::ZERO);
+        for (i, pane) in self.all.iter_mut().enumerate() {
             pane.at = match pane.board {
                 Board::Goods => IVec2::new(w - goods.0 - 2, 2),
                 Board::Tide => IVec2::new((w - tide.0) / 2, 2),
@@ -179,18 +186,20 @@ impl Panes {
                 Board::Aims => IVec2::new(w - aims.0 - 2, goods.1 + 4),
                 Board::Speech => IVec2::new((w - speech.0) / 2, tide.1 + 4),
                 Board::Plot => IVec2::new(2, h - plot.1 - 2),
-                Board::Chosen => IVec2::new(2 + plot.0 + 2, h - chosen.1 - 2),
+                Board::Chosen => IVec2::new(middle - chosen.0 / 2, h - chosen.1 - 2),
                 Board::Card => IVec2::new(w - card.0 - 2, h - card.1 - 2),
                 Board::Switch => IVec2::new(w - switch.0 - 2, h - card.1 - switch.1 - 4),
-                Board::Said => {
-                    IVec2::new((w - said.0) / 2, h - sg_canvas::HIGH - said.1 - 10 - if switch.0 + said.0 / 2 > w / 2 { 24 } else { 0 })
-                }
+                Board::Said => IVec2::new(middle - said.0 / 2, h - chosen.1.max(sg_canvas::LOW) - said.1 - 6),
+                // Beside the whole board, so that it hides none of its buttons, and stays there while the mouse goes from one to the next.
                 Board::Tip => {
-                    let m = mouse.unwrap_or(IVec2::new(w / 2, h / 2));
-                    let y = if m.y > h / 2 { m.y - tip.1 - 6 } else { m.y + 16 };
-                    IVec2::new((m.x + 8).min(w - tip.0 - 2).max(2), y.min(h - tip.1 - 2).max(2))
+                    let (at, size) = by;
+                    let y = if at.y + size.y / 2 > h / 2 { at.y - tip.1 - 3 } else { at.y + size.y + 3 };
+                    IVec2::new((at.x + (size.x - tip.0) / 2).min(w - tip.0 - 2).max(2), y.min(h - tip.1 - 2).max(2))
                 }
             };
+            if tip_of == Some(i) {
+                by = (pane.at, IVec2::new(pane.wide(), pane.high()));
+            }
         }
     }
 }
@@ -232,14 +241,13 @@ pub(crate) fn hang(mut commands: Commands, mut panes: ResMut<Panes>, mut images:
 type Sprites<'w, 's> = Query<'w, 's, (&'static mut Transform, &'static mut Sprite, &'static mut Visibility), With<Board>>;
 
 /// Paints what is stale and puts everything in its place.
-pub(crate) fn hang_up(panes: &mut Panes, screen: UVec2, mouse: Option<Vec2>, images: &mut Assets<Image>, sprites: &mut Sprites) {
+pub(crate) fn hang_up(panes: &mut Panes, screen: UVec2, images: &mut Assets<Image>, sprites: &mut Sprites) {
     let dot = panes.dot.max(1);
     let mut painted = [false; BOARDS.len()];
     for (pane, new) in panes.all.iter_mut().zip(&mut painted) {
         *new = pane.paint();
     }
-    let mouse = mouse.map(|m| panes.dots(m));
-    panes.lay(screen.x as i32 / dot, screen.y as i32 / dot, mouse);
+    panes.lay(screen.x as i32 / dot, screen.y as i32 / dot);
     for (pane, new) in panes.all.iter_mut().zip(painted) {
         let Ok((mut place, mut sprite, mut visible)) = sprites.get_mut(pane.entity) else { continue };
         visible.set_if_neq(if pane.seen() { Visibility::Visible } else { Visibility::Hidden });

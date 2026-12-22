@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use sg_view::{
     AIR, Chosen, Eye, Game, Mode, Options, TILE,
     c::{Affliction, Clip, Go, HZ, Pos, Unit, Wreck, middle_of},
-    height, place, spot,
+    height, place, pos_at, spot,
 };
 use std::f32::consts::{PI, TAU};
 
@@ -127,7 +127,8 @@ fn yaw(look: Pos) -> f32 {
 fn off(from: f32, to: f32) -> f32 {
     (to - from + PI).rem_euclid(TAU) - PI
 }
-fn toward(quick: f32, dt: f32) -> f32 {
+/// The part of a way that is gone in `dt` seconds.
+pub fn toward(quick: f32, dt: f32) -> f32 {
     1.0 - (-quick * dt).exp()
 }
 
@@ -142,12 +143,19 @@ fn unit(game: &Game, u: &Unit, f: &mut Figure, actor: &mut Actor, model: &crate:
     let step = place(u.was).distance(place(u.at));
     let leaps = step > TILE * 1.6;
     f.at = spot(&sim.map, &game.rules, u, if leaps { 1.0 } else { game.part });
+    if f.aside != Vec2::ZERO {
+        // See `crowd`.
+        let there = f.at + Vec3::new(f.aside.x, 0.0, f.aside.y);
+        let floor = height(&sim.map, pos_at(there));
+        f.at = if f.flies || (floor - there.y).abs() > 0.8 { there } else { there.with_y(floor) };
+    }
     f.ground = if f.flies { f.at.y - AIR } else { f.at.y };
     let pace = if leaps { 0.0 } else { step * HZ as f32 };
     f.pace += (pace - f.pace) * if f.fresh { 1.0 } else { toward(14.0, dt) };
     let beat = now * 0.09 + (actor.seed % 7) as f32;
     let hop = match u.go {
-        _ if f.flies => 0.14 * beat.sin(),
+        // Not all at the same height: two that cross don't go through each other.
+        _ if f.flies => 0.14 * beat.sin() + ((actor.seed % 5) as f32 - 2.0) * 0.32,
         _ if u.vit.melt.is_some() => 0.45,
         // A leap is high in the middle; whoever is dragged stays on the ground.
         Go::Flung(..) if u.brine.leaping.is_some() => 1.7,
@@ -157,6 +165,7 @@ fn unit(game: &Game, u: &Unit, f: &mut Figure, actor: &mut Actor, model: &crate:
 
     // ---- How large
     let size = if kind.people == sg_view::c::People::Brine && !f.building { AGES[usize::from(u.age.min(2))] } else { 1.0 };
+    let size = size * model.scale;
     f.size += (size - f.size) * if f.fresh { 1.0 } else { toward(2.5, dt) };
 
     f.swell = if u.brine.moult.is_some() {

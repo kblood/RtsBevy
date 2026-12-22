@@ -440,8 +440,9 @@ pub fn settle(atlas: &Atlas, now: u32, all: &mut [Body]) {
             continue;
         }
         let left = b.walk.rest.saturating_add(b.at.dist(b.walk.way));
-        let moved = b.at.dist(b.from);
-        let chase = matches!(b.go, Go::Near(..)) && moved * 2 > b.pace;
+        // After somebody who runs away there is always the same way left. To and fro behind a crowd is no chase.
+        let nearer = b.from.dist(b.walk.way) - b.at.dist(b.walk.way);
+        let chase = matches!(b.go, Go::Near(..)) && b.walk.size == (0, 0) && nearer * 2 > b.pace;
         if left.saturating_add(TOUCH / 4) < b.walk.best || chase {
             b.walk.best = left;
             b.walk.stuck = 0;

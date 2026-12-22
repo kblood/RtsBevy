@@ -374,6 +374,8 @@ fn blow(key: &str, on: &str, seconds: u32) -> i32 {
     let me = l.put(key, ME, 20, 20);
     let foe = l.doll(on, 24, 20);
     let most = l.hp(foe);
+    // Workers only go for what is seen.
+    l.run(2);
     if l.r.kind(l.u(me).kind).size.is_none() {
         l.order(me, Order::Attack(foe));
     }

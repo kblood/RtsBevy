@@ -2,7 +2,7 @@
 
 use crate::land::{CHUNK, Land, SIDE, STEPS, dip};
 use crate::look::{BED, blend, chalk, cloud, hash, ledge, outside, pool, ripples, rock, sand, seabed, smooth};
-use bevy::math::Vec3;
+use bevy::math::{Vec2, Vec3};
 use sg_contract::Ground;
 use sg_shape::{Ink, Shape, ink, shade};
 use sg_view::TILE;
@@ -63,13 +63,15 @@ fn top(land: &Land, x: i32, z: i32, points: &Points, out: &mut Shape) {
             Ground::Rock => rock(p, 1.0, &at),
         }
     });
-    let slope = |nr: usize, by: usize| (points[nr + by * (SIDE - 2)].y - points[nr].y) / (TILE * (SIDE - 2) as f32 / STEPS as f32);
-    let ramp = if lot.cell.ramp { Vec3::new(-slope(SIDE + 1, 1), 1.0, -slope(SIDE + 1, SIDE)) } else { Vec3::Y };
     let normals: [Vec3; SIDE * SIDE] = std::array::from_fn(|n| {
         let p = points[n];
         // A slope of the sand stronger than it is: low sun shall draw it.
         let lean = |a: f32, b: f32| (dip(p.x + a, p.z + b) - dip(p.x - a, p.z - b)) * 2.5;
-        (ramp + Vec3::new(lean(0.35, 0.0), 0.0, lean(0.0, 0.35))).normalize_or(Vec3::Y)
+        let rise = match lot.cell.ground {
+            Ground::Land => land.lean(x, z, x * STEPS + (n % SIDE) as i32, z * STEPS + (n / SIDE) as i32),
+            _ => Vec2::ZERO,
+        };
+        Vec3::new(lean(0.35, 0.0) - rise.x, 1.0, lean(0.0, 0.35) - rise.y).normalize_or(Vec3::Y)
     });
     let first = out.places.len() as u32;
     let flat = |c: [usize; 4]| {

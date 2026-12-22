@@ -9,7 +9,7 @@ use crate::{
 };
 use bevy::prelude::*;
 use sg_base::{may_build, may_make, snap};
-use sg_contract::{Ability, Aim, KindId, Order, Pos, Target, Tile, Unit, UnitId, What};
+use sg_contract::{Ability, Aim, KindId, Order, Pos, Refusal, Target, Tile, Unit, UnitId, What};
 use sg_view::{Chosen, Game, Pointer, TILE, Tool};
 
 /// So many dots from the mouse a spell still finds somebody.
@@ -46,27 +46,30 @@ fn place_of(game: &Game, kind: KindId, at: Vec3) -> Option<(KindId, Tile, bool)>
 /// What a click with a tool comes to.
 pub(crate) enum Did {
     Order(Deed),
-    /// Not here, not him: the tool stays in the hand.
-    No,
+    /// Not here, not him: the tool stays in the hand, and the player is told why.
+    No(Refusal),
 }
 
 pub(crate) fn left(game: &Game, chosen: &Chosen, tool: Tool, pointer: &Pointer, under: &Under, lens: &Lens, input: &Input) -> Did {
     let queue = input.shift();
     let units = choose::own(game, chosen);
-    let Some(at) = sense::ground(game, pointer).filter(|_| !units.is_empty()) else { return Did::No };
+    let Some(at) = sense::ground(game, pointer).filter(|_| !units.is_empty()) else { return Did::No(Refusal::Target) };
     let target = pointer.unit.and_then(|id| Some((id, game.sim.units.get(id)?)));
     let foe = target.filter(|(_, u)| game.sim.enemies(game.me, u.player));
     let friend = target.filter(|(_, u)| !game.sim.enemies(game.me, u.player));
     let go =
         |order: Order, at: Pos, hostile: bool| Did::Order(Deed { units: units.clone(), what: What::Order { order, queue }, at, hostile });
     match tool {
-        Tool::Select => Did::No,
+        Tool::Select => Did::No(Refusal::Target),
         Tool::Build(kind) => {
-            let Some((_, tile, true)) = pointer.ground.and_then(|g| place_of(game, kind, g)) else { return Did::No };
+            let Some((_, tile, _)) = pointer.ground.and_then(|g| place_of(game, kind, g)) else { return Did::No(Refusal::Place) };
+            if let Err(why) = may_build(&game.sim, &game.rules, game.me, kind, tile) {
+                return Did::No(why);
+            }
             // One that is packed already is paid.
             let own = units.iter().any(|id| game.sim.units.get(*id).is_some_and(|u| u.kind == kind));
-            if !own && may_make(&game.sim, &game.rules, game.me, kind).is_err() {
-                return Did::No;
+            if !own && let Err(why) = may_make(&game.sim, &game.rules, game.me, kind) {
+                return Did::No(why);
             }
             let at = game.rules.kind(kind).size.map_or(at, |size| sg_contract::middle_of(tile, size));
             go(Order::Build(kind, tile), at, false)
@@ -96,18 +99,18 @@ pub(crate) fn left(game: &Game, chosen: &Chosen, tool: Tool, pointer: &Pointer, 
             match (field, wreck) {
                 (Some((id, f)), _) => go(Order::Harvest(id), f.middle(), false),
                 (_, Some((id, w))) => go(Order::Scrap(id), w.at, false),
-                _ => Did::No,
+                _ => Did::No(Refusal::Target),
             }
         }
         Tool::Mend => match (friend, pointer.wreck.and_then(|id| Some((id, game.sim.wrecks.get(id)?)))) {
             (Some((id, u)), _) => go(if u.finished() { Order::Mend(id) } else { Order::Help(id) }, u.at, false),
             (_, Some((id, w))) => go(Order::Man(id), w.at, false),
-            _ => Did::No,
+            _ => Did::No(Refusal::Target),
         },
         Tool::Unload => go(Order::Unload(at), at, false),
         Tool::Rally => match sense::rally(game, units, pointer) {
             Some(deed) => Did::Order(deed),
-            None => Did::No,
+            None => Did::No(Refusal::Target),
         },
         Tool::Cast(ability) => match aim(game, ability) {
             Aim::None => go(Order::Cast(ability, Target::None), at, false),
@@ -118,7 +121,7 @@ pub(crate) fn left(game: &Game, chosen: &Chosen, tool: Tool, pointer: &Pointer, 
             }
             Aim::Unit => match victim(game, chosen, ability, pointer, lens, input).and_then(|id| Some((id, game.sim.units.get(id)?))) {
                 Some((id, u)) => go(Order::Cast(ability, Target::Unit(id)), u.at, hurts(ability)),
-                None => Did::No,
+                None => Did::No(Refusal::Target),
             },
         },
     }

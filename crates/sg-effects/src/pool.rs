@@ -155,6 +155,11 @@ pub enum Sign {
     Ray {
         to: Vec3,
     },
+    /// What a shot leaves behind it: widest and brightest at its head. `by`: where it was half way back.
+    Trail {
+        by: Vec3,
+        to: Vec3,
+    },
     /// Rope or arm that sags by so many metres.
     Rope {
         to: Vec3,

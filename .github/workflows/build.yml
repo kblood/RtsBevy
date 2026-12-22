@@ -113,7 +113,7 @@ jobs:
           - { name: showcase-1, args: "--level showcase --shots whole,row:0-9 --every 2 --seconds 23" }
           - { name: showcase-2, args: "--level showcase --shots row:10-19 --every 2 --seconds 21" }
           - { name: showcase-3, args: "--level showcase --shots row:20-39 --every 2 --seconds 41" }
-          - { name: arena, args: "--level arena --every 3 --seconds 34" }
+          - { name: arena, args: "--level arena --every 2.5 --seconds 29 --shots whole,army,at:40:36:30:0:0.95,army,crowd,at:40:36:34:0:0.95,crowd,fight,at:40:36:26:0.4:0.8,crowd,whole" }
           - { name: twinbay-start, args: "--level twinbay --every 5 --seconds 41 --shots base,base,work,work,tide,building:yard,unit:mule,whole" }
           - { name: twinbay-300, args: "--level twinbay --skip 300 --every 4 --seconds 41" }
           - { name: twinbay-600, args: "--level twinbay --skip 600 --every 4 --seconds 41 --peoples brine,vit" }
@@ -122,12 +122,46 @@ jobs:
             args: >-
               --title --seconds 26 --hands
               "wait 2; shot title; key down; key enter; wait 1; shot new; key esc; wait 0.5; key down; key down; key enter; wait 1; shot missions; key esc; wait 0.5; key down; key down; key down; key enter; wait 1; shot codex; key esc; wait 0.5; key down; key down; key down; key down; key enter; wait 1; shot options"
+          # The same by the mouse and in Danish, down to the smallest page.
+          - name: menu
+            args: >-
+              --title --seconds 60 --hands
+              "wait 2; click 120 692; at 900 300; wait 0.5; shot da-title; click 235 331; wait 1; at 640 640; shot da-new; key esc; wait 0.5; click 235 393; wait 1; click 300 348; at 640 660; wait 0.5; shot da-story; click 325 652; at 640 660; wait 1; shot da-missions; key esc; wait 0.5; click 235 455; wait 1; at 640 690; shot da-codex; click 480 94; at 640 690; wait 0.5; shot da-rig; click 790 94; at 640 690; wait 0.5; shot da-brine; click 100 180; at 640 690; wait 0.5; shot da-unit; click 1090 94; at 640 690; wait 0.5; shot da-vit; key esc; wait 0.5; click 235 517; wait 1; at 480 328; wait 0.5; shot da-options; key esc; wait 0.5; at 900 300; wait 6; shot da-tide"
+          # Giving up, the page after the game, and back to the start.
+          - name: result
+            args: >-
+              --level twinbay --skip 400 --seconds 40 --hands
+              "wait 2; key esc; wait 1; shot pause; click 640 471; wait 0.5; shot sure; click 640 471; wait 4; shot result; at 640 100; wait 1; shot result-2"
           - { name: vit-600, args: "--level saltflats --skip 600 --every 4 --seconds 41 --peoples vit,rig" }
           # A person at the mouse, from the first second.
           - name: hands
             args: >-
               --level twinbay --seconds 60 --hands
               "wait 1; tell; shot start; click worker; tell; shot chosen; right salt; wait 1; click base; key M; wait 1; tell; shot base; box 200 100 860 480; tell; shot box; key S; wait 0.5; tell; right salt; wait 1; key esc; wait 1; shot menu; tell; key esc; go tile 48 48; wait 1; shot middle; go base; wait 12; box 200 100 860 480; key B; wait 0.5; shot card; key K; at tile 23 22; wait 0.5; shot place; click tile 23 22; wait 6; tell; shot later"
+          # A beginner's first four minutes with each people, against the easiest computer. The notes in smoke.json tell what happened.
+          - name: play-rig
+            args: >-
+              --level twinbay --seconds 270 --peoples rig,brine --skills calm --hands
+              "wait 1; tell; shot 01-start; key M; until salt 50; key M; until salt 150; click worker; key B; wait 1; shot 02-houses; key C; at free crewhall; wait 0.5; shot 03-ghost; click; wait 2; tell;
+              until salt 50; click base; key M; key M; until salt 100; click worker; key B; key K; click free bunkhouse; wait 6; shot 04-sites; tell;
+              until crewhall; click building crewhall; key R; key R; key L; wait 0.3; shot 05-refused; until salt 100; key R; key R; right free nailpost; wait 1; shot 06-queue; tell;
+              until salt 75; click worker; key B; key W; click vent; until rivet 4; key F2; wait 0.5; shot 07-army; tell; go tile 40 40; key A; click tile 40 40; wait 8; tell; shot 08-out;
+              go base; wait 1; click building bunkhouse; tell; key K; wait 6; tell; shot 09-packed; right free crewhall; wait 5; key K; click free bunkhouse; wait 7; tell; shot 10-unfolded;
+              key F2; key A; click 170 660; wait 12; key F2; key 1; go mine; tell; shot 11-attack; wait 15; tell; shot 12-later; go base; wait 20; tell; shot 13-home"
+          - name: play-brine
+            args: >-
+              --level twinbay --seconds 270 --peoples brine,vit --skills calm --hands
+              "wait 1; tell; shot 01-start; key S; until salt 50; key S; wait 4; tell; shot 02-siphons; until salt 100; click unit siphon; tell; key B; wait 1; shot 03-houses; key O; at free broodpool; wait 0.5; shot 04-ghost; click; wait 2; tell;
+              until salt 50; click base; key S; key S; until siphon 1; click unit siphon; right salt; wait 5; tell; until salt 75; click base; key S; until siphon 1; click unit siphon; key B; key K; click tile 60 60; at 900 420; click; wait 0.5; shot 05-refused; click free kelpbed; wait 3; tell; shot 06-sites;
+              until broodpool; click building broodpool; key N; until salt 50; key N; until salt 75; key S; wait 1; tell; shot 07-eggs; until tide high; wait 1; shot 08-tide; wait 4; tell; shot 09-hatched;
+              until nipper 4; key F2; wait 0.5; shot 10-army; go tile 40 40; key A; click tile 40 40; wait 10; tell; shot 11-out; key F2; key A; click 170 660; go base; click building broodpool; key N; key N; key N; until tide high; wait 8; tell; shot 12-second; key F2; go mine; wait 15; tell; shot 13-later"
+          - name: play-vit
+            args: >-
+              --level twinbay --seconds 270 --peoples vit,rig --skills calm --hands
+              "wait 1; tell; shot 01-start; key G; until salt 50; key G; until salt 150; click worker; key B; wait 1; shot 02-houses; key K; at free kiln; wait 0.5; shot 03-ghost; click; wait 3; tell; shot 04-site;
+              until salt 50; click base; key G; until salt 100; click worker; key B; key L; click free heliostat; wait 2; tell; until kiln; click building kiln; key F; key F; wait 1; shot 05-kiln; tell;
+              until salt 75; click worker; key B; key T; click vent; until salt 150; click worker; key B; key C; click free crucible; wait 1; tell; until flint 2; key F2; key Y; wait 0.5; shot 06-too-soon; tell; until crucible; key F2; wait 0.5; shot 07-may-fuse; key Y; wait 1; shot 08-fusing; wait 4; tell; shot 09-fused;
+              go tile 40 40; key A; click tile 40 40; wait 8; tell; shot 10-out; key F2; key A; click 170 660; wait 12; go mine; tell; shot 11-attack; go base; wait 20; tell; shot 12-home"
     steps:
       - uses: actions/checkout@v4
       - name: Libraries

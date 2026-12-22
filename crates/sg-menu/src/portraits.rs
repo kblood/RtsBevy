@@ -52,3 +52,62 @@ fn make(key: &str, side: usize) -> Option<Picture> {
     }
     Some(out)
 }
+
+/// Somebody cut out of the dark behind the picture: dots with their place, and the light around whoever shines.
+pub struct Figure {
+    pub solid: Vec<(i32, i32, [u8; 3])>,
+    pub shine: Vec<(i32, i32, [u8; 3])>,
+    /// The lowest row, and from where to where the feet stand.
+    pub foot: i32,
+    pub stand: (i32, i32),
+}
+pub fn figure(key: &str, shines: bool) -> Option<Figure> {
+    let one = ALL.chunks_exact(ONE).find(|r| r[..NAME].iter().copied().take_while(|b| *b != 0).eq(key.bytes()))?;
+    let dots: Vec<[u8; 3]> = one[NAME + INKS..]
+        .iter()
+        .map(|i| {
+            let at = NAME + usize::from(*i) * 3;
+            [one[at], one[at + 1], one[at + 2]]
+        })
+        .collect();
+    // What is dark and hangs together with the rim lies behind. Round lamps it is lighter, and becomes light.
+    let behind = |c: [u8; 3]| {
+        let (low, high) = (c[0].min(c[1]).min(c[2]), c[0].max(c[1]).max(c[2]));
+        if shines { high <= 112 } else { high <= 66 && high - low <= 24 }
+    };
+    let mut away = vec![false; SIDE * SIDE];
+    let mut next: Vec<usize> = (0..SIDE).flat_map(|i| [i, i * SIDE, i * SIDE + SIDE - 1, (SIDE - 1) * SIDE + i]).collect();
+    while let Some(at) = next.pop() {
+        if away[at] || !behind(dots[at]) {
+            continue;
+        }
+        away[at] = true;
+        let (x, y) = (at % SIDE, at / SIDE);
+        if x > 0 {
+            next.push(at - 1);
+        }
+        if x + 1 < SIDE {
+            next.push(at + 1);
+        }
+        if y > 0 {
+            next.push(at - SIDE);
+        }
+        if y + 1 < SIDE {
+            next.push(at + SIDE);
+        }
+    }
+    let foot = (0..SIDE).rev().find(|y| (0..SIDE).filter(|x| !away[y * SIDE + x]).count() >= 3)?;
+    let mut f = Figure { solid: Vec::new(), shine: Vec::new(), foot: foot as i32, stand: (SIDE as i32, 0) };
+    for (at, c) in dots.iter().enumerate().take((foot + 1) * SIDE) {
+        let (x, y) = ((at % SIDE) as i32, (at / SIDE) as i32);
+        if !away[at] {
+            f.solid.push((x, y, *c));
+            if y + 6 >= f.foot {
+                f.stand = (f.stand.0.min(x), f.stand.1.max(x));
+            }
+        } else if shines && c.iter().any(|v| *v > 44) {
+            f.shine.push((x, y, c.map(|v| v.saturating_sub(44))));
+        }
+    }
+    Some(f)
+}

@@ -84,8 +84,8 @@ pub fn mix_paints(
         foam: [materials.add(foam.clone()), materials.add(foam)],
         sea: materials.add(StandardMaterial {
             normal_map_texture: Some(waves),
-            perceptual_roughness: 0.14,
-            reflectance: 0.45,
+            perceptual_roughness: 0.22,
+            reflectance: 0.40,
             alpha_mode: AlphaMode::Blend,
             depth_bias: 1.0,
             ..default()
@@ -133,6 +133,7 @@ pub fn flow(
 ) {
     let t = time.elapsed_secs_wrapped();
     let calm = if options.calm { 0.4 } else { 1.0 };
+    let tide = game.sim.tide.level as f32 / 1000.0;
     // Steady turns instead of straight ways: they have no end and no jump.
     let ring = |speed: f32, wide: f32| Affine2::from_translation(Vec2::new((t * speed).sin(), (t * speed * 0.8).cos()) * wide);
     if let Some(mut m) = materials.get_mut(&stuff.sea) {
@@ -143,9 +144,10 @@ pub fn flow(
         let turn =
             Affine2::from_angle_translation((t * 0.07).sin() * 0.25, Vec2::new((t * 0.13 * calm).cos(), (t * 0.17 * calm).sin()) * 0.45);
         m.uv_transform = turn;
-        m.base_color = mood.glint;
+        // Over full basins people fight: there the light is quiet.
+        let v = mood.glint.to_linear() * (0.85 - 0.45 * tide);
+        m.base_color = Color::linear_rgb(v.red, v.green, v.blue);
     }
-    let tide = game.sim.tide.level as f32 / 1000.0;
     let beat = 0.80 + 0.20 * (t * 1.3 * calm).sin();
     for (nr, handle) in stuff.foam.iter().enumerate() {
         let near = (if nr == 0 { 1.0 - tide * 3.0 } else { tide * 3.0 - 2.0 }).clamp(0.0, 1.0);

@@ -4,7 +4,7 @@
 use crate::{
     actor::{Actor, enter},
     coats::Coats,
-    models::Models,
+    models::{Model, Models},
 };
 use bevy::{platform::collections::HashMap, prelude::*};
 use sg_view::{
@@ -44,6 +44,9 @@ pub struct Figure {
     pub size: f32,
     pub tall: f32,
     pub wide: f32,
+    /// Half the width one sees, for a size of 1; and how far it stands from its place, x and z.
+    pub room: f32,
+    pub aside: Vec2,
     pub flies: bool,
     pub building: bool,
     /// The stand-in is one metre high and must be stretched.
@@ -64,16 +67,18 @@ pub struct Figure {
     pub over: bool,
 }
 impl Figure {
-    fn new(who: Who, kind: &sg_view::c::Kind, player: PlayerId, tall: f32, wide: f32, plain: bool) -> Figure {
+    fn new(who: Who, kind: &sg_view::c::Kind, player: PlayerId, model: &Model, plain: bool) -> Figure {
         Figure {
             who: Some(who),
             player,
             at: Vec3::ZERO,
             ground: 0.0,
             yaw: 0.0,
-            size: 1.0,
-            tall,
-            wide,
+            size: model.scale,
+            tall: model.tall,
+            wide: model.wide,
+            room: model.room,
+            aside: Vec2::ZERO,
             flies: kind.flies,
             building: kind.size.is_some(),
             plain,
@@ -236,7 +241,7 @@ pub fn census(
     for one in coming.drain(..) {
         let (Some(model), Some(kind)) = (models.get(one.kind), game.rules.kinds.get(usize::from(one.kind.0))) else { continue };
         let plain = matches!(model.file, crate::models::File::Missing);
-        let figure = Figure::new(one.who, kind, one.player, model.tall, model.wide, plain);
+        let figure = Figure::new(one.who, kind, one.player, model, plain);
         let e = match stage.free.get_mut(&one.kind).and_then(Vec::pop) {
             Some(e) => {
                 stage.waiting = stage.waiting.saturating_sub(1);

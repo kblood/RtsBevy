@@ -21,8 +21,8 @@ const SALT: Dot = [255, 196, 214];
 const GLOW: Dot = [120, 255, 214];
 const NIGHT: Dot = [14, 16, 30];
 /// In thousandths: how much of the fog's colour lies over what was never seen, and over what was seen once.
-const NEVER: i32 = 830;
-const ONCE: i32 = 450;
+const NEVER: i32 = 640;
+const ONCE: i32 = 330;
 
 fn mix(a: Dot, b: Dot, of_b: i32) -> Dot {
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * of_b.clamp(0, 1000) / 1000)

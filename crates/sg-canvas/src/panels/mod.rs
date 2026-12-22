@@ -19,8 +19,10 @@ pub use tide::TideClock;
 
 use crate::{Area, Ink, Sheet, Tip, icon, skin};
 
-/// Boards along the lower edge are all this high.
+/// The map below left, and the card below right.
 pub const HIGH: i32 = 96 + 2 * skin::EDGE;
+/// One who is chosen: between them, and lower, so that more of the world is seen.
+pub const LOW: i32 = 61 + 2 * skin::EDGE;
 
 /// A button.
 #[derive(Clone, Debug, PartialEq)]

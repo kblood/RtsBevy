@@ -10,7 +10,7 @@ use crate::{
 use bevy::{ecs::system::SystemParam, prelude::*};
 use sg_canvas::{Bubble, Picture, Skin};
 use sg_contract::{KindId, People, UnitId};
-use sg_view::{Chosen, Game, Mode, Mouse, Notice, Options, Rig, Screen, Tool};
+use sg_view::{Chosen, Game, Mode, Notice, Options, Rig, Screen, Tool};
 
 #[derive(Resource, Default)]
 pub(crate) struct Desk {
@@ -55,7 +55,6 @@ pub(crate) struct Seen<'w> {
     options: Res<'w, Options>,
     tool: Res<'w, Tool>,
     chosen: Res<'w, Chosen>,
-    mouse: Res<'w, Mouse>,
     screen: Res<'w, Screen>,
     rig: Res<'w, Rig>,
     time: Res<'w, Time>,
@@ -83,7 +82,7 @@ pub(crate) fn show(
         for pane in &mut panes.all {
             pane.set(None);
         }
-        return hang_up(panes, seen.screen.size, None, &mut images, &mut sprites);
+        return hang_up(panes, seen.screen.size, &mut images, &mut sprites);
     }
     panes.dress(match me.people {
         People::Rig => Skin::Rig,
@@ -145,6 +144,9 @@ pub(crate) fn show(
     } else {
         None
     };
+    if tip.is_some() {
+        panes.tip_of = desk.over.0.map(|o| o.0);
+    }
     panes.set(Board::Tip, tip.map(|t| Model::Tip(Bubble(t))));
-    hang_up(panes, seen.screen.size, seen.mouse.0, &mut images, &mut sprites);
+    hang_up(panes, seen.screen.size, &mut images, &mut sprites);
 }

@@ -52,7 +52,7 @@ fn waves(u: f32, v: f32) -> f32 {
 pub fn glint(u: f32, v: f32) -> [f32; 3] {
     let bend = cloud(u, v, 5, 31);
     let line = 1.0 - smooth(0.0, 0.30, cells(u * 6.0 + bend * 1.6, v * 6.0 + bend * 1.2, 6, 32));
-    let v = line * line * line * (0.1 + 0.9 * cloud(u, v, 3, 33));
+    let v = line * line * line * (0.04 + 0.96 * smooth(0.42, 0.85, cloud(u, v, 4, 33)));
     [v, v, v]
 }
 

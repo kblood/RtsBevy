@@ -123,7 +123,7 @@ pub fn lamp_of(p: &mut Pool, shot: ShotKind, at: Vec3) {
 pub fn line(p: &mut Pool, shot: ShotKind, from: Vec3, to: Vec3, ink: Ink, scale: f32) {
     match shot {
         ShotKind::Lightning => {
-            for (size, life) in [(0.075, 0.26), (0.04, 0.17)] {
+            for (size, life) in [(0.095, 0.26), (0.05, 0.17)] {
                 p.mark(Mark { sign: Sign::Bolt { to }, at: from, size: size * scale, ink: hot(BOLT, 2.2), life, ..Mark::default() });
             }
             p.lamp(from.lerp(to, 0.6), BOLT, 1.2, 6.0, 0.2);

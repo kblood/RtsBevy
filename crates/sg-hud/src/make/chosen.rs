@@ -9,7 +9,7 @@ use sg_rules::words;
 
 /// Beside the map and the card; wider than this it only hides the world.
 const WIDEST: i32 = 430;
-const SIDES: i32 = 110 + 174 + 8;
+const SIDES: i32 = 110 + 154 + 8;
 
 fn ink(c: Color) -> sg_canvas::Ink {
     c.to_srgba().to_u8_array()
@@ -139,9 +139,6 @@ impl Make<'_> {
             return self.say(say::STUCK).into();
         }
         let doing = if walks(self.game, u) { self.say(say::doing(u.order(), u.clip)) } else { "" };
-        if u.age > 0 {
-            return format!("{}. {doing}", self.say(words::age_name(u.age)));
-        }
         doing.into()
     }
 

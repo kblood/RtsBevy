@@ -273,6 +273,19 @@ impl Land {
         }
         out
     }
+    /// How the ground of tile `x`, `z` rises at a point of the net, metres a metre to the east and to the south. Where ramps begin and
+    /// end it lies between the two, so that the light bends there instead of breaking.
+    pub fn lean(&self, x: i32, z: i32, i: i32, j: i32) -> Vec2 {
+        let own = Self::plain(&self.at(x, z), x, z, i, j);
+        let (mut sum, mut count) = (Vec2::ZERO, 0.0_f32);
+        for (a, b, l) in self.round(i, j) {
+            if l.cell.ground == Ground::Land && (Self::plain(&l, a, b, i, j) - own).abs() < 0.06 {
+                sum += Vec2::new(l.b, l.c) / TILE;
+                count += 1.0;
+            }
+        }
+        sum / count.max(1.0)
+    }
     /// The way down from a point at a cliff, level and one long.
     pub fn down(&self, i: i32, j: i32) -> Vec2 {
         let p = Vec2::new(i as f32, j as f32) / STEPS as f32;

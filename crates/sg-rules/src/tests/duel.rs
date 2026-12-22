@@ -193,15 +193,15 @@ const BEATS: &[(&str, &[&str])] = &[
     ("leviathan", &["rivet", "torcher", "glint"]),
     // Vitrine
     ("flint", &["rivet", "lookout", "snapper", "volt"]),
-    ("glint", &["gull", "dredger", "lookout", "puffer"]),
+    ("glint", &["gull", "dredger", "kettle", "puffer"]),
     ("gloss", &["skipjack", "courser", "nautilus"]),
     ("pyre", &["rivet", "torcher", "nipper", "urchin", "courser"]),
     ("sunlance", &["landship", "leviathan", "nipper"]),
     ("bastion", &["rivet", "torcher", "skipjack", "nipper", "urchin"]),
     ("flare", &["dozer", "torcher", "bulwark", "angler"]),
     ("amaranth", &["piledriver", "nautilus"]),
-    ("aurora", &["rivet", "torcher", "nipper", "urchin"]),
-    ("rosewindow", &["gull", "dozer", "volt", "bulwark"]),
+    ("aurora", &["torcher", "nipper", "urchin"]),
+    ("rosewindow", &["dozer", "bulwark", "torcher", "nipper"]),
 ];
 
 #[test]

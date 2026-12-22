@@ -227,8 +227,15 @@ pub fn bit(b: &Bit, to: &mut Brush) {
             let way = (flat + up * 0.6).normalize_or(up);
             let side = way.cross(to_eye).normalize_or(right);
             let bend = side * (b.turn * 3.0).sin() * 0.35;
-            tongue(s, at, side * size, way * size, bend * size, c, 0.55);
-            tongue(s, at - way * size * 0.15, side * size * 0.5, way * size * 0.55, bend * size * 0.5, pale(shade(c, 1.5), 0.35), 0.8);
+            if b.add {
+                // Light alone turns white over bright sand: the large tongue covers it with deep orange.
+                let deep = thin(shade(c, 0.42), (c[3] * 0.95).min(0.9));
+                tongue(&mut to.ghost, at, side * size * 1.1, way * size * 1.1, bend * size, deep, 0.7);
+                let heart = pale(shade(c, 0.8), 0.12);
+                tongue(&mut to.spark, at - way * size * 0.12, side * size * 0.62, way * size * 0.66, bend * size * 0.6, heart, 0.7);
+            } else {
+                tongue(&mut to.ghost, at, side * size, way * size, bend * size, c, 0.55);
+            }
         }
         Form::Drop => {
             // Round in front, the rest is drawn out behind it; wet, so the lamps above show in it.

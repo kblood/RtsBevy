@@ -7,7 +7,7 @@ use crate::{
     panes::{Board, Panes},
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
-use sg_contract::{KindId, Order, Pos, Target, UnitId, What};
+use sg_contract::{KindId, Order, Pos, Refusal, Target, UnitId, What};
 use sg_rules::keys;
 use sg_view::{CardKey, Chosen, Game, LookAt, Marked, Mode, Mouse, Pointer, Ring, Tool, place};
 
@@ -72,7 +72,7 @@ pub(crate) fn hands(
     }
     let shift = input.keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
     for CardKey(letter) in letters.read() {
-        press(*letter, panes, desk, &mut reach, shift);
+        press(*letter, panes, desk, &mut reach, shift, input.time.elapsed_secs());
     }
 
     let left = input.buttons.just_pressed(MouseButton::Left);
@@ -130,13 +130,18 @@ pub(crate) fn hands(
 }
 
 /// The button with this letter. Those of all units are `sg-control`'s, unless the letter means something else on this card too.
-fn press(letter: char, panes: &Panes, desk: &mut Desk, reach: &mut Reach, shift: bool) {
+fn press(letter: char, panes: &Panes, desk: &mut Desk, reach: &mut Reach, shift: bool, now: f32) {
     let Some(card) = panes.pane(Board::Card).and_then(|p| p.card()) else { return };
     let mut buf = [0; 4];
     let key: &str = letter.encode_utf8(&mut buf);
     let Some(button) = card.places.iter().flatten().find(|b| b.key == key) else { return };
     if button.off {
         reach.ring.write(Ring::Refused);
+        // A person who hears only a buzz learns nothing.
+        if let Some(why) = button.act.as_ref().and_then(|a| why_not(&reach.game, a)) {
+            desk.log.refused = Some((why, now));
+            desk.stale = true;
+        }
         return;
     }
     let Some(act) = button.act.clone() else { return };
@@ -150,6 +155,17 @@ fn press(letter: char, panes: &Panes, desk: &mut Desk, reach: &mut Reach, shift:
     }
     desk.stale = true;
     carry_out(act, desk, reach, shift);
+}
+/// Why a button that is off can't be used now.
+fn why_not(game: &Game, act: &Do) -> Option<Refusal> {
+    match act {
+        Do::Take(Tool::Build(kind)) | Do::Kind(_, What::Make { kind, .. }) => {
+            sg_base::may_make(&game.sim, &game.rules, game.me, *kind).err()
+        }
+        Do::Take(Tool::Cast(_)) | Do::Kind(_, What::Order { order: Order::Cast(..), .. }) => Some(Refusal::Energy),
+        Do::All(What::Fuse(_)) => Some(Refusal::Needs),
+        _ => None,
+    }
 }
 /// The same question as in `sg-control`: then it leaves the letter to us.
 fn taken(game: &Game, chosen: &Chosen, letter: char) -> bool {

@@ -107,6 +107,11 @@ fn begin(
         *chosen = Chosen::default();
         *pointer = Pointer { on_panel: pointer.on_panel, ..default() };
         *hand = mouse::Hand::default();
+        // With the main building in the hand the card shows at once what one can do first.
+        if choose::may_order(&game) {
+            let main = choose::all_of(&game, |u| u.finished() && game.rules.kind(u.kind).main);
+            choose::set(&game, &mut chosen, main.into_iter().take(1).collect());
+        }
     }
     live.on = *mode == Mode::Play && live.last == Mode::Play && !live.new;
     live.last = *mode;

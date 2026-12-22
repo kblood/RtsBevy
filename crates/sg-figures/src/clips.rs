@@ -6,8 +6,6 @@ pub const CLIPS: usize = 11;
 /// Names in the files, by [`Clip`].
 pub const NAMES: [&str; CLIPS] =
     ["idle", "walk", "attack_a", "attack_b", "special", "death", "work", "set_idle", "set_attack", "spawn", "build"];
-/// How long the Rigfolk need to fold or unfold a building, in ticks: as in `sg-rig`.
-const FOLD: f32 = 80.0;
 /// Slower than this, in metres a second, is standing.
 const STANDS: f32 = 0.22;
 
@@ -72,7 +70,9 @@ pub fn built(u: &Unit, k: &Kind, now: f32) -> Option<f32> {
         return Some((site.done as f32 / k.time.max(1) as f32).clamp(0.0, 1.0));
     }
     let until = u.rig.folding?;
-    let open = (1.0 - (until as f32 - now) / FOLD).clamp(0.0, 1.0);
+    // The clip began with it; how long it takes depends on what its player has learnt.
+    let whole = until.saturating_sub(u.clip_from).max(1) as f32;
+    let open = (1.0 - (until as f32 - now) / whole).clamp(0.0, 1.0);
     Some(if u.rig.closing { 1.0 - open } else { open })
 }
 

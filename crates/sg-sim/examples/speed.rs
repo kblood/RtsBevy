@@ -220,8 +220,8 @@ impl Eyes {
             if let Some(old) = self.was.insert(id, u.at) {
                 let o = old.tile();
                 let near = o.x.abs_diff(t.x) <= 1 && o.y.abs_diff(t.y) <= 1;
-                // Blinking is no walking; and whoever was built over has to get out somehow.
-                let blinks = k.abilities.contains(&Ability::Blink) && !near;
+                // Steps from mirror to mirror are no walking; and whoever was built over has to get out somehow.
+                let blinks = k.people == People::Vit && !near;
                 if !blinks && w.map.open_to(o, k.moves) && (!near || (o != t && !w.map.joined_for(o, t, k.moves))) {
                     self.jumps += 1;
                     self.say(w, rules, id, &format!("came through a wall from {},{}", o.x, o.y));
@@ -452,11 +452,38 @@ fn twin(rules: &Rules) -> bool {
     good
 }
 
+const GAMES: [(&str, &[People]); 3] = [
+    ("twinbay", &[People::Rig, People::Brine]),
+    ("saltflats", &[People::Vit, People::Rig]),
+    ("fourtides", &[People::Brine, People::Vit, People::Rig, People::Vit]),
+];
+/// `follow saltflats 242 8200 8600`: what one unit of these games does, in every tenth tick.
+fn follow(rules: &Rules, words: &[String]) {
+    let number = |i: usize| words.get(i).and_then(|w| w.parse().ok()).unwrap_or(0);
+    let Some((level, people)) = GAMES.iter().find(|g| Some(g.0) == words.get(1).map(String::as_str)) else { return };
+    let mut w = sg_maps::start(&Setup { level: (*level).into(), seed: 3, seats: seats(people, Skill::Sharp) }, rules);
+    while w.tick < number(4) && w.over.is_none() {
+        sg_sim::step(&mut w, rules);
+        if w.tick >= number(3)
+            && w.tick.is_multiple_of(10)
+            && let Some(u) = w.units.get(UnitId(number(2)))
+        {
+            let p = &u.walk;
+            println!(
+                "{} {:?} speed {:?} {:?} {:?} way {:?} rest {} best {} stuck {} slips {} through {} direct {}",
+                w.tick, u.at, p.speed, u.order(), u.go, p.way, p.rest, p.best, p.stuck, p.slips, p.through, p.direct
+            );
+            for (oid, o) in w.units.iter().filter(|(_, o)| o.at != u.at && o.here() && o.at.dist(u.at) < 5 * ONE / 2) {
+                println!("        {} {} {:?} {:?} {:?} {:?}", rules.kind(o.kind).key, oid.0, o.at, o.order(), o.go, o.clip);
+            }
+        }
+    }
+}
+
 /// Whole games: who stands for long although it wants to go on, and what a tick costs.
 fn game(rules: &Rules) -> bool {
-    use People::{Brine, Rig, Vit};
     let mut good = true;
-    for (level, people) in [("twinbay", &[Rig, Brine][..]), ("saltflats", &[Vit, Rig]), ("fourtides", &[Brine, Vit, Rig, Vit])] {
+    for (level, people) in GAMES {
         let mut w = sg_maps::start(&Setup { level: level.into(), seed: 3, seats: seats(people, Skill::Sharp) }, rules);
         let (mut c, mut eyes) = (Cost::default(), Eyes::default());
         let mut spots: BTreeMap<UnitId, (Pos, u32)> = BTreeMap::new();
@@ -477,10 +504,6 @@ fn game(rules: &Rules) -> bool {
                     *n += 1;
                     if *n <= 2 {
                         println!("    {} stands: {key} {} at {},{} {:?} {:?} short {} target {:?}", w.tick, id.0, t.x, t.y, u.order(), u.go, u.walk.short, u.fight.target);
-                        println!("        class {} at {:?} speed {:?} {:?}", u.radius, u.at, u.walk.speed, u.walk);
-                        for (oid, o) in w.units.iter().filter(|(oid, o)| *oid != id && o.here() && o.at.dist(u.at) < 3 * ONE) {
-                            println!("        beside: {} {} {:?} {:?} {:?} target {:?}", rules.kind(o.kind).key, oid.0, o.at, o.order(), o.go, o.fight.target);
-                        }
                     }
                 }
             }
@@ -496,6 +519,10 @@ fn game(rules: &Rules) -> bool {
 fn main() -> ExitCode {
     let rules = sg_rules::rules();
     let words: Vec<String> = std::env::args().skip(1).collect();
+    if words.first().is_some_and(|w| w == "follow") {
+        follow(&rules, &words);
+        return ExitCode::SUCCESS;
+    }
     let on = |word: &str| words.is_empty() || words.iter().any(|w| w == word);
     let mut good = true;
     if on("cost") {

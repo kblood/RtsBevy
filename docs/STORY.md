@@ -1,46 +1,52 @@
 # The story of Low Ebb
 
-For whoever writes missions, texts and voices. What the units do is in ROSTER.md; this says who they are and why they fight. Built so
-far: the first mission of each people (`m1rig`, `m2brine`, `m3vit`). The other twelve are an outline.
+For whoever writes missions, texts and voices. What the units do is in ROSTER.md; this says who they are and why they fight.
+**This page gives away the ending.** Playable today: three lessons and six chapters in `crates/sg-story`. The campaign outline at the end
+builds on them: of its 3 x 5 missions nine exist and six are still to be written.
 
 ## The world
 
-Low Ebb is a moon that circles close to a large striped planet with a ring. The planet pulls at the sea, so the sea never rests: it
-runs out for miles, lies still for a short while, and comes back up the same grey-gold flats within minutes. There is no month and no
-season here that matters. There is low water and high water, and everything alive has arranged itself round that.
+Low Ebb is a small moon beside a large striped planet with a ring. Its sea never rests: it runs out for miles, lies still for a short
+while, and comes back up the same grey-gold flats within minutes. There is no month and no season here that matters. There is low water and
+high water, and everything alive has arranged itself round that. Under it all lies a hum, not loud, always the same note, day and night.
+Whoever was born here only notices it when it stops, and it has never stopped.
 
 When the sea goes, it leaves two things behind.
 
-**Salt** grows overnight on the flats in white and pink crystals, as tall as a person where nobody has cut them. It is not table salt.
-It holds a charge, it hardens whatever grows in it, and melted with sand it makes a glass that does not forget light.
+**Salt** grows on the flats in white and pink crystals, as tall as a person where nobody has cut them. It is not table salt. It holds a
+charge, it hardens whatever grows in it, and melted with sand it makes a glass that does not forget light.
 
-**Glow** comes up through cracks in the rock, a thin shining gas from far below. Where it lies in a hollow one can read by it. Nobody
-knows what makes it. The Brine say it is the moon breathing out. The Rigfolk say it is worth nine boxes of salt a bottle.
+**Glow** comes up through round vents in the rock, a thin shining gas from far below. Where it lies in a hollow one can read by it. The
+Brine say it is the moon breathing out. The Rigfolk say it is worth nine boxes of salt a bottle. It has not struck anybody how very round
+the vents are.
 
-There was enough for everybody as long as the sea came and went in its old measure. But the tides are getting stronger. Low water lies
-further out than any chart shows, and high water climbs a little higher each time. New salt appears where there was never salt before,
-old places are washed out, and three peoples who used to pass each other at a distance now stand on the same sandbank.
+For nine hundred years there was enough for everybody. Now more and more wagons roll over the flats, more eggs hatch in the pools, more
+glass walks along the shore, and three peoples who used to pass each other at a distance stand on the same sandbank. So they fight for the
+beach, for as long as the water is out. When it comes back, everybody runs.
 
 ### What is really happening
 
-Nobody knows this at the beginning, and each campaign finds a third of it.
+Low Ebb is not a moon. It is a ferry, the good ship *Ebb*, and it has been waiting nine hundred years for everybody to take their places.
 
-- Far out, under water even at the lowest ebb, lies the **Keel**: the flagship of the fleet that fell here two hundred years ago. Its
-  engine was made to pull a ship towards a planet, and it has begun to turn again. It pulls at the sea. *(Found by the Rigfolk.)*
-- It was woken by song. The **Great Tide-Mother**, oldest of the leviathans, lies round the wreck and sings to its engine because it hums
-  back. She has been alone for a long time and takes it for another of her kind. *(Found by the Brine.)*
-- The hum is a call for help. The ship's lamp is still burning, a white light nobody lit again, and the Vitrine are its pieces: every one
-  of them came out of the great window that broke when the fleet came down. *(Found by the Vitrine.)*
+- The **Rigfolk** are the crew. The old fleet never crashed here; it came to work here. *(Gerda finds the list. Captain: G. Bolt.)*
+- The **Brine** live in the aquarium. The sea is a tank, the tide is a pump, and there is a sign: DO NOT TAP ON THE GLASS. *(Murmur
+  finds the sign.)*
+- The **Vitrine** are the lamps. Each has a screw thread at the foot. CHANGE BULBS EVERY HUNDRED YEARS. *(Wick finds the socket.)*
 
-So nobody is the villain. The engine must stop or the sea will one day not come back at all, or not go away. But the Rigfolk need its
-power, the Brine would lose their oldest voice, and the Vitrine would lose the light they come from. That is what the war is about, once
-they know. Before that it is about salt.
+The hum is the engine, idling. Salt is what the pumps leave on the filters; Glow is what the engine breathes out. In case of delay, says the small
+print, please wake the ship.
 
-### Tone
+Each people holds a third of the truth and is quite sure what it means. That is what the war is about, once they know. Before that it is
+about salt. Nobody is the villain, not even Halvor, who only sells things.
 
-Dry, warm, a little salty. People here work, get wet, mend things and are fond of each other. Nobody makes speeches. Jokes come from
-character and never from mocking the enemy. Defeat is a tow home, not a massacre: crews climb out, glass breaks into smaller glass, eggs
-are laid again. The one thing nobody jokes about is the sea when it is late.
+### Rules for telling it
+
+- **Nobody says "ship" before chapter 6.** Until then there are only things that do not fit a moon: a brass plate, a hatch, a pipe, a very round
+  vent, a sign in an odd place. One for each mission, never explained at once.
+- **Tone:** dry, warm, a little salty. People here work, get wet, mend things and are fond of each other. No speeches. Jokes come from
+  character, never from cruelty.
+- **Defeat is a tow home,** not a massacre: crews climb out, glass breaks into smaller glass, eggs are laid again.
+- **The moon speaks last and least,** politely, like a notice on a wall.
 
 ---
 
@@ -48,69 +54,64 @@ are laid again. The one thing nobody jokes about is the sea when it is late.
 
 **"Nothing is thrown away."**
 
-Their great-grandparents were sent to break up the wrecked fleet: six months, good pay, a ship home at the end. The company went under in
-the fourth month. No ship came. They had eleven hundred people, forty machines, a mountain of scrap and a sea that came twice a day to
-fetch whatever was not on wheels. So they put everything on wheels.
+A Rigfolk town is a convoy that has stopped for a while. The canteen has an axle, the furnace has brakes, and the washing hangs on Old Bertha
+because she gives the best wind. When the water comes too close, somebody rings the bell, everything folds up, and the town drives. Children
+learn to count in tyres. To own a house that cannot move is thought a little sad.
 
-A Rigfolk town is a convoy that has stopped for a while. The canteen has an axle, the furnace has brakes, and the washing hangs on
-Old Bertha because she gives the best wind. When the water comes too close, somebody rings the bell, everything folds up, and the town
-drives. Children learn to count in tyres. To own a house that cannot move is thought a little sad.
+They believe they are the descendants of a wrecked fleet: great machines all over the flats, no papers, nobody who remembers. So they took
+the wrecks apart and drove off in them. That every family has always kept to one trade, that a Bolt cooks, stokes or commands and never does
+anything else, they put down to stubbornness.
 
-They have no kings and no officers. Whoever knows the job says how it is done. A **bosun** is elected for a season and can be un-elected at
-dinner. The current one is **Marta Oldenrow**, sixty-one, long coat, loud voice, who has lost three fingers and never the same argument
-twice. Beside her: **Pim**, a Rivet of nineteen, whose gun is larger than she is and who gives names to all machines; and **Bertha**, who
-is a machine, and is asked for her opinion anyway.
+**Who speaks.** **Captain Gerda Bolt**, a Bosun: brave, loud, has never read a manual to the end. She loves engines more than what they are
+for, and says sorry easily, through a megaphone. Her **cousin Halvor**, dealer in scrap, has a receipt for everything, or at least a pen.
+He is not wicked. He simply cannot see a thing without seeing its price, and he always comes back on Thursday.
 
 **What they believe.** That a thing is worth what can still be done with it. A wreck is not a grave but a machine having a bad day, and
-that goes for enemies' machines as well. They bury a person with a tool in the hand, and then draw lots for the rest of the tools.
+that goes for other people's machines as well.
 
-**What they want.** Enough salt to fill the batteries, and one day an engine large enough to leave with. That is what they say. Ask any of
-them where they would go and there is a pause.
+**What they want.** An engine that never needs mending, and somewhere to go with it. Ask any of them where, and there is a pause.
 
-**How they see the others.** The Brine are neighbours: difficult about their garden, but decent, and once pulled a whole school class out
-of the surf without a word. The Vitrine give them a headache. "It is a window. It is walking. Whom do I invoice?"
+**How they see the others.** The Brine are neighbours: difficult about their garden, but decent. The Vitrine give them a headache. "It is a
+window. It is walking. Whom do I invoice?"
 
-**How they speak.** Short, practical, to each other rather than to the player. They swear by parts: "Rust and rivets", "by the big nut".
-Orders are answered as at work: "On it." "Who parked that there?" "She'll hold. Probably."
+**How they speak.** Short, practical, to each other rather than to the player. "On it." "Who parked that there?" "She'll hold. Probably."
 
-**In the game this means.** Buildings that pack up and drive, wrecks that crew can start again, Overtime that wears down what it speeds up.
-A Rigfolk player should always be a little in motion and never quite tidy.
+**In the game this means.** Buildings that pack up and drive, wrecks that crew can start again, Overtime that wears down what it speeds up. A
+Rigfolk player is always a little in motion and never quite tidy.
 
 ---
 
 ## The Brine
 
-**"The sea comes back."**
+**"We were here. We are still here."**
 
-They were here first, and do not make much of it. The Brine are not one kind of animal but a reef that has learnt to walk: crabs, eels,
-snails, shrimps, something with a lamp on its head, all born in the same pools and all grown hard in the same salt. When the sea runs out,
-most reefs wait. This one got up and followed the water, then stayed on land a little longer each time, and by now carries its own sea
-along: springs, wet ground, towers with a waterfall.
+The Brine are not one kind of animal but a reef that has learnt to walk: crabs, eels, snails, shrimps, something with a lamp on its head,
+all born in the same pools and all grown hard in the same salt. When the sea runs out, most reefs wait. This one got up and followed the
+water, stayed on land a little longer each time, and by now carries its own sea along: springs, wet ground, towers with a waterfall.
 
-They have no words for "mine" and "yours", but eleven for "wet". They count time in tides. Something either happened a tide ago, or many
-tides ago, or it is the sort of thing that always happens. All eggs of a brood hatch together, in the same hour of high water, so everybody
-has hundreds of brothers and sisters of exactly the same age, and nobody has ever had to be the first in a strange place.
+They count time in tides. All eggs of a brood hatch together, in the same hour of high water, so everybody has hundreds of brothers and
+sisters of exactly the same age, and nobody has ever had to be the first in a strange place. Whoever lives long moults and grows; an Elder has
+no rank, one simply waits until she has finished. The hum is their lullaby. They were all hatched to it.
 
-Whoever lives long moults and grows. A Nipper that has seen forty tides is as large as a table and is asked for advice. An **Elder** has no
-rank; one simply waits until she has finished. The voice of the campaign is **Old Seventh**, an Elder Snapper, seventh out of the egg and
-the last of her brood; with her go **Hush**, a Volteel who has just moulted for the first time and is embarrassed about his size, and the
-**Lifeboat**, a Bulwark who lives in the hull of one and thinks of the name painted on it, *Constance*, as his own.
+It has struck them that the sea is exactly as deep everywhere along the edge, and that beyond the edge there is something hard, clear and
+cold. They do not talk about it. It is where the young ones go to press their faces against.
 
-**What they believe.** That everything returns if one makes room for it: water, salt, brothers. The dead go out with the ebb. It would be
-rude to wait on the beach for them, but one does look up when the tide turns.
+**Who speaks.** **Murmur**, the voice of the Brine: a Lantern on the outside, on the inside a whole reef that speaks as one and does not
+always agree. Murmur says "we", votes on everything, and has four hundred votes. Half of them want to sing and half want to bite.
 
-**What they want.** That the tide keeps its measure. They felt it was wrong before anybody else: broods hatched early, pools fell dry that
-had never been dry. They come up the beaches because the sea pushes them, and because somebody up there keeps cutting the salt before it is
-ripe.
+**What they believe.** That everything returns if one makes room for it: water, salt, brothers. The dead go out with the ebb, and one looks up
+when the tide turns.
 
-**How they see the others.** The Rigfolk are hermit crabs who have not found the right shell yet and keep trying new ones; one can live with
-that. The Vitrine are a riddle: sand and salt, like a shell, but nobody is inside. Young ones dare each other to knock.
+**What they want.** To sleep. That somebody stops the scratching, the hammering and the melting, and that the tide keeps its measure.
 
-**How they speak.** Slowly, in the present tense, mostly "we". No threats; they announce things. "We are coming up now." "The water is with
-us." "This one is large today." When they are hurt: "Ebb." When they win: nothing at all, and the sound of the sea.
+**How they see the others.** The Rigfolk are hermit crabs who have not found the right shell yet and keep trying new ones. The Vitrine are a
+shell with nobody inside. Young ones dare each other to knock, although one ought not to knock on glass.
 
-**In the game this means.** Waiting and then not waiting. Eggs are laid at any time and hatch together at high water, wet ground heals and
-speeds them up, and a survivor is worth three newborn ones. A Brine player learns to look at the tide clock before looking at the enemy.
+**How they speak.** In the present tense, polite, surprised. They announce things. "Somebody is walking on our ceiling." "We voted. It is
+biting."
+
+**In the game this means.** Waiting, and then not waiting. Eggs hatch together at high water, wet ground heals and speeds them up, and one who
+has survived is worth three newborn ones. A Brine player looks at the tide clock before looking at the enemy.
 
 ---
 
@@ -118,123 +119,115 @@ speeds them up, and a survivor is worth three newborn ones. A Brine player learn
 
 **"Together we are white."**
 
-On the third night after the fleet came down, a beachcomber saw a red light walking along the tide line. It stopped, seemed to look at her
-fire, bowed, and went on. That was the first of them.
+They are glass in lead lines, thin and floating, with a lamp where a face would be. They are made of the salt and sand of Low Ebb, melted by
+light, and they do not know who lit it first. They only know that it is dark out there and that this is wrong. Everything they put up is
+meant to help: mirrors, eyes on columns, a kiln with three doors, cathedrals. They do not eat, they do not sleep, they burn salt off
+the ground with a beam and are politely surprised that somebody else had plans for it.
 
-They are glass in lead lines, thin and floating, with a lamp where a face would be. They are made of the salt and sand of Low Ebb, melted
-by light, and they do not know who lit it. They remember standing in a row. They remember being part of a picture. What the picture showed
-is the great question of their lives, and each colour remembers it differently: **red** is sure it was a deed, **yellow** a journey, **blue**
-a house with somebody at the door.
+When two of them are not enough, they fuse. It is no sacrifice and no wedding, more like finishing each other's sentence for good. What was two is one,
+with a new colour and both memories. When it breaks, one of the two steps out, a little smaller, and says what the other would have said.
 
-So they build. Everything the Vitrine put up is a proposal for that picture: cathedrals of light, eyes on columns, a kiln with three
-doors. If somebody says that it does not look right, they take it down without anger and begin again. They do not eat, they do not sleep,
-they burn salt off the ground with a beam and are politely surprised that somebody else had plans for it.
+There is one thing a Vitrine does not speak about. At the foot, where the light ends, each has a screw thread. Red ones say it is an ornament.
+Yellow ones say it is nothing. Blue ones change the subject.
 
-When two of them are not enough, they fuse. It is no sacrifice and no wedding, more like finishing each other's sentence for good. What was
-two is one with a new colour and both memories. When it breaks, one of the two steps out, a little smaller, and says what the other would
-have said. The voices of the campaign: **Cinnabar**, a Flint who is sure of everything; **Saffron**, a Glint who asks; **Lapis**, a Gloss who
-stands in front of the other two; and, from the fourth mission on, whoever they have become.
+**Who speaks.** **Keeper Wick**, a Kaleido: polite, exact, a little afraid of the dark. He would like you to wipe your feet. He counts
+things when he is nervous, and asks the question all the others avoid.
 
-**What they believe.** That nothing is lost while the pieces are together. That is why they gather up every splinter after a battle, those
-of the enemy as well, sorted by colour.
+**What they believe.** That nothing is lost while the pieces are together. That is why they gather up every splinter after a battle, those of
+the enemy as well, sorted by colour.
 
-**What they want.** The picture. And then, perhaps, to stand still.
+**What they want.** To know what they are for.
 
-**How they see the others.** The Rigfolk rescue broken things, which is admirable, but put them together *wrongly*. The Brine are living
-colours, wonderfully mixed, and won't hold a pose.
+**How they see the others.** The Rigfolk rescue broken things, which is admirable, but put them together *wrongly*. The Brine are living colours,
+wonderfully mixed, and won't stand in line.
 
-**How they speak.** Courteous, exact, unfinished. Sentences are begun by one and ended by another. "We had thought", "that you might",
-"move." To an order: "Seen." "As drawn." When something breaks: "Oh." When three become white, they speak together for the first time, and
-only one word: "There."
+**How they speak.** Courteous, exact, whole sentences. "Please line up by colour." To an order: "Seen." When something breaks: "Oh." In their songs, A flat
+is the note of being switched on.
 
-**In the game this means.** Three simple shards and all the rest made in the field, at the moment it is needed. Focus moves all the light
+**In the game this means.** Three simple shards, and all the rest made in the field at the moment it is needed. Focus moves all the light
 from making to shields to edges. A Vitrine player wins with the right colour in the right place, and loses piece by piece before that.
 
 ---
 
 ## The campaign: three times five missions
 
-The three campaigns can be played in any order, but tell one story when played as Rigfolk, Brine, Vitrine. Each teaches one people from
-the ground up. Every mission has one **twist**: a thing that turns the task round when the player thinks it is understood. Each fits
-into 15 to 25 minutes. Opponents get no secret goods; when they are stronger, the player is told so.
+Three campaigns, one for each people, that can be played side by side. Each begins with its lesson and teaches one people from the ground
+up. Each mission has one **twist** that turns the task round when the player thinks it is understood, and one thing that does not fit a
+moon. 10 to 20 minutes each. Opponents get no secret goods; when they are stronger, the player is told so.
 
-### I. Rigfolk: The Long Tow
+In brackets the key of what exists; *new* is still to be written.
 
-1. **Nothing Is Thrown Away** (`m1rig`). A camp whose salt is nearly used up, an old battlefield beyond the gate. Send crew into the wrecks,
-   then pack the town and drive to better ground.
-   *Twist:* the army is already there. It only has to be started again, and the enemy walks past it too.
-2. **Rush Hour.** The sea will come higher than ever before. Bring eight wagons along the old causeway to the hill before the third high
-   water; sandbanks open and close with the tide.
-   *Twist:* the causeway breaks behind the fourth wagon. Whoever unfolded a Yard in time on an island in the middle has two towns
-   from now on, and both of them must arrive.
-3. **The Neighbour's Garden.** Tow the bow of an old cruiser home, right through a Brine breeding ground. A Hoist pulls slowly and cannot
-   defend itself.
-   *Twist:* the Brine don't attack unless somebody treads on eggs. The mission can be won without a shot, by driving round every pool; those
-   who do meet the same Brine again as helpers in the fifth.
-4. **Overtime.** Hold the Slipway until Old Bertha is ready. Every shift of Overtime brings her closer and wears down the walls that
-   protect her.
-   *Twist:* she is ready one wave too early, without turrets. The player drives her out as a battering ram, and her crew arm her in the
-   field from what lies about.
-5. **The Keel.** At the lowest ebb of all, the flagship lies dry for four minutes at a time. Fight to the engine room, and get out again before the
-   sea returns; three times.
-   *Twist:* the engine is running. The choice is to tow it away for the voyage home, or switch it off. Marta asks the player, and
-   whatever is chosen, she says that it is what she would have done. Without the engine on board, the last picture shows a town on wheels
-   and somebody painting a name on a house.
+### I. Rigfolk: The Engine
 
-### II. Brine: The Water Is Late
+1. **Nothing Is Thrown Away** (`lesson-rig`). A camp whose salt is nearly used up, an old battlefield beyond the gate, and better ground
+   behind it.
+   *Twist:* the army is already there. It only has to be started again.
+2. **A Perfectly Good Moon** (`c1`). Gerda follows the hum to the ridge between the pans.
+   *Twist:* the prize is not an engine but a hatch, and reading what is on it means standing still in the middle of the map while the sea
+   comes in. *Does not fit:* EBB. DECK 4.
+3. **Rush Hour** (*new*). High water will stand higher than ever. Bring eight packed wagons along the causeway to the hill before the third
+   tide; sandbanks open and close on the way.
+   *Twist:* the causeway breaks behind the fourth wagon. Whoever unfolds a Yard on the island in the middle has two towns from now on, and both
+   have to arrive. *Does not fit:* the causeway has a kerb, a drain, and a yellow line to stand behind.
+4. **The Small Print** (`c4`). The whole house moves to the Salt Flats, because a Hoist must lift the hatch and Gerda's glasses are in the Yard.
+   *Twist:* under it hangs the list of the crew, and all of them are called Bolt.
+5. **Everybody's Shift** (*new*). Gerda wants to try the job: the great furnace under the flats must burn for five minutes. Every wagon that
+   works Overtime feeds it, and every one that does wears down. Both neighbours want it out: it is hot, and it is bright.
+   *Twist:* the furnace asks for less, not more. From the middle on the player must switch off, one wagon after the other, at the height of the
+   attack, and trust to people instead. *Does not fit:* when it is done, somebody down there says "thank you".
 
-1. **When the Sea Comes In** (`m2brine`). A brood in the pools, Rigfolk at the gate. Lay eggs, wait for the tide, strike while the
-   enemy wades.
+### II. Brine: The Sea
+
+1. **When the Sea Comes In** (`lesson-brine`). A brood in the pools, Rigfolk at the gate.
    *Twist:* the gate is the slow way. Those who swim come out where no wall was ever built.
-2. **Dry.** High water does not come. No hatching, no healing, wet ground only round three springs. Bring six Elders across the flats to the
-   last deep pool.
-   *Twist:* the clock of the tide goes on turning and is wrong. The sea returns without a sign, in the middle of the enemy's camp, and
-   everything laid until then hatches at once.
-3. **Constance.** The Lifeboat wants to find the ship whose name he wears. He is the only unit at first, grows with each fight, and must
-   live.
-   *Twist:* the ship is there, and in it live Rigfolk who have waited two hundred years, great-grandchild after great-grandchild, for the boat
-   to return. The enemies of the first half are the ones to be carried out through the surf in the second.
-4. **Someone Sings.** At night, without a base: a small group follows a song through waters full of Vitrine mirrors whose light betrays
-   whoever swims at the surface. The Angler's lure draws the guards away.
-   *Twist:* the song answers. Whenever the player's Leviathan calls, the sea rises for ten seconds, wherever it stands.
-5. **Tide-Mother.** She lies round the Keel and lets nobody near it. Both other peoples come to break the engine, and with it her heart.
-   Protect her, or call her away.
-   *Twist:* she cannot be fought for long, but she can be *answered*. When enough Elders stand in the water and sing, she lets go of the wreck and
-   swims out behind them. The tide finds its measure for one day, and everybody hears how quiet it is.
+2. **Somebody Is Knocking** (`c2`). Halvor hammers on the sea floor to find out what it would fetch.
+   *Twist:* the goal lies behind him, in an old wreck on the beach, and from there his gate stands open. *Does not fit:* DO NOT TAP ON THE GLASS.
+3. **The Edge** (*new*). Without a base: Murmur leads a small group to the place where the sea stops. Vitrine mirrors stand along the way, and
+   their light betrays whoever swims at the surface. An Angler's lure draws the guards away.
+   *Twist:* the tide goes out in the middle of it and does not come back. The last third is a march over dry ground, from spring to spring,
+   carrying the wet ground along. *Does not fit:* one can see out. There is somebody on the other side, very large, and it is their own reflection.
+   Probably.
+4. **Who Took the Plug?** (`c5`). It is Thursday, and Halvor pulls out pipes for teaspoons. Every pipe makes the tide shorter.
+   *Twist:* the Moon Altar calls, and the moon answers in words.
+5. **Four Hundred Votes** (*new*). The reef no longer agrees. Half of it wants to go on sleeping, half wants to know, and each half has a
+   Wellspring on the same bay.
+   *Twist:* whoever beats the other half has lost half of Murmur. Each part that is brought to its own wet ground alive, instead, comes over. An
+   Elder counts for ten. The mission is won when all sing the same note. *Does not fit:* the hum answers, one third higher.
 
-### III. Vitrine: The Picture
+### III. Vitrine: The Light
 
-1. **Red, Yellow, Blue** (`m3vit`). Three colours, a field of salt, Brine in front of the door. Learn all the pairs, and find the mirror
-   on the shelf in the north where no path leads.
-   *Twist:* the mirror is a door. The Vitrine step out of it above the enemy's heads.
-2. **Without Blue.** A flood has washed the blue sand away. Only red and yellow can be made: no shields, only what strikes first.
-   *Twist:* the blue shards are not gone. They stand on the enemy's side as windows in a Rigfolk canteen, and are very content there. They come
-   along if the player gets through without breaking a pane.
-3. **House of Mirrors.** Two players' worth of enemies and hardly any army. Kaleidos make false images, and the enemy believes everything
-   it sees.
-   *Twist:* the enemy has got a Kaleido too. From the middle on, a part of the player's own troops are not real, and only a Facet knows
-   which.
-4. **What Was Two.** Cinnabar, Saffron and Lapis are the only shards on the field. In every section they must fuse differently, and must be
-   broken up again to go on: green mends the bridge, violet gets behind the gate, orange crosses the water.
-   *Twist:* the last door opens only to white. When Aurora falls apart afterwards, one of the three does not step out again. Which one
-   depends on what the player fused most often.
-5. **There.** The lamp of the Keel is still alight, and the picture can be put together: all the shards the player brought home through
-   the campaign are the material. Rigfolk and Brine stand on both sides of the wreck, and the sea is coming.
-   *Twist:* the picture shows Low Ebb as it is now, with wagons, a reef, and a gap in the row where somebody is still missing. To close
-   it, the light must be taken out of the engine, and the Vitrine must stand in the window themselves, as long as the tide lasts. They
-   agree at once. When the water runs off, they step out again, one after the other, and the last one leaves the lamp on.
+1. **Red, Yellow, Blue** (`lesson-vit`). Three colours, a field of salt, Brine in front of the door.
+   *Twist:* the mirror on the shelf, where no path leads up, is a door.
+2. **The Empty Socket** (`c3`). Wick follows the hum, because where there is a thread there must be a socket.
+   *Twist:* he fits. *Does not fit:* CHANGE BULBS EVERY HUNDRED YEARS.
+3. **Without Blue** (*new*). A flood has washed the blue sand away. Only red and yellow can be made: no shields, only what strikes first.
+   *Twist:* the blue shards are not gone. They stand as windows in a Rigfolk canteen and are very content there. They come along if the player gets through
+   without breaking a pane. *Does not fit:* the canteen is older than all the wagons, and it has a counter for tickets.
+4. **What Was Two** (*new*). A Flint, a Glint and a Gloss are the only ones on the field, on their way down a stair that leads under the
+   flats. In every room they must fuse differently, and must be broken up again to go on: green mends the bridge, violet gets behind the gate,
+   orange crosses the water.
+   *Twist:* the last door opens only to white, and behind it stand sockets, hundreds, in rows, all empty. Wick counts them. It is exactly as many as
+   there are Vitrine.
+5. **All Aboard** (`c6`). The list, the sign and the socket lie on one table. All three peoples together against Halvor, who has sold the moon,
+   twice.
+   *Twist:* it is not a moon. This is the ending for all three campaigns; it opens when the fourth missions of all are done.
 
-### What carries over
+### After the ending
 
-- **Machines with names.** Up to three units that survive a Rigfolk mission are at the start of the next, with a name on the door.
+Once around the sun, and home in time for soup. If there is ever a second part, it begins with a harbour, another ferry, and somebody on
+the quay who asks for the nine hundred years of parking.
+
+### What carries over (a wish, not built)
+
+- **Machines with names.** Up to three units that survive a Rigfolk mission are there at the start of the next, with a name on the door.
 - **Elders.** The oldest Brine of a mission goes along to the next one.
-- **Splinters.** Vitrine shards that come home are counted; the last picture is drawn from them.
-- **Kindness counts.** Three missions can be won without beating the opponent (Rigfolk 3, Brine 3, Vitrine 2). Each brings a helper in the
-  last mission of its campaign.
+- **Splinters.** Vitrine shards that come home are counted, and each lights one more window in the last picture.
 
-### What the missions need that is not there yet
+### What the six new missions need from the code
 
-- Goals other than "destroy everything": reach a place, protect somebody, survive for a while, count. And a line of text for each.
-- Events on the map: a water level of its own for a mission, a bridge that breaks, a helper who changes sides.
-- Conversations: a portrait and two lines at the edge of the screen; the game goes on meanwhile.
-- A small file for each player with what carries over.
+- Rush Hour: a goal that counts packed wagons at a place, and a bridge that breaks (tiles that change during a chapter).
+- Everybody's Shift: a goal "so many under Overtime at once", and its opposite.
+- The Edge: a tide that a chapter can hold back.
+- Four Hundred Votes: units that change sides when they reach a place, and a goal that is lost by killing too many.
+- Without Blue: kinds that are forbidden in a chapter, and a building that must not be damaged.
+- What Was Two: gates and bridges that answer to one kind of unit.

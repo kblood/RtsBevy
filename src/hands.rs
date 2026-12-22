@@ -3,7 +3,8 @@
 //!
 //! Steps are divided by `;` and done one after the other, 0.4 s apart. A step may begin with a second of game time since the start
 //! (`12.5 key S`) or with `+3`, so long after the step before.
-//! - `wait 5`
+//! - `wait 5`; `until salt 100`, `until glow 50`, `until crewhall`, `until rivet 4` (finished ones of mine), `until tide high`,
+//!   `until idle` (a worker): waits as a person would, 75 s at most, and the later steps wait too
 //! - `at <place>` moves the mouse; `click <place>`, `double <place>`, `right <place>`: the same and presses. Without a place: where it is.
 //! - `box <x> <y> <x> <y>` draws a box from dot to dot, `box tiles <x> <y> <x> <y>` over tiles; `down`, `up` hold and let go of the button
 //! - `key A`, `key ctrl+1`, `key shift+tab` pressed and let go; `hold shift`, `free shift`. Names: letters, digits,
@@ -12,8 +13,9 @@
 //! - `shot <name>` takes a picture; `tell` notes in smoke.json what the player has and has chosen
 //!
 //! A place is `640 360` (dots), `tile 40 52`, `unit <key>` and `building <key>` (mine), `enemy` or `enemy <key>` (in sight), `mine` (a
-//! soldier), `worker`, `base`, `salt`, `vent` (both the nearest to my base), `wreck`. Of several it is the one nearest to
-//! the middle of the picture.
+//! soldier), `worker`, `base`, `salt`, `vent` (both the nearest to my base), `wreck`, `free <key>` (ground
+//! near the base on which that building may stand). Of several it is the one nearest to the middle of the picture.
+//! What the player is told (refused, built, made, attacked, lost) goes into the notes by itself.
 //!
 //! Owner: lane `play`.
 
@@ -28,7 +30,7 @@ use bevy::{
     prelude::*,
     render::view::screenshot::{Screenshot, save_to_disk},
 };
-use sg_contract::{Good, Tile, Unit, UnitId};
+use sg_contract::{Event, Good, HZ, Tile, Unit, UnitId, middle_of};
 use sg_view::{Chosen, Eye, Game, LookAt, Mode, Mouse, Screen, Tool, middle, place};
 use std::{collections::BTreeMap, collections::VecDeque, path::PathBuf};
 
@@ -41,6 +43,7 @@ enum Deed {
     Wheel(f32),
     Shot(String),
     Tell,
+    Until(Vec<String>),
 }
 #[derive(Clone, Debug, PartialEq)]
 enum Goal {
@@ -64,6 +67,8 @@ pub struct Hands {
     on: Option<Goal>,
     pub shots: Vec<String>,
     pub notes: Vec<String>,
+    /// Seconds the hands have waited for what the first step wants.
+    waits: f32,
     /// The game has been loaded: from now on the seconds count.
     pub go: bool,
 }
@@ -71,10 +76,13 @@ pub struct Hands {
 /// Between two steps without a time; between the parts of a step.
 const PAUSE: f32 = 0.4;
 const BEAT: f32 = 0.12;
+/// Nobody waits longer than this for one thing.
+const PATIENCE: f32 = 75.0;
 
 impl Hands {
     pub fn new(script: &str, out: PathBuf) -> Self {
-        let mut hands = Self { steps: VecDeque::new(), clock: 0.0, out, on: None, shots: Vec::new(), notes: Vec::new(), go: false };
+        let mut hands =
+            Self { steps: VecDeque::new(), clock: 0.0, out, on: None, shots: Vec::new(), notes: Vec::new(), waits: 0.0, go: false };
         let mut steps: Vec<(f32, Deed)> = Vec::new();
         // When the step before began, and when the next one may.
         let (mut before, mut next) = (0.0, PAUSE);
@@ -96,7 +104,7 @@ impl Hands {
     }
     /// Seconds until the next step, so that long frames may be used till then.
     pub fn next(&self) -> Option<f32> {
-        self.steps.front().map(|s| s.0 - self.clock)
+        self.steps.front().filter(|_| self.waits == 0.0).map(|s| s.0 - self.clock)
     }
 }
 
@@ -160,6 +168,7 @@ fn read(step: &str, before: f32, next: f32) -> Option<(f32, f32, Vec<(f32, Deed)
         "wheel" => vec![(at, Deed::Wheel(number(0)?))],
         "shot" => vec![(at, Deed::Shot(rest.first()?.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect()))],
         "tell" => vec![(at, Deed::Tell)],
+        "until" => vec![(at, Deed::Until(rest.iter().map(|w| (*w).to_owned()).collect()))],
         _ => return None,
     };
     let end = deeds.last().map_or(at, |d| d.0);
@@ -171,7 +180,7 @@ fn where_to(words: &[&str]) -> Option<Goal> {
         None => Goal::Here,
         Some("tile") => Goal::Tile(Tile::new(number(1)? as u8, number(2)? as u8)),
         Some("unit" | "building") if words.len() > 1 => Goal::Named(words.iter().map(|w| (*w).to_owned()).collect()),
-        Some("enemy" | "mine" | "worker" | "base" | "salt" | "vent" | "wreck") => {
+        Some("free" | "enemy" | "mine" | "worker" | "base" | "salt" | "vent" | "wreck") => {
             Goal::Named(words.iter().map(|w| (*w).to_owned()).collect())
         }
         Some(_) => Goal::Dot(Vec2::new(number(0)?, number(1)?)),
@@ -299,6 +308,7 @@ fn work(
         return;
     }
     hands.clock += time.delta_secs();
+    hear(hands, &game);
     // The mouse arrives in one frame and presses in a later one, and lets go in a third, as with a person.
     let (mut moved, mut pressed) = (false, false);
     while hands.steps.front().is_some_and(|s| s.0 <= hands.clock) {
@@ -309,6 +319,17 @@ fn work(
         };
         if wait {
             break;
+        }
+        if let Some((at, Deed::Until(what))) = hands.steps.front() {
+            if !come(&game, what) && hands.waits < PATIENCE {
+                hands.clock = *at;
+                hands.waits += time.delta_secs();
+                break;
+            }
+            let end = if hands.waits < PATIENCE { "came after" } else { "did NOT come within" };
+            let note = format!("{} {} {end} {:.0} s", clock(&game), what.join(" "), hands.waits);
+            hands.notes.push(note);
+            hands.waits = 0.0;
         }
         let Some((_, deed)) = hands.steps.pop_front() else { break };
         match deed {
@@ -343,7 +364,8 @@ fn work(
                 let on = found(on, &game, eye.single().ok(), hands);
                 look.write_batch(on.and_then(|on| spot(&on, &game)).map(LookAt));
             }
-            Deed::Point(Goal::Here) => {}
+            // Done above.
+            Deed::Until(_) | Deed::Point(Goal::Here) => {}
             Deed::Point(on) => {
                 if let Some(on) = found(on, &game, eye.single().ok(), hands) {
                     (hands.on, moved) = (Some(on), true);
@@ -351,6 +373,71 @@ fn work(
             }
         }
     }
+}
+
+/// Minutes and seconds of the game.
+fn clock(game: &Game) -> String {
+    let s = game.sim.tick / HZ;
+    format!("{}:{:02}", s / 60, s % 60)
+}
+/// What the player is told.
+fn hear(hands: &mut Hands, game: &Game) {
+    let me = game.me;
+    let key = |k| game.rules.kind(k).key;
+    for e in &game.events {
+        let what = match *e {
+            Event::Refused { player, why } if player == me => format!("REFUSED {why:?}"),
+            Event::Alarm { player, base, .. } if player == me => format!("alarm, base {base}"),
+            Event::Placed { kind, player, .. } if player == me => format!("begun {}", key(kind)),
+            Event::Built { kind, player, .. } if player == me => format!("built {}", key(kind)),
+            Event::Made { kind, player, .. } if player == me => format!("made {}", key(kind)),
+            Event::Fell { kind, player, .. } if player == me => format!("lost {}", key(kind)),
+            Event::Fell { kind, by, .. } if by == me => format!("killed {}", key(kind)),
+            Event::Fused { kind, player, .. } if player == me => format!("fused {}", key(kind)),
+            Event::Hatched { player, much, .. } if player == me => format!("hatched {much}"),
+            Event::Packed { unit, open } if game.sim.units.get(unit).is_some_and(|u| u.player == me) => format!("unfolded {open}"),
+            Event::Tide { high, .. } => format!("tide high {high}"),
+            _ => continue,
+        };
+        hands.notes.push(format!("{} {what}", clock(game)));
+    }
+}
+/// Is it there, what the hands wait for?
+fn come(game: &Game, what: &[String]) -> bool {
+    let much = what.get(1).and_then(|w| w.parse::<i32>().ok()).unwrap_or(1);
+    let Some(p) = game.sim.players.get(usize::from(game.me.0)) else { return true };
+    let mine = || game.sim.units.iter().map(|r| r.1).filter(|u| u.player == game.me && u.gone.is_none() && u.finished());
+    match what.first().map_or("", String::as_str) {
+        "salt" => p.salt >= much,
+        "glow" => p.glow >= much,
+        "tide" => game.sim.tide.high == (what.get(1).is_some_and(|w| w == "high")),
+        "idle" => mine().any(|u| game.rules.kind(u.kind).worker && u.here() && u.orders.is_empty() && !u.harvest.working),
+        key => mine().filter(|u| game.rules.kind(u.kind).key == key).count() as i32 >= much,
+    }
+}
+/// Ground near the base where this may stand, away from the way to the salt, as a person would choose it.
+fn free(game: &Game, key: &str, home: Vec3) -> Option<Vec3> {
+    let sim = &game.sim;
+    let (nr, kind) = game.rules.kinds.iter().enumerate().find(|(_, k)| k.key == key)?;
+    let id = sg_contract::KindId(nr as _);
+    let size = kind.size?;
+    let salt = |p: Vec3| {
+        let all = sim.fields.iter().filter(|(_, f)| f.good == Good::Salt).map(|(_, f)| place(f.middle()).distance(p));
+        all.fold(12.0, f32::min)
+    };
+    let (x, y) = ((home.x / sg_view::TILE) as i32, (home.z / sg_view::TILE) as i32);
+    let mut best: Option<(f32, Vec3)> = None;
+    for (dx, dy) in (-10..=10).flat_map(|dx| (-4..=6).map(move |dy| (dx, dy))) {
+        let Some(tile) = sim.map.at(x + dx, y + dy) else { continue };
+        let at = place(middle_of(tile, size));
+        let far = at.distance(home);
+        let score = far - salt(at) * 0.8;
+        if far < 9.0 || best.is_some_and(|b| b.0 <= score) || sg_base::may_build(sim, &game.rules, game.me, id, tile).is_err() {
+            continue;
+        }
+        best = Some((score, at));
+    }
+    best.map(|b| b.1)
 }
 
 /// After the camera has moved, for the next frame.
@@ -421,6 +508,7 @@ fn found(on: Goal, game: &Game, eye: Option<&Transform>, hands: &mut Hands) -> O
     let on = match word {
         "salt" => of(Good::Salt),
         "vent" => of(Good::Glow),
+        "free" => home.and_then(|home| free(game, key.unwrap_or_default(), home)).map(Goal::Spot),
         "wreck" => nearest(&mut sim.wrecks.iter().map(|(_, w)| place(w.at))),
         _ => {
             let all = sim.units.iter().filter(|(_, u)| u.here() && fits(u));
@@ -455,8 +543,17 @@ fn told(game: &Game, chosen: &Chosen, tool: Tool, mode: Mode, mouse: Option<Vec2
     }
     let first = chosen.units.first().and_then(|id| sim.units.get(*id)).map(|u| (u.at.tile(), u.orders.clone(), u.base.queue.clone()));
     let goods = sim.players.get(usize::from(game.me.0)).map(|p| (p.salt, p.glow, p.room_used, p.room));
+    let mut mine: BTreeMap<&str, u32> = BTreeMap::new();
+    let mut idle = 0;
+    for u in sim.units.iter().map(|r| r.1).filter(|u| u.player == game.me && u.gone.is_none()) {
+        let k = game.rules.kind(u.kind);
+        *mine.entry(k.key).or_default() += 1;
+        idle += u32::from(k.worker && u.here() && u.orders.is_empty() && !u.harvest.working);
+    }
     format!(
-        "tick {}, {mode:?}, salt glow room {goods:?}, tool {tool:?}, mouse {mouse:?}, chosen {kinds:?}, first {first:?}, last order {:?}",
+        "{} mine {mine:?}, idle workers {idle}, tide high {}; tick {}, {mode:?}, salt glow room {goods:?}, tool {tool:?}, mouse {mouse:?}, chosen {kinds:?}, first {first:?}, last order {:?}",
+        clock(game),
+        sim.tide.high,
         sim.tick,
         game.played.last().map(|c| &c.what)
     )

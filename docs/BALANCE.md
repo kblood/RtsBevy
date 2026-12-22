@@ -77,12 +77,12 @@ Hidden ones never come before an answer to them can stand: Signal Wagon, Stinger
 | **Gloss** | Skipjack, Courser; whoever is slowed cannot flee | Torcher, Snapper, Lookout |
 | **Pyre** | swarms: Nipper, Rivet, Urchin, Courser | flyers, distance; the Bulwark holds it up |
 | **Sunlance** | giants, whole columns in a line | Lookout, Snapper, everything quick |
-| **Bastion** | Rivet, Torcher, Nipper; and all shots while open | Lookout, Dozer, Bulwark: walk in and hit |
-| **Flare** | workers, whoever cannot shoot up | Kettle, Volteel, towers |
+| **Bastion** | Rivet, Torcher, Nipper; and all shots while open | Lookout, Dozer, Snapper: walk in and hit |
+| **Flare** | workers, whoever cannot shoot up | Kettle, Manta, Volteel, Rivet, towers |
 | **Viridian** | nobody, but its friends beat everybody | everybody |
 | **Amaranth** | lonely siege, workers, casters | detectors, Rivet groups, Angler |
-| **Aurora** | crowds of shooters and swarms | Angler, Old Bertha, many small targets far apart |
-| **Rose Window** | the ground, small flyers | Kettle, Snapper, Lookout |
+| **Aurora** | swarms, Rivets, flyers; the first Sweep comes 50 seconds after it is made | Leviathan, the bite of an Angler, siege |
+| **Rose Window** | the ground, small flyers | Kettle, Volteel, Lookout, Rivet, Snapper |
 
 ## Upgrades
 Seven for each people: damage (+17 % a level) and armour (+1 a level) for ground and air, three levels, each further level half as dear again; and three with
@@ -104,7 +104,7 @@ The speed of a building is that of its wagon. An Urchin strikes only once.
 | Mule | 50 / 0 | 1 | 12 s | Hard | 60 | 0 | 5.0, 0.3 tiles, ground | 2.8 |  |
 | Rivet | 50 / 0 | 1 | 14 s | Soft | 55 | 0 | 8.5, 4.0 tiles, both | 2.3 |  |
 | Torcher | 50 / 20 | 1 | 16 s | Soft | 75 | 1 | 10.0 (17.7 Soft), 1.7 tiles, ground splash | 2.4 |  |
-| Lookout | 75 / 30 | 2 | 22 s | Soft | 55 | 0 | 13.0 (23.4 Hard), 8.0 tiles, both | 2.2 | Foundry |
+| Lookout | 75 / 30 | 2 | 22 s | Soft | 60 | 0 | 13.6 (24.5 Hard), 8.0 tiles, both | 2.2 | Foundry |
 | Skipjack | 75 / 0 | 2 | 18 s | Hard | 85 | 0 | 7.7 (14.4 Soft), 3.5 tiles, ground | 4.8 |  |
 | Dozer | 150 / 25 | 3 | 28 s | Hard | 260 | 3 | 14.2 (22.8 Hard), 0.4 tiles, ground splash | 2.2 |  |
 | Hoist | 100 / 60 | 2 | 24 s | Hard | 200 | 1 | 11.2, 0.8 tiles, ground splash | 2.6 | Foundry |
@@ -134,7 +134,7 @@ The speed of a building is that of its wagon. An Urchin strikes only once.
 | Snapper | 75 / 0 | 2 | 18 s | Soft | 88 | 0 | 9.0 (15.4 Hard), 4.5 tiles, both | 2.5 |  |
 | Urchin | 50 / 15 | 1 | 14 s | Soft | 60 | 1 | 35.0 (55.0 Soft), 0.3 tiles, ground splash | 3.6 |  |
 | Volteel | 100 / 25 | 2 | 22 s | Soft | 115 | 0 | 10.8, 4.2 tiles, both jumps | 3.2 |  |
-| Courser | 100 / 15 | 2 | 22 s | Hard | 135 | 1 | 12.7 (20.9 Soft), 0.3 tiles, ground | 4.2 |  |
+| Courser | 100 / 15 | 2 | 22 s | Hard | 150 | 1 | 12.7 (20.9 Soft), 0.3 tiles, ground | 4.2 |  |
 | Bulwark | 125 / 15 | 3 | 28 s | Hard | 310 | 2 | 11.4, 0.5 tiles, ground splash<br>6.2, 0.3 tiles, ground set | 2.0 |  |
 | Angler | 75 / 35 | 2 | 24 s | Soft | 140 | 1 | 22.2 (38.8 Huge), 1.0 tiles, ground set<br>13.6, 0.3 tiles, ground | 2.6 | Moon Altar |
 | Inkweaver | 100 / 65 | 3 | 30 s | Soft | 150 | 1 | 13.6, 1.4 tiles, ground | 2.3 | Moon Altar |
@@ -164,14 +164,14 @@ The speed of a building is that of its wagon. An Urchin strikes only once.
 | Gloss | 75 / 15 | 2 | 20 s | Hard | 90 + 65 | 2 | 8.1, 0.4 tiles, ground | 2.5 |  |
 | Pyre | 150 / 0 | 4 | fused | Hard | 160 + 72 | 1 | 11.2 (16.8 Soft), 0.5 tiles, ground splash | 2.6 | Crucible |
 | Sunlance | 150 / 30 | 4 | fused | Hard | 95 + 65 | 0 | 12.8 (25.0 Huge), 8.5 tiles, ground line | 2.2 | Crucible, Atelier |
-| Bastion | 150 / 30 | 4 | fused | Hard | 190 + 140 | 3 | 8.6, 0.9 tiles, ground splash<br>5.2, 1.2 tiles, ground splash set | 2.0 | Crucible |
-| Flare | 150 / 15 | 4 | fused | Soft | 85 + 45 | 0 | 13.5 (20.0 Soft), 1.2 tiles, both splash | 4.5 | Crucible, Atelier |
-| Viridian | 150 / 30 | 4 | fused | Soft | 110 + 65 | 0 | 9.0, 4.5 tiles, ground | 2.7 | Crucible |
+| Bastion | 150 / 30 | 4 | fused | Hard | 190 + 140 | 2 | 8.6, 0.9 tiles, ground splash<br>5.2, 1.2 tiles, ground splash set | 2.0 | Crucible |
+| Flare | 150 / 15 | 4 | fused | Soft | 60 + 32 | 0 | 7.8 (12.1 Soft), 1.2 tiles, both splash | 4.5 | Crucible, Atelier |
+| Viridian | 150 / 30 | 4 | fused | Soft | 120 + 65 | 0 | 10.9, 4.5 tiles, ground | 2.7 | Crucible |
 | Amaranth | 150 / 15 | 4 | fused | Soft | 90 + 50 | 0 | 21.8 (36.3 Soft), 0.3 tiles, ground | 3.5 | Crucible |
-| Aurora | 225 / 30 | 6 | fused | Huge | 235 + 130 | 2 | 15.3, 6.0 tiles, both line | 2.2 | Crucible, Basilica |
+| Aurora | 225 / 30 | 6 | fused | Huge | 200 + 110 | 2 | 11.5, 5.0 tiles, both line | 2.2 | Crucible, Basilica |
 | Facet | 40 / 10 | 1 | 16 s | Soft | 28 + 22 | 0 | 5.4, 3.5 tiles, ground | 4.6 |  |
-| Kaleido | 75 / 55 | 2 | 28 s | Soft | 70 + 60 | 0 | 9.1, 5.5 tiles, ground | 2.5 |  |
-| Rose Window | 375 / 230 | 8 | 110 s | Huge | 370 + 220 | 2 | 23.3, 5.5 tiles, both splash jumps | 1.7 |  |
+| Kaleido | 75 / 45 | 2 | 28 s | Soft | 70 + 60 | 0 | 10.8, 5.5 tiles, ground | 2.5 |  |
+| Rose Window | 375 / 230 | 8 | 110 s | Huge | 310 + 180 | 2 | 15.0, 5.5 tiles, both splash jumps | 1.7 |  |
 | Great Lens | 400 / 0 | 0 | 70 s | 4x4 | 850 + 550 | 1 | - | - |  |
 | Heliostat | 100 / 0 | 0 | 18 s | 2x2 | 220 + 180 | 0 | - | - |  |
 | Kiln | 150 / 0 | 0 | 40 s | 3x3 | 500 + 350 | 1 | - | - |  |
@@ -188,45 +188,91 @@ shells, leaps, domes, retreats or wrecks. Whoever cannot shoot up loses to every
 
 ```
            nipper snappe urchin   volt course bulwar angler inkwea nautil puffer  manta leviat   mean
-     rivet    -39     37    -46     42     39    -61     42     92    -59     79    -22    -48      4
-   torcher     89     64    -11     52     48    -40     36     94      6   -100   -100    -45      7
-   lookout    -80    -57    -45    -22     47     36    -39     84     12     37    -23     -1     -4
-  skipjack    -24    -41      0     51     18    -61     33     92     19   -100   -100    -56    -14
-     dozer     60    -50     27      1     59    -18    -39     76     71   -100   -100      9      0
-     hoist     13    -59      7    -47    -12    -61    -71     70     59   -100   -100    -41    -28
-piledriver    -11     15     15     12    -55    -65    -16      0     49   -100   -100    -70    -27
-    kettle    -86    -91     17    -78    -60    -83    -87     40     66     80     65    -61    -23
+     rivet    -39     37    -46     42     24    -61     42     92    -59     79    -22    -48      3
+   torcher     89     64    -11     52     46    -40     36     94      6   -100   -100    -45      7
+   lookout    -75    -57    -45    -22     49     42    -38     85     14     41    -21     -1     -2
+  skipjack    -24    -41      0     51      8    -61     33     92     19   -100   -100    -56    -14
+     dozer     60    -50     27      1     57    -18    -39     76     71   -100   -100      9      0
+     hoist     13    -59      7    -47    -24    -61    -71     70     59   -100   -100    -41    -29
+piledriver    -11     15     15     12    -60    -65    -16      0     49   -100   -100    -70    -27
+    kettle    -86    -91     17    -78    -64    -83    -87     40     66     80     65    -61    -23
       gull    100    -78    100    -44    100    100    100    100    100    100     18    100     66
    dredger    100    -71    100    -28    100    100    100    100    100      0   -100    100     50
-  landship     77     48     55     75     52     14    -79     82     48   -100   -100     61     19
-      mean     18    -25     19      1     30    -12     -1     75     42    -27    -60     -4
+  landship     77     48     55     75     48     14    -79     82     48   -100   -100     61     19
+      mean     18    -25     19      1     25    -12     -1     75     43    -27    -60     -4
 
             flint  glint  gloss   pyre sunlan bastio  flare viridi amaran aurora rosewi   mean
-     rivet    -36     66     45    -74     41    -67    -26     83     69    -50    -31      1
-   torcher     69     68     58    -63     18    -43   -100     86     81    -64   -100      0
-   lookout    -61    -19     78    -46     62     44    -34     64    -17    -43    -14      1
-  skipjack     26     49    -31    -71     25    -66   -100     87     85    -46   -100    -12
-     dozer      6    -13     61     -2     39     38   -100     74     53    -11   -100      4
-     hoist    -40    -52    -21    -57     30    -29   -100     56     -9    -57   -100    -34
-piledriver    -48     42    -41    -58     43    -65   -100     64    -48    -24   -100    -30
-    kettle    -83    -81    -73    -82    -38    -69     66     13    -50    -70     33    -39
-      gull    100    -58    100    100    100    100      3    100    100    -57    -51     48
-   dredger    100    -84    100    100    100    100   -100    100    100    -57   -100     32
-  landship     41     45     58     16    -68     50   -100     80     57     20   -100      9
-      mean      6     -3     30    -21     32      0    -62     73     38    -41    -69
+     rivet    -36     66     45    -74     41    -56     62     79     69      2     37     21
+   torcher     69     68     58    -63     18    -27   -100     81     81    -32   -100      4
+   lookout    -61      8     81    -46     65     49     51     48    -17     -6     61     21
+  skipjack     26     49    -31    -71     25    -57   -100     84     85    -11   -100     -9
+     dozer      6    -13     61     -2     39     44   -100     64     53     38   -100      8
+     hoist    -40    -52    -21    -57     30    -22   -100     42     -9    -20   -100    -31
+piledriver    -48     42    -41    -58     43    -64   -100     56    -48     28   -100    -26
+    kettle    -83    -81    -73    -82    -38    -65     91    -21    -50    -48     65    -35
+      gull    100    -58    100    100    100    100     57    100    100    -50     -6     58
+   dredger    100    -84    100    100    100    100   -100    100    100     -7   -100     37
+  landship     41     45     58     16    -68     56   -100     71     57     69   -100     13
+      mean      6      0     30    -21     32      5    -39     64     38     -3    -49
 
             flint  glint  gloss   pyre sunlan bastio  flare viridi amaran aurora rosewi   mean
-    nipper    -27     70     66    -91    -72    -76   -100     86     72    -87   -100    -23
-   snapper    -49     61     70    -49     59     25      3     81     66     -1     12     25
-    urchin     37     36    -14    -34     -2    -43   -100     25     50    -39   -100    -16
-      volt    -46     47      7    -53     37    -15     33     73     19     -7    -42      4
-   courser    -39      6    -37    -70     14    -45   -100     75     60    -44   -100    -25
-   bulwark     41     30     56      8     64     41   -100     81     67      3   -100     17
-    angler    -26     65     57    -39     55     14   -100     80     77     72   -100     14
- inkweaver    -89    -74    -79    -90    -69    -77   -100    -46    -78    -75   -100    -79
-  nautilus    -64    -29    -61    -71     -6    -77   -100     33    -65    -50   -100    -53
-    puffer    100    -19    100    100    100    100   -100    100    100    -59   -100     38
-     manta    100     46    100    100    100    100     -1    100    100    -62    -35     58
- leviathan     25     40     36     -8    -46     23   -100     55     12    -24   -100     -7
-      mean     -3     23     25    -24     19     -2    -72     61     40    -31    -80
+    nipper    -27     70     66    -91    -72    -68   -100     83     72    -54   -100    -20
+   snapper    -49     61     70    -49     59     32     56     75     66     51     46     38
+    urchin     37     36    -14    -34     -2    -40   -100     24     50    -28   -100    -15
+      volt    -46     47      7    -53     37     -5     64     66     19     50      8     17
+   courser    -31      8    -29    -64     22    -37   -100     70     64     13   -100    -16
+   bulwark     41     30     56      8     64     48   -100     76     67     39   -100     20
+    angler    -26     65     57    -39     55     17   -100     74     77     78   -100     14
+ inkweaver    -89    -74    -79    -90    -69    -75   -100    -61    -78    -79   -100    -81
+  nautilus    -64    -29    -61    -71     -6    -76   -100     -4    -65    -13   -100    -53
+    puffer    100    -19    100    100    100    100   -100    100    100    -31   -100     40
+     manta    100     46    100    100    100    100     69    100    100    -44     17     71
+ leviathan     25     40     36     -8    -46     26   -100     35     12     25   -100     -5
+      mean     -2     23     25    -24     20      1    -59     53     40      0    -69
 ```
+
+## Real fights
+The same question put to the real simulation (`match --net`: leaps, domes, sweeps and bites included): the three each one beats most clearly, and the
+three it fears most. 100 is unhurt. Left out: Bosun and Piledriver as opponents, and everything above 90, which is mostly flyers over those who cannot
+shoot up. "Nobody" therefore means: nobody but flyers, or nobody without friends beside it. Casters and siege are not meant to win alone.
+Measured just before the Lookout got a little less (health 65 -> 60, harpoon 32 every 2.1 s -> 30 every 2.2 s).
+
+| | Beats | Loses to |
+|---|---|---|
+| rivet | inkweaver +78, angler +60, puffer +57 | bastion -82, pyre -63, leviathan -42 |
+| torcher | inkweaver +87, nipper +85, angler +82 | leviathan -64, pyre -58, sunlance -49 |
+| lookout | bastion +75, inkweaver +71, bulwark +52 | amaranth -83, facet -58, flint -55 |
+| skipjack | inkweaver +83, angler +72, viridian +63 | rosewindow -87, manta -82, puffer -79 |
+| dozer | nautilus +88, inkweaver +71, courser +71 | leviathan -64, snapper -31, amaranth -22 |
+| hoist | nautilus +49, inkweaver +46, nipper +29 | leviathan -82, pyre -66, snapper -65 |
+| piledriver | nobody | inkweaver -89, snapper -59, glint -54 |
+| kettle | puffer +80, manta +70, rosewindow +63 | bulwark -82, kaleido -82, snapper -79 |
+| gull | puffer +72 | aurora -51, snapper -51, glint -48 |
+| dredger | viridian +86, sunlance +79 | flare -89, glint -78, snapper -49 |
+| bosun | nobody | facet -88, volt -88, angler -86 |
+| landship | nipper +69, nautilus +67, inkweaver +56 | sunlance -76, amaranth -30, pyre -22 |
+| nipper | kettle +66, glint +56, viridian +45 | pyre -88, torcher -85, bastion -82 |
+| snapper | kettle +79, hoist +65, gloss +57 | torcher -58, amaranth -55, flint -48 |
+| urchin | glint +61, flint +54, lookout +49 | landship -40, bastion -27, aurora -25 |
+| volt | kettle +71, rosewindow +51, gull +47 | bastion -74, amaranth -61, pyre -49 |
+| courser | kettle +64, viridian +55, facet +42 | dozer -71, pyre -68, bastion -54 |
+| bulwark | kettle +82, hoist +63, skipjack +57 | glint -66, pyre -57, lookout -52 |
+| angler | kettle +56 | torcher -82, pyre -76, sunlance -75 |
+| inkweaver | nobody | torcher -87, pyre -86, sunlance -84 |
+| nautilus | nobody | bastion -88, dozer -88, landship -67 |
+| puffer | skipjack +79 | kettle -80, gull -72, flare -61 |
+| manta | skipjack +82, flare +54, lookout +41 | kettle -70, aurora -45, rivet -21 |
+| leviathan | hoist +82, kaleido +81, aurora +76 | sunlance -56, landship -50, rosewindow -33 |
+| flint | inkweaver +82, kettle +75, angler +66 | leviathan -67, torcher -58, bulwark -56 |
+| glint | dredger +78, kettle +76, bulwark +66 | torcher -61, urchin -61, leviathan -60 |
+| gloss | kettle +78, inkweaver +67, angler +46 | leviathan -70, dozer -66, snapper -57 |
+| pyre | nipper +88, inkweaver +86, kettle +78 | nobody |
+| sunlance | inkweaver +84, landship +76, angler +75 | dredger -79, lookout -36, skipjack -32 |
+| bastion | nautilus +88, rivet +82, nipper +82 | lookout -75, leviathan -63, dozer -44 |
+| flare | dredger +89, skipjack +75, puffer +61 | manta -54, kettle -44, rivet -21 |
+| viridian | kettle +56, angler +53, inkweaver +51 | dredger -86, torcher -64, skipjack -63 |
+| amaranth | lookout +83, kettle +73, angler +71 | skipjack -36, urchin -33, bulwark -32 |
+| aurora | kettle +61, inkweaver +60, nipper +53 | leviathan -76 |
+| facet | inkweaver +70, kettle +67, lookout +58 | leviathan -71, torcher -63, dozer -60 |
+| kaleido | kettle +82, inkweaver +70, angler +45 | leviathan -81, skipjack -61, torcher -54 |
+| rosewindow | skipjack +87, leviathan +33 | kettle -63, volt -51, lookout -45 |

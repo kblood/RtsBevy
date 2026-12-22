@@ -71,7 +71,8 @@ pub fn draw(
         let every = keys.pressed(KeyCode::AltLeft);
         for (far, e) in order.iter() {
             let Ok((_, f)) = figures.get(*e) else { continue };
-            let wide = f.wide * f.size;
+            // The ring goes round what one sees, not round what the rules count with.
+            let wide = if f.building { f.wide } else { f.wide.max(f.room * 0.92) } * f.size;
             // Without real shadows everybody gets a spot, so that they stand on the ground.
             let foot = Vec3::new(f.at.x, f.ground, f.at.z);
             let ground = ground(&game, foot, low, wide * 1.4);
@@ -89,6 +90,11 @@ pub fn draw(
                     let Some(kind) = game.rules.kinds.get(usize::from(u.kind.0)) else { continue };
                     let look =
                         Look { chosen: chosen.units.contains(&id), hover: pointer.unit == Some(id) && !pointer.on_panel, all: every };
+                    if !f.building && !look.chosen && !look.hover {
+                        // Whose it is, in the thick of a fight, too: strongest under those of others.
+                        let strength = if u.player == game.me && !game.all_seeing { 0.24 } else { 0.42 };
+                        marks::aura(&mut floor, foot - low, wide * 0.95, marks::owner(u.player.0), strength, &ground);
+                    }
                     if u.age > 1 && !f.building {
                         marks::aura(&mut floor, foot - low, wide * 1.15, ink(0x35E0D0), 0.22, &ground);
                     }

@@ -382,7 +382,7 @@ pub static LESSONS: [Chapter; 3] = [
             ),
             goal(5, Want::Focus(Focus::Kiln), ["Turn the light to the Kiln", "Drej lyset hen på Ovnen"]),
             goal(5, Want::Make(&["flint", "glint", "gloss"], 3), ["Make 3 new shards", "Lav 3 nye skår"]),
-            goal(6, Want::Focus(Focus::Edge), ["Turn the light to the Edge", "Drej lyset hen på Æggen"]),
+            goal(6, Want::Focus(Focus::Edge), ["Turn the light to the Edge", "Drej lyset hen på Klingen"]),
             goal(6, Want::Raze(&["broodpool"], 1), ["Bring down the Brood Pool", "Riv Yngledammen ned"]),
         ],
         cues: &[
@@ -447,7 +447,7 @@ pub static LESSONS: [Chapter; 3] = [
                 Wick,
                 [
                     "And now the Edge: a quarter more damage. Their pool is in the north-east. Fuse first, then walk. Never the other way round.",
-                    "Og nu Æggen: en fjerdedel mere skade. Deres dam ligger mod nordøst. Smelt først, gå bagefter. Aldrig omvendt.",
+                    "Og nu Klingen: en fjerdedel mere skade. Deres dam ligger mod nordøst. Smelt først, gå bagefter. Aldrig omvendt.",
                 ],
             ),
             cue(

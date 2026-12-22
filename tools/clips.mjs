@@ -18,7 +18,7 @@ function rows() {
   const out = [];
   for (const people of ['rig', 'brine', 'vit']) {
     const text = readFileSync(join(ROOT, 'crates/sg-rules/src', `${people}.rs`), 'utf8');
-    const starts = [...text.matchAll(/\b([ub])\(\s*"(\w+)"/g)];
+    const starts = [...text.matchAll(/\b([a-z]+)\(\s*"(\w+)",\s*'/g)];
     starts.forEach((m, i) => {
       const row = text.slice(m.index, starts[i + 1]?.index);
       const can = [...row.matchAll(/\.can\([^[]*\[([^\]]*)\]/g)].flatMap((c) => c[1].split(',').map((a) => a.trim()).filter(Boolean));

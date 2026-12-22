@@ -57,7 +57,9 @@ fn everybody_in_the_roster_has_a_row() {
         }
         for a in &k.abilities {
             let rule = r.ability(*a).unwrap_or_else(|| panic!("no rule for {a:?}"));
-            assert!(rule.energy <= k.energy / 2, "{}: {a:?} must be possible at once", k.key);
+            // A new one has half of its energy, and gets 0.7 a second. All tricks work at once; only the Sweep has to wait, a minute at most.
+            let waits = if *a == Ability::Sweep { 42 } else { 0 };
+            assert!(rule.energy <= k.energy / 2 + waits, "{}: {a:?} comes too late", k.key);
         }
     }
 }

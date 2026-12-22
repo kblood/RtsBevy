@@ -107,7 +107,13 @@ fn walls(game: &Game, beam: &Beam, at: Pos, (w, h): (u8, u8), kind: KindId) -> O
     foot.y = height(game.map(), at);
     // Tall thin tops are no easier to hit than what is below them.
     let up = tall(game, kind).min(f32::from(w.max(h)) * TILE);
-    beam.enters(foot - half, foot + half + Vec3::Y * up)
+    // Roofs and masts are slimmer than walls: whoever works behind the house can still be clicked beside them.
+    let body = beam.enters(foot - half, foot + half + Vec3::Y * up * 0.5);
+    let top = beam.enters(foot - half * 0.6, foot + half * 0.6 + Vec3::Y * up);
+    match (body, top) {
+        (Some(a), Some(b)) => Some(a.min(b)),
+        (a, b) => a.or(b),
+    }
 }
 fn remembered(game: &Game, beam: &Beam) -> Option<(UnitId, Pos)> {
     let known = game.sim.known.get(usize::from(game.me.0)).filter(|_| !game.all_seeing)?;

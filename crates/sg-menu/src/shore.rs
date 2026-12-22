@@ -1,7 +1,7 @@
 //! The start screen's picture: a moon shore in the evening. The planet stands over the sea, the tide comes and goes behind the letters,
 //! and when it is out one sees what everybody fights for: salt, and vents with glow.
 
-use crate::look::grain;
+use crate::{look::grain, portraits};
 use sg_canvas::{Canvas, Ink};
 
 /// Seconds from one low tide to the next.
@@ -13,6 +13,25 @@ struct Vent {
     y: f32,
     size: f32,
 }
+/// Who has come down to the shore: two of each people. Where the feet stand, as parts of the picture, and whether it shines.
+const GUESTS: [(&str, f32, f32, bool); 6] = [
+    ("bulwark", 0.755, 0.79, false),
+    ("kettle", 0.405, 0.80, false),
+    ("aurora", 0.90, 0.81, true),
+    ("snapper", 0.64, 0.95, false),
+    ("bosun", 0.475, 0.955, false),
+    ("viridian", 0.815, 0.965, true),
+];
+#[derive(Clone, Debug, Default)]
+struct Guest {
+    /// Places in the picture that lie in the shadow.
+    shadow: Vec<u32>,
+    solid: Vec<(u32, [u8; 3])>,
+    shine: Vec<(u32, [u8; 3])>,
+    /// Above this place it breathes.
+    chest: u32,
+}
+
 /// Everything that stands still is painted once for each size.
 #[derive(Clone, Debug, Default)]
 pub struct Shore {
@@ -24,6 +43,7 @@ pub struct Shore {
     front: Vec<(u32, [u8; 3])>,
     vents: Vec<Vent>,
     stars: Vec<(u32, u8)>,
+    guests: Vec<Guest>,
 }
 
 type Rgb = [f32; 3];
@@ -61,6 +81,8 @@ fn clouds(x: f32, y: f32) -> f32 {
 
 /// Where the sky ends, as a part of the height.
 const HORIZON: f32 = 0.33;
+/// Where the planet stands, as a part of the width: clear of the letters.
+const SUN: f32 = 0.79;
 
 /// 0 is low tide, 1 high.
 pub fn tide(now: f32) -> f32 {
@@ -83,6 +105,55 @@ impl Shore {
         self.gas(c, now);
         for (at, ink) in &self.front {
             c.dots[*at as usize * 4..*at as usize * 4 + 3].copy_from_slice(ink);
+        }
+        self.company(c, if calm { 0.0 } else { now });
+    }
+
+    /// Each stands on its shadow and breathes: now and then everything above the belt is one dot higher.
+    fn company(&self, c: &mut Canvas, now: f32) {
+        for (nr, g) in self.guests.iter().enumerate() {
+            for at in &g.shadow {
+                let at = *at as usize * 4;
+                c.dots[at..at + 3].iter_mut().for_each(|v| *v = (u32::from(*v) * 6 / 10) as u8);
+            }
+            for (at, light) in &g.shine {
+                let at = *at as usize * 4;
+                (0..3).for_each(|k| c.dots[at + k] = c.dots[at + k].saturating_add(light[k]));
+            }
+            for (at, ink) in &g.solid {
+                c.dots[*at as usize * 4..*at as usize * 4 + 3].copy_from_slice(ink);
+            }
+            if (now * (1.3 + 0.17 * nr as f32) + nr as f32 * 1.9).sin() > 0.25 {
+                for (at, ink) in g.solid.iter().take_while(|d| d.0 < g.chest) {
+                    if let Some(up) = (*at as usize).checked_sub(c.width) {
+                        c.dots[up * 4..up * 4 + 3].copy_from_slice(ink);
+                    }
+                }
+            }
+        }
+    }
+    fn invite(&mut self) {
+        let (w, h) = (self.w, self.h);
+        let place = |x: i32, y: i32| (x >= 0 && y >= 0 && x < w && y < h).then(|| (y * w + x) as u32);
+        // On a narrow picture the buttons need the left half.
+        for (key, x, y, shines) in GUESTS {
+            let Some(f) = portraits::figure(key, shines) else { continue };
+            let (x0, y0) = ((x * w as f32) as i32 - 36, (y * h as f32) as i32 - f.foot);
+            if x0 < w * 32 / 100 {
+                continue;
+            }
+            let mut g = Guest { chest: ((y0 + f.foot * 6 / 10).max(0) * w) as u32, ..Guest::default() };
+            let (mid, half) = (x0 + (f.stand.0 + f.stand.1) / 2, (f.stand.1 - f.stand.0) / 2 + 7);
+            for j in -5..=5 {
+                for i in -half..=half {
+                    if (i as f32 / half as f32).powi(2) + (j as f32 / 5.5).powi(2) < 1.0 {
+                        g.shadow.extend(place(mid + i, y0 + f.foot + j));
+                    }
+                }
+            }
+            g.solid.extend(f.solid.iter().filter_map(|(x, y, ink)| Some((place(x0 + x, y0 + y)?, *ink))));
+            g.shine.extend(f.shine.iter().filter_map(|(x, y, ink)| Some((place(x0 + x, y0 + y)?, *ink))));
+            self.guests.push(g);
         }
     }
 
@@ -143,7 +214,7 @@ impl Shore {
                 let u = (x as f32 / w as f32 - 0.5) * z * 0.6;
                 let wave = (u * 21.0 + sway * 1.3 + z * 7.0).sin() * 0.5 + (u * 9.0 - now * 0.5 + z * 17.0).sin() * 0.5;
                 // The light of the sinking sun lies in a broken road below the planet.
-                let sun = (1.0 - ((x as f32 / w as f32 - 0.735) / (0.05 + 0.16 * far)).abs()).max(0.0);
+                let sun = (1.0 - ((x as f32 / w as f32 - SUN) / (0.05 + 0.16 * far)).abs()).max(0.0);
                 let glint = if wave > 0.62 { (wave - 0.62) * 2.6 } else { 0.0 };
                 let surface = lerp([206.0, 122.0, 118.0], [26.0, 92.0, 112.0], smooth(far * 3.4));
                 let deepen = lerp(surface, [16.0, 52.0, 88.0], smooth(deep * 2.4) * smooth(far * 4.0) * 0.6);
@@ -207,7 +278,7 @@ impl Shore {
         let horizon = (hf * HORIZON) as i32;
         *self = Shore { w, h, still: vec![[0; 3]; (w * h) as usize], ..Shore::default() };
         // The planet: large, with bands and a thin ring, half behind the sea.
-        let (px, py, pr) = (wf * 0.735, hf * 0.235, hf * 0.215);
+        let (px, py, pr) = (wf * SUN, hf * 0.235, hf * 0.215);
         for y in 0..h {
             for x in 0..w {
                 let (xf, yf) = (x as f32, y as f32);
@@ -253,6 +324,7 @@ impl Shore {
         self.scatter();
         self.cliffs();
         self.wreck();
+        self.invite();
     }
     fn paint(&mut self, x: i32, y: i32, ink: Rgb, front: bool) {
         if x >= 0 && y >= 0 && x < self.w && y < self.h {
@@ -440,8 +512,14 @@ fn ground(x: f32, y: f32, h: f32, horizon: f32) -> Rgb {
 pub fn veil(c: &mut Canvas, wide: i32, from: i32) {
     let high = c.height as i32;
     let ink = |cover: f32| -> Ink { [16, 14, 32, cover as u8] };
+    // It comes on slowly from above, else its edge lies across the sea.
+    let soft = (high / 6).max(1);
     for x in 0..wide {
         let part = 1.0 - x as f32 / wide as f32;
-        c.rect(sg_canvas::Area::new(x, from, 1, high - from), ink(170.0 * part * part * (3.0 - 2.0 * part)));
+        let cover = 170.0 * part * part * (3.0 - 2.0 * part);
+        for y in 0..soft {
+            c.rect(sg_canvas::Area::new(x, from + y, 1, 1), ink(cover * smooth(y as f32 / soft as f32)));
+        }
+        c.rect(sg_canvas::Area::new(x, from + soft, 1, high - from - soft), ink(cover));
     }
 }

@@ -3,6 +3,7 @@
 //! `--shots whole,base,fight,unit:mule,row:0-9,at:24:20:18:0.3:0.9` what to look at in turn (see [`Look`]; without it by level),
 //! `--skip <seconds>` plays so long without drawing first, `--peoples rig,brine` and `--skills calm,sharp` for the seats in order,
 //! `--coarse` long steps between two pictures and small ones only just before each: for computers without a graphics card.
+//! `--chapter <key>` plays a lesson or chapter instead, with nobody in the first seat (and without `--skip`).
 //! `--title` stays on the start screen; `--hands "<script>"` lets scripted hands play the first seat with mouse and keys (see
 //! `hands.rs`), which also take pictures of their own and move the camera; with `--skip` a computer builds the base they find.
 //!
@@ -24,7 +25,7 @@ use bevy::{
 use look::{Look, base, looks_named, looks_of, rows, stand};
 use sg_contract::{HZ, People, Setup, Skill, Unit, UnitId};
 use sg_sim::check::Watch;
-use sg_view::{Eye, Game, Mode, Rig, Screen, Show, StartGame};
+use sg_view::{Eye, Game, Mode, Rig, Screen, Show, StartChapter, StartGame};
 use std::{
     collections::BTreeMap,
     path::PathBuf,
@@ -44,6 +45,7 @@ pub struct PlayPlugin {
 #[derive(Resource)]
 struct Run {
     start: StartGame,
+    chapter: Option<StartChapter>,
     out: PathBuf,
     seconds: f32,
     every: f32,
@@ -99,7 +101,9 @@ impl Plugin for PlayPlugin {
             looks = looks_of(&self.start.0.level);
         }
         let script = value("--hands");
-        let skip = value("--skip").and_then(|s| s.parse().ok()).unwrap_or(0);
+        let chapter = value("--chapter").and_then(|key| sg_story::chapter(key)).map(|c| StartChapter(c.key, self.start.0.seed));
+        // Whoever skips ticks would also skip what the story says.
+        let skip = value("--skip").filter(|_| chapter.is_none()).and_then(|s| s.parse().ok()).unwrap_or(0);
         let mut start = self.start.clone();
         seats(&mut start.0, value("--peoples"), value("--skills"), script.is_some() && skip == 0);
         if let Some(script) = script {
@@ -108,6 +112,7 @@ impl Plugin for PlayPlugin {
         app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f32(1.0 / FRAMES)))
             .insert_resource(Run {
                 start,
+                chapter,
                 out: self.out.clone(),
                 seconds: self.seconds,
                 // Hands take their own pictures, unless both are asked for.
@@ -185,6 +190,7 @@ fn run(
     mut hands: Option<ResMut<Hands>>,
     adapter: Option<Res<RenderAdapterInfo>>,
     mut start: MessageWriter<StartGame>,
+    mut tell: MessageWriter<StartChapter>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let run = &mut *run;
@@ -194,7 +200,14 @@ fn run(
         std::thread::sleep(Duration::from_millis(15));
     }
     if run.frames == LOAD && !run.title {
-        start.write(run.start.clone());
+        match run.chapter {
+            Some(chapter) => {
+                tell.write(chapter);
+            }
+            None => {
+                start.write(run.start.clone());
+            }
+        }
     }
     let since = run.frames.saturating_sub(LOAD);
     if since == 0 {

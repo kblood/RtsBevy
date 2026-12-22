@@ -129,7 +129,7 @@ fn title(s: &mut Paper, logo: &mut Logo, b: &Book) {
     let left = (w / 22).max(14);
     let wide = (w * 60 / 100).min(h * 122 / 100).clamp(200, 900);
     let top = h * 10 / 100;
-    shore::veil(&mut s.canvas, w * 52 / 100, h * 40 / 100);
+    shore::veil(&mut s.canvas, w * 52 / 100, h * 34 / 100);
     logo.draw(&mut s.canvas, left, top, wide, 0.5 + 0.5 * (b.now * 0.9).sin());
     let y = top + logo.high + 12;
     s.canvas.edged(left + 3, y, word(da, "tag"), 1, look::CREAM);

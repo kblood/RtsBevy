@@ -1,6 +1,6 @@
 //! Right below: the command card, five by three; and above it the levers that a people has for everybody at once.
 
-use super::{Choice, HIGH};
+use super::Choice;
 use crate::{Area, Sheet, skin};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -8,14 +8,14 @@ pub struct Card<A> {
     /// Fifteen places from the upper left; `None` is an empty one.
     pub places: Vec<Option<Choice<A>>>,
 }
-const STEP: i32 = 32;
+const STEP: i32 = 28;
 impl<A: Clone> Card<A> {
     pub const COLUMNS: usize = 5;
     pub const PLACES: usize = 15;
     pub const WIDE: i32 = 5 * STEP + 2 * skin::EDGE;
 
     pub fn draw(&self, s: &mut Sheet<A>) {
-        s.begin(Self::WIDE, HIGH);
+        s.begin(Self::WIDE, 3 * STEP + 2 * skin::EDGE);
         let (all, look) = (s.canvas.whole(), s.skin);
         skin::board(&mut s.canvas, all, look);
         for i in 0..Self::PLACES {

@@ -157,7 +157,9 @@ pub fn study(b: &mut Book) {
         g.learn("wide_rings", level);
         let id = g.add("glint", ME, at(200, 200));
         let d = g.dummy("landship", at(360, 200));
-        g.run(1);
+        // Somebody has to see it from there.
+        g.add("heliostat", ME, at(360, 250));
+        g.run(3);
         g.tell(&[id], Order::Attack(d));
         g.until(secs(20), |g| g.life(d) < g.full("landship"));
         g.get(id).zip(g.get(d)).map_or(0, |(a, d)| a.at.dist(d.at) * 10 / ONE)

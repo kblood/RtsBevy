@@ -49,7 +49,7 @@ pub struct Place {
     pub level: u8,
     /// The same as a number that grows evenly over a ramp.
     pub high: f32,
-    /// 1 on a ramp, less on the way to it.
+    /// How much it is painted as a trodden way: most on a ramp, less beside it.
     pub ramp: f32,
     /// Metres to the nearest water, higher wall, edge above a cliff; 9 for far.
     pub water: f32,
@@ -61,10 +61,11 @@ pub struct Place {
 
 pub fn sand(p: Vec3, at: &Place) -> Ink {
     let (wide, mid, fine) = (cloud(p.x, p.z, 0.085, 1), cloud(p.x, p.z, 0.31, 2), cloud(p.x, p.z, 1.3, 3));
+    // Paler and greyer than real sand: orange machines, red shells and gold must stand out from it. Lighter with each level.
     let inks = [
-        [ink(0xB98F5E), ink(0xD9B47E), ink(0x9A9A5C)],
-        [ink(0xCBA878), ink(0xEBCF9E), ink(0xA5A867)],
-        [ink(0xD2BC97), ink(0xF3E3C2), ink(0x93A56E)],
+        [ink(0x9C8870), ink(0xBFAA8E), ink(0x7F8A62)],
+        [ink(0xBCAB94), ink(0xDCCDB6), ink(0x92A072)],
+        [ink(0xCCC2B0), ink(0xECE4D4), ink(0x88A07A)],
     ];
     let under = (at.high.max(0.0) as usize).min(1);
     let part = (at.high - under as f32).clamp(0.0, 1.0);
@@ -76,9 +77,9 @@ pub fn sand(p: Vec3, at: &Place) -> Ink {
     c = blend(c, ink(0xF4E6DC), 0.55 * smooth(0.74, 0.88, cloud(p.x, p.z, 0.21, 4) * 0.8 + fine * 0.2));
     // Trodden and rolled flat.
     let track = smooth(0.35, 0.75, cloud(p.x, p.z, 0.36, 19));
-    c = blend(c, blend(ink(0xC2935A), ink(0xE0BC86), track), at.ramp * (0.62 + 0.25 * mid));
+    c = blend(c, blend(ink(0xAC8A64), ink(0xCDAE86), track), at.ramp * (0.62 + 0.25 * mid));
     // The tide leaves a dark hem along the shore.
-    c = blend(c, ink(0x86643F), 0.8 * (1.0 - smooth(0.3, 2.6 + 1.2 * mid, at.water)));
+    c = blend(c, ink(0x6E5C4A), 0.8 * (1.0 - smooth(0.3, 2.6 + 1.2 * mid, at.water)));
     finish(c, 0.92 + 0.16 * fine, p, at)
 }
 /// How thick the salt grass grows, 0 to 1.
@@ -91,20 +92,24 @@ pub fn grown(x: f32, z: f32, level: u8) -> f32 {
 pub fn ripples(p: Vec3, at: &Place, pool: f32) -> Ink {
     let (wide, fine) = (cloud(p.x, p.z, 0.12, 5), cloud(p.x, p.z, 1.1, 6));
     let wave = (p.x * 1.15 + p.z * 2.2 + 5.0 * wide + 1.2 * fine).sin() * 0.5 + 0.5;
-    let mut c = blend(ink(0x7C6248), ink(0xB4936B), 0.15 + 0.5 * wide + 0.35 * wave);
+    let mut c = blend(ink(0x665E58), ink(0x978A7C), 0.15 + 0.5 * wide + 0.35 * wave);
     c = blend(c, ink(0x4E6E62), 0.55 * smooth(0.52, 0.80, 0.7 * cloud(p.x, p.z, 0.24, 7) + 0.3 * cloud(p.x, p.z, 0.8, 20)));
     c = blend(c, ink(0x3F5A58), 0.8 * pool);
-    c = blend(c, ink(0x6B5038), 0.5 * (1.0 - smooth(0.0, 1.2, at.edge)));
-    finish(c, 0.93 + 0.14 * fine, p, at)
+    c = blend(c, ink(0x54483F), 0.6 * (1.0 - smooth(0.0, 1.2, at.edge)));
+    under_water(c, 0.93 + 0.14 * fine, p, at)
 }
 pub fn seabed(p: Vec3, at: &Place) -> Ink {
     let c = blend(ink(0x2F5257), ink(0x5E7A6C), cloud(p.x, p.z, 0.3, 8));
-    finish(c, 1.0, p, at)
+    under_water(c, 1.0, p, at)
+}
+/// Its edge is a bank that goes up, not a lip in the light.
+fn under_water(c: Ink, by: f32, p: Vec3, at: &Place) -> Ink {
+    finish(c, by, p, &Place { edge: 9.0, ..*at })
 }
 pub fn rock(p: Vec3, up: f32, at: &Place) -> Ink {
-    let c = blend(chalk((p.y / BED).floor() as i32), ink(0xDDD0B8), 0.35 + 0.5 * smooth(0.5, 0.95, up));
+    let c = blend(chalk((p.y / BED).floor() as i32), ink(0xB4A8A2), 0.62 + 0.28 * smooth(0.5, 0.95, up));
     let mossy = 0.6 * smooth(0.6, 0.72, cloud(p.x, p.z, 0.4, 9)) * smooth(0.6, 0.9, up);
-    finish(blend(c, ink(0x8C9A6A), mossy), 0.80 + 0.30 * cloud(p.x, p.z, 0.9, 10), p, at)
+    finish(blend(c, ink(0x7E8C66), mossy), 0.76 + 0.24 * cloud(p.x, p.z, 0.9, 10), p, at)
 }
 /// Shade at the foot of walls, light on the lip of a cliff, night outside the map.
 fn finish(c: Ink, by: f32, p: Vec3, at: &Place) -> Ink {

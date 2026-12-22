@@ -13,7 +13,7 @@ use bevy::{
 };
 use sg_view::{
     Game, Mode,
-    c::{Clip, KindId},
+    c::{Clip, KindId, People},
 };
 use std::time::Duration;
 
@@ -121,6 +121,7 @@ pub fn ready(
     done: On<WorldInstanceReady>,
     mut commands: Commands,
     coats: Option<ResMut<Coats>>,
+    game: Res<Game>,
     holders: Query<&Holder>,
     mut actors: Query<&mut Actor>,
     children: Query<&Children>,
@@ -131,6 +132,7 @@ pub fn ready(
     let Ok(holder) = holders.get(done.entity) else { return };
     let Ok(mut actor) = actors.get_mut(holder.0) else { return };
     let Some(mut coats) = coats else { return };
+    let people = game.rules.kinds.get(usize::from(actor.kind.0)).map_or(People::Rig, |k| k.people);
     actor.pieces.clear();
     actor.worn = None;
     for e in children.iter_descendants(done.entity) {
@@ -139,7 +141,7 @@ pub fn ready(
             commands.entity(e).insert((AnimationGraphHandle(Handle::default()), AnimationTransitions::new()));
         }
         if let Ok((material, name)) = painted.get(e) {
-            let stuff = coats.stuff(name.map_or("body", |n| n.0.as_str()), &material.0);
+            let stuff = coats.stuff(name.map_or("body", |n| n.0.as_str()), people, &material.0);
             if matches!(stuff, Stuff::Shines(_)) {
                 commands.entity(e).insert(NotShadowCaster);
             }
