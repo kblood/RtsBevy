@@ -101,7 +101,7 @@ pub fn cast(fx: &mut Effects, stage: &Stage, bones: &mut Bones, a: Ability, unit
         return;
     }
     let Effects { pool: p, looks, flows, .. } = fx;
-    let Some(l) = looks.of(u.kind) else { return };
+    let Some(l) = looks.of_unit(u) else { return };
     p.floor = stage.ground(feet);
     let ground = feet.with_y(p.floor);
     let flow = |what, size, life| Flow { to: goal, unit: Some(unit), kind: u.kind, ..Flow::new(what, hand, size, life) };

@@ -100,8 +100,10 @@ pub struct Marked {
 }
 
 /// Colours of the players, for team parts of models, minimap, HUD. Linear is up to you: these are sRGB.
+/// Blue, red, plum, lime: chosen by measuring how far apart they are for usual and for colour-blind eyes, and from sand, water, grass
+/// and the gold of the Vitrine. Copies without an engine: `sg_sight::TEAM` and `PLAYERS` in `sg-menu` (lighter, for letters on slate).
 pub const COLOURS: [Color; 4] =
-    [Color::srgb(0.16, 0.45, 1.0), Color::srgb(0.95, 0.18, 0.16), Color::srgb(0.98, 0.75, 0.1), Color::srgb(0.3, 0.85, 0.35)];
+    [Color::srgb(0.08, 0.35, 1.0), Color::srgb(0.9, 0.12, 0.16), Color::srgb(0.48, 0.08, 0.54), Color::srgb(0.67, 1.0, 0.16)];
 pub fn colour(p: PlayerId) -> Color {
     COLOURS[usize::from(p.0) % COLOURS.len()]
 }
@@ -211,6 +213,7 @@ impl Plugin for ViewPlugin {
             .add_message::<StartChapter>()
             .add_message::<SaveGame>()
             .add_message::<LoadGame>()
+            .add_message::<PlayReplay>()
             .add_message::<QuitToTitle>()
             .add_message::<Notice>()
             .add_message::<LookAt>()

@@ -6,7 +6,7 @@
 //! * **Start**: [`begin`] gives the world AND the [`Tale`]; put the world where `sg_maps::start` would have gone, keep the tale beside it.
 //!   Never start a chapter through `sg_maps::start` alone: the stage would be missing.
 //! * **Running game**: after EVERY tick (not frame) `tale.watch(&world, &rules, &events_of_this_tick)`. Of what it returns, push each
-//!   [`Say::Order`] into `World::queue` (and into the replay), and give the rest to the HUD. When a tale is won or lost it lets the
+//!   [`Say::Order`] into `World::queue` (never into a [`Replay`]: there the tale gives them anew), and give the rest to the HUD. When a tale is won or lost it lets the
 //!   losing side surrender some seconds later, so `World::over` and the result page come by themselves.
 //! * **HUD**: [`Tale::goals`] for the list, with place marks for the small map; [`Say::Line`] one after the other, each for `secs`, with
 //!   [`Face::name`] and the model named by [`Face::portrait`]. Skip lines, never goals.
@@ -19,11 +19,13 @@
 mod lessons;
 mod part_one;
 mod part_two;
+mod replay;
 mod stage;
 mod tale;
 #[cfg(test)]
 mod tests;
 
+pub use replay::{Bad, Replay, Start};
 pub use stage::Stage;
 pub use tale::{GoalNow, Say, Tale};
 

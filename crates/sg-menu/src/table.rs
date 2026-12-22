@@ -55,7 +55,13 @@ pub fn new_game(s: &mut Paper, b: &Book) {
             State::Idle
         };
         let c = &mut s.canvas;
-        look::plate(c, plate, state);
+        // Too low for a plate with its edges: a plain line, and a bar under the chosen one.
+        match state {
+            _ if plate.h >= 13 => look::plate(c, plate, state),
+            State::On => c.rect(plate, [148, 62, 52, 255]),
+            State::Lit => c.rect(plate, [52, 70, 98, 255]),
+            _ => {}
+        }
         let ink = if state == State::Idle { look::CREAM } else { look::SAND_LIGHT };
         let mid = plate.y + plate.h / 2;
         if plate.h >= 27 {

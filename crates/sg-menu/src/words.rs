@@ -53,7 +53,9 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("days-ago", "days ago", "dage siden"),
     ("saved", "Saved.", "Spillet er gemt."),
     ("save-failed", "The game could not be saved.", "Spillet kunne ikke gemmes."),
-    ("load-failed", "This save cannot be read.", "Det gemte spil kan ikke læses."),
+    ("load-failed", "This save is damaged or older than this game.", "Filen er beskadiget eller ældre end spillet."),
+    ("replay-failed", "This recording cannot be read.", "Optagelsen kan ikke læses."),
+    ("replay-older", "This recording is from another version.", "Optagelsen er fra en anden version."),
     // pause
     ("paused", "Slack water", "Dødvande"),
     ("resume", "Resume", "Spil videre"),

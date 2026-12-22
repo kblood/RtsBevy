@@ -23,7 +23,8 @@ pub fn chairs() -> (World, Vec<Home>) {
     for ford in [(92, 62), (86, 86), (62, 92)] {
         p.round(ford, (4, 4), 0, Basin);
     }
-    let sites = [((118, 55), Side::E), ((105, 105), Side::Se), ((55, 118), Side::S)];
+    // The salt lies away from the ramp: scouts must not have to push through those who harvest.
+    let sites = [((118, 55), Side::Ne), ((105, 105), Side::Se), ((55, 118), Side::E)];
     for (at, _) in sites {
         p.round(at, (14, 14), 1, Land(1));
     }
@@ -90,7 +91,8 @@ pub fn neighbours() -> (World, Vec<Home>) {
     p.finish()
 }
 
-/// 140x140, four players in the middle of the sides. Four islands with rich salt, dry-shod only at low tide, and a fifth that nobody walks to.
+/// 140x140, four players in the middle of the sides. Four islands with rich salt, dry-shod only at low tide, and a dish of
+/// salt between them.
 pub fn buffet() -> (World, Vec<Home>) {
     let mut p = Painter::new(140, 140, Turns::Quarter, 83);
     p.rim(3, Rock);
@@ -102,14 +104,15 @@ pub fn buffet() -> (World, Vec<Home>) {
     p.band(&[(70, 70), (70, 43)], 3, Deep);
     p.round((70, 18), (17, 15), 1, Land(1));
     p.rim(3, Rock);
-    p.start((70, 18), 1, Side::N);
+    p.start((70, 18), 1, Side::Nw);
     p.base((100, 20), 0, Side::N, 7);
     p.base((118, 42), 0, Side::Ne, 7);
     p.base((89, 51), 0, Side::Sw, 7);
     p.salt(CRYSTAL + 500);
-    // The dish in the middle: for swimmers and flyers.
+    // The dish in the middle: only swimmers and flyers land there, the others reach its salt from narrow shoals.
     p.round((70, 70), (4, 4), 0, Land(0));
     p.crystal((67, 67), 3000);
+    p.band(&[(65, 65), (60, 60)], 1, Basin);
     // Cover on the way round.
     p.blob((106, 32), (2, 2), Rock);
     p.ramp((85, 17), (88, 22), Side::W, 0);

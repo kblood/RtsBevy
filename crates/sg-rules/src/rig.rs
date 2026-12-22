@@ -48,7 +48,7 @@ pub fn units() -> Vec<Row> {
             ["Goes first. Its shovel shrugs off small shots, and what it pushes stays pushed. Best against other machines and shells.",
              "Kører forrest. Skovlen ryster små skud af sig, og det den skubber til, bliver skubbet. Bedst mod maskiner og skaller."])
             .body(Hard, 260, 0, 3).cost(150, 25, 3, 28).pace(225, 100, 8).from("garage", &[])
-            .arms([w(Blow, 20, 40, 140, 52).plus(Hard, 12).splash(50)])
+            .arms([w(Blow, 20, 40, 140, 52).plus(Hard, 12).splash(60)])
             .machine(1).too_big(),
         u("hoist", 'H', ["Hoist", "Krogen"],
             ["Throws a hook and reels in whoever hides in the back row. Tows wrecks home, mends as it goes.",

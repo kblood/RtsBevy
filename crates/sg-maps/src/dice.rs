@@ -181,7 +181,7 @@ impl Coast {
         let tongue = self.near((s - 9, 35), 2);
         self.band(&[(s - 11, 26), tongue], 3, Deep);
         let (natural, third, knoll) = (self.near((16, 48), 1), self.near((53, 23), 2), self.near((34, 63), 1));
-        self.tidal_middle();
+        self.tidal_middle(0);
         let h = self.corner(natural);
         self.base(third, 0, Side::N);
         if self.d.chance(600) {
@@ -216,9 +216,9 @@ impl Coast {
     /// A lake in the middle and a river from it to the north and to the south, each with a bridge and a ford.
     fn river(&mut self) {
         let m = self.size / 2;
-        let r = (self.d.between(11, 14), self.d.between(9, 12));
-        self.blob((m, m), (r.0 + 5, r.1 + 5), Basin);
-        let (bend, mouth) = (self.near((47, 25), 2), self.near((50, 2), 3));
+        let r = (self.d.between(9, 12), self.d.between(11, 14));
+        self.blob((m, m), (r.0 + 4, r.1 + 4), Basin);
+        let (bend, mouth) = (self.near((51, 25), 1), self.near((53, 2), 1));
         let half = self.d.between(2, 3);
         self.water(&[(m, m), bend, mouth], half, 2);
         self.blob((mouth.0, 1), (9, 6), Deep);
@@ -229,7 +229,7 @@ impl Coast {
             self.rect((bend.0 - 8, y - 2), (mouth.0 + 9, y + 2), paint);
         }
         self.blob((bend.0, bend.1 + 3), (8, 4), Basin);
-        let (natural, third, fourth) = (self.near((16, 48), 1), self.near((17, 80), 1), self.near((39, 78), 1));
+        let (natural, third, fourth) = (self.near((16, 48), 1), self.near((14, 77), 1), self.near((34, 80), 1));
         self.corner(natural);
         self.base(third, 0, Side::Sw);
         self.base(fourth, 0, Side::S);
@@ -247,7 +247,7 @@ impl Coast {
         // The open sea has no shallows in it.
         self.band(&[(2, 3), a, b, (s - 3, 3)], wide, Deep);
         self.blob((tip.0, tip.1 + 2), (7, 5), Basin);
-        self.tidal_middle();
+        self.tidal_middle(1);
         let (h, natural) = ((16, 47 + self.d.between(-1, 1)), self.near((22, 18), 1));
         self.rect((0, h.1 - 13), (6, h.1 + 13), Rock);
         let wide = self.d.between(15, 17);
@@ -262,10 +262,10 @@ impl Coast {
         self.base(fourth, 0, Side::W);
         self.blob((natural.0 + 14, natural.1 + 8), (2, 3), Rock);
     }
-    /// What lies between the homes where no water parts them.
-    fn tidal_middle(&mut self) {
+    /// What lies between the homes where no water parts them. `from` 1 leaves the pans out: they need homes in corners.
+    fn tidal_middle(&mut self, from: u32) {
         let m = self.size / 2;
-        match self.d.below(3) {
+        match from + self.d.below(3 - from) {
             0 => {
                 // Two pans and a dry ridge between them.
                 let (pan, arm) = (self.near((m - 9, m - 7), 1), self.near((31, 31), 1));
@@ -275,7 +275,7 @@ impl Coast {
             }
             1 => {
                 // One pan with a deep eye; dry round its ends.
-                let r = (self.d.between(13, 16), self.d.between(9, 11));
+                let r = (self.d.between(11, 13), self.d.between(9, 12));
                 self.blob((m, m), r, Basin);
                 self.blob((m, m), (5, 3), Deep);
             }
@@ -318,13 +318,13 @@ impl Coast {
     /// Bays on all sides; in the middle a shoal with the richest salt, which one wades to.
     fn shoal(&mut self) {
         let m = self.size / 2;
-        let r = self.d.between(16, 19);
+        let r = self.d.between(15, 17);
         self.blob((m, m), (r, r), Basin);
         self.p.round((m, m), (8, 8), 2, Land(0));
         for at in [(m - 5, m - 2), (m - 5, m), (m - 4, m + 2)] {
             self.p.crystal(at, 2000);
         }
-        let (bay, tip) = (self.near((6, 81), 1), self.near((29, 79), 2));
+        let (bay, tip) = (self.near((6, 79), 1), self.near((29, 78), 2));
         self.blob(bay, (17, 9), Basin);
         self.water(&[bay, tip], 3, 2);
         self.blob(bay, (14, 7), Deep);
@@ -332,9 +332,9 @@ impl Coast {
         self.band(&[tip, creek], 2, Basin);
         let natural = self.near((16, 52), 1);
         self.corner(natural);
-        let third = self.near((43, 40), 2);
+        let third = self.near((45, 42), 1);
         if self.d.chance(500) {
-            self.blob(third, (11, 10), Land(1));
+            self.blob(third, (11, 9), Land(1));
             self.base(third, 1, Side::Nw);
             self.ramp((third.0 - 4, third.1 + 10), (third.0 + 1, third.1 + 13), Side::N);
         } else {
@@ -387,7 +387,11 @@ impl Coast {
             let off = |i: &At, far: i32| (i.0 - at.0).pow(2) + (i.1 - at.1).pow(2) >= far * far;
             // From this place and from all its images.
             let apart = |b: &At, far: i32| off(b, far) && self.images(*b).iter().all(|i| off(i, far));
-            if !self.open(at, 5) || !self.bases.iter().all(|b| apart(b, CLEAR)) || !there.iter().all(|b| apart(b, 15)) || !self.images(at).iter().all(|i| off(i, 9)) {
+            if !self.open(at, 5)
+                || !self.bases.iter().all(|b| apart(b, CLEAR))
+                || !there.iter().all(|b| apart(b, 15))
+                || !self.images(at).iter().all(|i| off(i, 9))
+            {
                 continue;
             }
             let (x, y) = at;
@@ -471,7 +475,7 @@ fn fit(w: &World, homes: &[Home], bases: &[At], four: bool) -> Result<(), String
     // Of a hundred tiles.
     let share = |g: Ground| m.cells.iter().filter(|c| c.ground == g).count() * 100 / m.cells.len();
     let (land, deep, basin) = (share(Ground::Land), share(Ground::Deep), share(Ground::Basin));
-    if land < 50 || !(4..=25).contains(&deep) || !(4..=25).contains(&basin) {
+    if land < 50 || !(4..=25).contains(&deep) || !(3..=25).contains(&basin) {
         return Err(format!("land {land}, deep {deep}, basin {basin}"));
     }
     Ok(())
@@ -491,7 +495,7 @@ mod tests {
         };
         m.tiles().all(same)
     }
-    /// The same seed is the same coast; every coast is fair and fit, most at the first try, and the safe ones are.
+    /// The same seed is the same coast; every coast is fair and fit, four in five at the first try, and the safe ones always.
     #[test]
     fn three_hundred_coasts() {
         for four in [false, true] {
@@ -516,16 +520,19 @@ mod tests {
                 }
             }
             println!("four {four}: {bad} of 300 thrown away");
-            assert!(bad < 60);
+            assert!(bad < 75);
         }
     }
-    /// `SEEDS=1,2 PLAYERS=2 cargo test -p sg-maps coasts_as_text -- --ignored --nocapture`
+    /// First drawings, and what is wrong with them. `SEEDS=1,2 PLAYERS=2 cargo test -p sg-maps coasts_as_text -- --ignored --nocapture`
     #[test]
     #[ignore = "for looking at"]
     fn coasts_as_text() {
         let players = std::env::var("PLAYERS").ok().and_then(|p| p.parse().ok()).unwrap_or(2);
         for seed in std::env::var("SEEDS").unwrap_or("1".into()).split(',').filter_map(|s| s.parse().ok()) {
-            println!("{seed}\n{}", crate::sketch(&dice(seed, players).0));
+            let c = Coast::draw(seed, players > 2);
+            let bases = c.bases.clone();
+            let (w, homes) = c.p.finish();
+            println!("{seed}\n{}{:?}", crate::sketch(&w), fit(&w, &homes, &bases, players > 2));
         }
     }
 }

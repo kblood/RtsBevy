@@ -1,12 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Without arguments it opens a window with the start screen. `--level <key> [--seed <n>]` goes straight into a game,
-//! `--chapter <key>` into a lesson or chapter of the story.
+//! `--chapter <key>` into a lesson or chapter of the story, `--replay <file>` shows a recording.
 //! `--smoke [--level <key>] [--seconds <n>] [--every <n>] [--size <w>x<h>] [--out <dir>]` plays without a window or sound and writes
 //! pictures and `smoke.json`.
 
 use bevy::{app::ScheduleRunnerPlugin, log::LogPlugin, prelude::*, window::ExitCondition, window::WindowResolution, winit::WinitPlugin};
 use rts_bevy::{TITLE, add_game, engine, find_assets, play};
-use sg_view::{Folder, Screen, StartChapter, StartGame};
+use sg_view::{Folder, PlayReplay, Screen, StartChapter, StartGame};
 use std::{path::PathBuf, process::ExitCode, time::Duration};
 
 fn main() -> ExitCode {
@@ -56,6 +56,10 @@ fn main() -> ExitCode {
             out: value("--out").map_or_else(|| PathBuf::from("test-results/smoke"), PathBuf::from),
             seconds: number("--seconds", 40.0),
             every: number("--every", 5.0),
+        });
+    } else if let Some(file) = value("--replay").map(PathBuf::from) {
+        app.add_systems(PostStartup, move |mut to: MessageWriter<PlayReplay>| {
+            to.write(PlayReplay(file.clone()));
         });
     } else if let Some(c) = chapter {
         app.add_systems(PostStartup, move |mut to: MessageWriter<StartChapter>| {

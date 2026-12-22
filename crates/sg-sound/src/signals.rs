@@ -122,9 +122,11 @@ pub fn speaks(side: Option<Side>, _: u32) -> Wave {
     let out = match side {
         // A small bell on deck.
         Some(Side::Rig) => all(&[(0.0, 0.8, chimes(&[(0.0, 440.0, 0.4), (0.15, 587.3, 0.6)])), (0.0, 0.14, iron(880.0, 0.3))]),
-        Some(Side::Brine) => {
-            all(&[(0.0, 0.8, chimes(&[(0.0, 293.7, 0.5), (0.18, 311.1, 0.7)])), (0.0, 0.4, bubble(440.0, 0.16)), (0.18, 0.4, bubble(620.0, 0.2))])
-        }
+        Some(Side::Brine) => all(&[
+            (0.0, 0.8, chimes(&[(0.0, 293.7, 0.5), (0.18, 311.1, 0.7)])),
+            (0.0, 0.4, bubble(440.0, 0.16)),
+            (0.18, 0.4, bubble(620.0, 0.2)),
+        ]),
         Some(Side::Vit) => all(&[(0.0, 0.8, chimes(&[(0.0, 880.0, 0.4), (0.12, 830.6, 0.6)])), (0.12, 0.2, glass(1661.2, 0.5))]),
         None => all(&[(0.0, 0.8, bowl(220.0, 1.2, 0.12)), (0.25, 0.6, bowl(329.6, 1.1, 0.12))]),
     };
@@ -136,7 +138,12 @@ pub fn reached(_: u32) -> Wave {
 }
 /// New goals: a page turns, and two notes leave the end open.
 pub fn next_step(_: u32) -> Wave {
-    room(&all(&[(0.0, 0.25, whoosh(560, 0.3, 900.0, 3000.0)), (0.12, 0.9, chimes(&[(0.0, 440.0, 0.4), (0.18, 659.3, 0.9)]))]), RATE, 0.35, 0.5)
+    room(
+        &all(&[(0.0, 0.25, whoosh(560, 0.3, 900.0, 3000.0)), (0.12, 0.9, chimes(&[(0.0, 440.0, 0.4), (0.18, 659.3, 0.9)]))]),
+        RATE,
+        0.35,
+        0.5,
+    )
 }
 /// The chapter is won. Softer than [`won`], which follows when the last words are said.
 pub fn chapter_won(_: u32) -> Wave {

@@ -99,7 +99,7 @@ fn brine(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: Unit
         // Arms wind round it.
         let hand = stage.muzzle(looks, bones, id, Act::B, Some(at)).unwrap_or(feet + Vec3::Y);
         let chest = stage.chest(looks, v);
-        let wide = looks.of(v.kind).map_or(0.5, |l| l.wide);
+        let wide = looks.of_unit(v).map_or(0.5, |l| l.wide);
         for i in 0..4 {
             let a = p.now * 2.0 + i as f32 * 1.57;
             let end = chest + ahead(a) * wide * 0.8 + Vec3::Y * 0.3 * (p.now * 3.0 + i as f32).sin();

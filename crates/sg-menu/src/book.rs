@@ -338,7 +338,15 @@ impl Book {
     }
     /// A map with more places invites somebody to each.
     pub fn choose(&mut self, level: usize) {
+        let other = self.level != level;
         self.level = level;
+        // Two against two on a map that is made for it, else each for himself.
+        let key = self.map().map(|l| l.key.clone()).filter(|_| other);
+        for (nr, seat) in key.iter().flat_map(|key| sg_maps::usual(key, 0).seats).enumerate() {
+            if let Some(chair) = self.chairs.get_mut(nr) {
+                chair.team = seat.team;
+            }
+        }
         for i in 1..self.seats() {
             if self.chairs[i].who == Who::Nobody {
                 self.chairs[i].who = Who::Computer(Skill::Even);

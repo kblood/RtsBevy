@@ -34,4 +34,6 @@ The menu has the page and remembers what was won. `--chapter <key>` starts one, 
 - **sg-figures**: `START = 120` in `above.rs` is a copy of `sg_rig`'s `START`; change both.
 - **models**: `special` for the Mirror and the Moon Altar; `work` for the crew. Until then the Torcher shows `special`, the
   others `attack_a`, while they mend or start a wreck.
-- **replays**: `Game::played` also holds the orders of the chapter. A replay must begin with `sg_story::begin`, not `sg_maps::start`.
+- **replays**: `sg_story::Replay` holds the beginning (map or chapter) and the person's orders; the chapter gives its own anew. Written as
+  `save-<n>.replay.json` beside a save and as `last.replay.json` when a game ends; `--replay <file>` or `PlayReplay` shows one. The menu
+  has no button for it yet.

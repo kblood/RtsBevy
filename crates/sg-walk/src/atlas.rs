@@ -13,11 +13,12 @@ const MAPS: usize = 6;
 const EDGE: u32 = 4;
 pub const FAR: u16 = u16::MAX;
 
-/// How much room a body needs. 0: any tile. 1: gaps of two tiles. 2: three tiles, for wagons of buildings.
+/// How much room a body needs. 0: any tile. 1: gaps of two tiles, also for the largest units, though they are a little wider: `shrink`
+/// lets nobody squeeze through who goes for an enemy, so they would stand before the gap. 2: three tiles, for wagons of main buildings.
 pub fn class_of(radius: i32) -> u8 {
     match radius {
         r if r <= ONE * 11 / 20 => 0,
-        r if r <= ONE => 1,
+        r if r <= ONE * 6 / 5 => 1,
         _ => 2,
     }
 }

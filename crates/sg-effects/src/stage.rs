@@ -1,6 +1,12 @@
 //! What the effects need to know of the running game: who stands where, where the ground is, and what the player can see.
 
-use crate::{flows::Flow, guides::Tap, looks::*, pool::*, shots::Flight};
+use crate::{
+    flows::Flow,
+    guides::{Beacon, Tap},
+    looks::*,
+    pool::*,
+    shots::Flight,
+};
 use bevy::{ecs::system::SystemParam, platform::collections::HashMap, prelude::*};
 use sg_contract::{Ground, KindId, Pos, ShotId, ShotKind, Unit, UnitId};
 use sg_view::{AIR, BASIN, Bodies, Game, Rig, facing, height, metres, place, pos_at, spot};
@@ -14,6 +20,8 @@ pub struct Effects {
     pub flows: Vec<Flow>,
     pub flights: HashMap<ShotId, Flight>,
     pub taps: Vec<Tap>,
+    /// Where the chapter wants somebody.
+    pub beacons: Vec<Beacon>,
     /// Drawn for this [`Game::round`].
     pub round: Option<u32>,
 }
@@ -117,7 +125,7 @@ impl<'a> Stage<'a> {
     }
     /// The middle of the body of a unit.
     pub fn chest(&self, looks: &Looks, u: &Unit) -> Vec3 {
-        let tall = looks.of(u.kind).map_or(1.4, |l| if l.building { l.tall * 0.4 } else { l.tall * 0.55 });
+        let tall = looks.of_unit(u).map_or(1.4, |l| if l.building { l.tall * 0.4 } else { l.tall * 0.55 });
         self.feet(u) + Vec3::Y * tall
     }
     /// The part of a line of light that lies in what the player sees, from the end backwards.
@@ -146,7 +154,7 @@ impl<'a> Stage<'a> {
             u = self.game.sim.units.get(car)?;
         }
         let feet = self.feet(u);
-        let l = looks.of(u.kind)?;
+        let l = looks.of_unit(u)?;
         let Some(m) = l.muzzle(act) else { return Some(feet + Vec3::Y * l.tall * 0.6) };
         // A model that sleeps or is not there yet leaves its bones somewhere else.
         let reach = l.tall * 2.0 + l.wide + 3.0;

@@ -453,6 +453,8 @@ pub static CHAPTERS: [Chapter; 3] = [
             s.building(ME, "mirror", (26, 20));
             s.island((64, 64), 5);
             s.building(ME, "mirror", (64, 64));
+            // A spare one: if gulls broke the only Mirror, nobody could ever get there again.
+            s.building(ME, "mirror", (66, 66));
             s.building(ME, "oculus", (62, 62));
             s.hero("wick", ME, "kaleido", (24, 20));
             s.troop(ME, &[("flint", 3), ("glint", 3), ("gloss", 3)], (30, 19));

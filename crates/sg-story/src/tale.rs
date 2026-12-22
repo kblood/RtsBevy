@@ -148,7 +148,8 @@ impl Tale {
                     _ => {}
                 }
             }
-            let let_go: Vec<bool> = c.goals.iter().map(|g| !g.extra && g.step == self.step && self.hopeless(w, rules, c, &g.want)).collect();
+            let let_go: Vec<bool> =
+                c.goals.iter().map(|g| !g.extra && g.step == self.step && self.hopeless(w, rules, c, &g.want)).collect();
             for (nr, g) in c.goals.iter().enumerate() {
                 let s = &mut self.scores[nr];
                 let open = g.step == self.step || (g.extra && g.step < self.step);

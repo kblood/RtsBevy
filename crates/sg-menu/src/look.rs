@@ -17,8 +17,8 @@ pub const SALT: Ink = [255, 196, 206, 255];
 pub const GLOW: Ink = [125, 255, 236, 255];
 pub const GOLD: Ink = [255, 206, 104, 255];
 pub const BAD: Ink = [255, 116, 96, 255];
-/// The players', the same as `sg_view::COLOURS`.
-pub const PLAYERS: [Ink; 4] = [[62, 134, 255, 255], [242, 66, 58, 255], [250, 191, 38, 255], [84, 217, 96, 255]];
+/// The players', as `sg_view::COLOURS`, but lighter where letters on slate need it.
+pub const PLAYERS: [Ink; 4] = [[62, 134, 255, 255], [242, 66, 58, 255], [168, 44, 150, 255], [171, 255, 41, 255]];
 
 pub fn of_people(p: People) -> Ink {
     match p {

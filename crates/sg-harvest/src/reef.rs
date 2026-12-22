@@ -4,7 +4,7 @@ use crate::{board::*, *};
 
 /// What a Reef draws, and how often.
 const DRAUGHT: i32 = 8;
-const EVERY: u32 = 100;
+const EVERY: u32 = 120;
 /// Percent of its health a Reef begins with; the rest grows.
 const SEEDLING: i32 = 40;
 /// If the rules give a Reef no time of its own.

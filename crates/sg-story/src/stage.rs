@@ -89,10 +89,11 @@ impl Stage<'_> {
             self.put(kind, by, middle_of(*t, size));
         }
     }
-    /// What the Vitrine have on the map `m3vit`, with one Mirror at home and one on the shelf where no way leads up.
+    /// What the Vitrine have on the map `m3vit`, with one Mirror at home and two on the shelf where no way leads up:
+    /// if the only one broke, nobody could ever get there again.
     pub fn vitrine_home(&mut self) {
         let home = [("heliostat", (10, 49)), ("heliostat", (14, 48)), ("kiln", (22, 62)), ("crucible", (19, 49))];
-        for (key, at) in home.into_iter().chain([("mirror", (22, 57)), ("mirror", (21, 21))]) {
+        for (key, at) in home.into_iter().chain([("mirror", (22, 57)), ("mirror", (21, 21)), ("mirror", (18, 21))]) {
             self.building(crate::ME, key, at);
         }
     }

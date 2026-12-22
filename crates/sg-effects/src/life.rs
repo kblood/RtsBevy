@@ -17,7 +17,7 @@ pub fn all(fx: &mut Effects, stage: &Stage, bones: &mut Bones) {
             continue;
         }
         let feet = stage.feet(u);
-        let Some(l) = looks.of(u.kind) else { continue };
+        let Some(l) = looks.of_unit(u) else { continue };
         if !stage.near(feet) {
             continue;
         }
@@ -272,7 +272,7 @@ fn works(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: Unit
         Some(Order::Mend(t) | Order::Help(t)) => Some(*t),
         _ => u.rig.tending,
     };
-    let goal = goal.and_then(|t| sim.units.get(t)).map(|t| (stage.chest(looks, t), looks.of(t.kind).map_or(0.5, |l| l.wide)));
+    let goal = goal.and_then(|t| sim.units.get(t)).map(|t| (stage.chest(looks, t), looks.of_unit(t).map_or(0.5, |l| l.wide)));
     let hand = stage.muzzle(looks, bones, id, Act::Special, goal.map(|g| g.0)).unwrap_or(feet + Vec3::Y);
     let spot = goal.map_or(hand, |(at, wide)| at + (hand - at).normalize_or(Vec3::Y) * wide * 0.8);
     if l.key == "torcher" {

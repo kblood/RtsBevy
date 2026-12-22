@@ -73,8 +73,8 @@ fn first_look(game: &Game) -> Spot {
     let middle = Vec3::new(f32::from(game.map().wide), 0.0, f32::from(game.map().high)) * TILE * 0.5;
     let focus = mine.or_else(|| of(None)).unwrap_or(middle);
     let far = if mine.is_some() { USUAL } else { 42.0 };
-    // A little to the south: the panels lie over the lower edge.
-    Spot { focus: inside(game, focus + Vec3::Z * 3.0, far), yaw: 0.0, pitch: tilt(far), far }
+    // Straight at it: further south, the vent behind the base would lie under the clock of the sea.
+    Spot { focus: inside(game, focus, far), yaw: 0.0, pitch: tilt(far), far }
 }
 
 pub(crate) fn camera(

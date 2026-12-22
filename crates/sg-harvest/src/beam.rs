@@ -8,11 +8,13 @@ pub const BEAM: i32 = 4 * ONE;
 pub const SENDS: i32 = 9 * ONE;
 /// What one burst brings, and how long it takes.
 const BURST: i32 = 4;
-const BURNS: u32 = 54;
+const BURNS: u32 = 60;
 /// A third beam at the same crystal is so many times slower.
 const CROWDED: u32 = 3;
 /// Beside a Still, from edge to edge.
 const WARMS: i32 = ONE;
+/// So many seconds it waits beside a crystal without a home in reach.
+const WAITS: u8 = 20;
 /// Room between two Gleaners.
 const APART: i32 = ONE * 3 / 4;
 
@@ -127,8 +129,20 @@ fn find_place(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, crystal:
     // Without a Mirror it waits beside the crystal until somebody puts one there.
     u.go = spot.map_or(Go::To(crystal, 3 * ONE), |s| Go::To(s, ONE / 4));
     u.harvest.spot = spot;
+    // Nobody came with a Mirror: it is free for other work.
+    let mut tired = false;
+    if spot.is_none() && slow && u.at.dist(crystal) <= BEAM {
+        u.harvest.fails += 1;
+        tired = u.harvest.fails >= WAITS;
+    }
+    if tired {
+        (u.harvest.fails, u.harvest.avoid) = (0, Some((f, tick + AVOID)));
+    }
     board.stops(id);
     board.spots.retain(|s| s.0 != id);
+    if tired {
+        return give_up(w, board, id);
+    }
     if let Some(s) = spot {
         board.spots.push((id, s));
     }

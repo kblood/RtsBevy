@@ -159,8 +159,8 @@ fn one(fx: &mut Effects, stage: &Stage, bones: &mut Bones, e: &Event, way: &mut 
         }
         Event::Moulted { unit, age, .. } => {
             if let Some((u, at)) = stage.seen(unit) {
-                let Some(l) = fx.looks.of(u.kind) else { return };
-                let size = l.wide * (1.0 + 0.3 * f32::from(age));
+                let Some(l) = fx.looks.aged(u.kind, age) else { return };
+                let size = l.wide * 1.15;
                 let p = &mut fx.pool;
                 p.floor = stage.ground(at);
                 // Pieces of the old shell lie about.
@@ -206,7 +206,7 @@ fn one(fx: &mut Effects, stage: &Stage, bones: &mut Bones, e: &Event, way: &mut 
             };
             for (_, u) in game.sim.units.iter().filter(|(_, u)| u.player == player && game.rules.kind(u.kind).main && game.shows(u)) {
                 let at = stage.feet(u);
-                let Some(l) = fx.looks.of(u.kind).filter(|_| stage.near(at)) else { continue };
+                let Some(l) = fx.looks.of_unit(u).filter(|_| stage.near(at)) else { continue };
                 let p = &mut fx.pool;
                 p.floor = stage.ground(at);
                 column(p, at + Vec3::Y * l.tall * 0.8, l.wide * 0.4, 7.0, c, 1.4);
@@ -247,7 +247,7 @@ fn one(fx: &mut Effects, stage: &Stage, bones: &mut Bones, e: &Event, way: &mut 
         Event::Cast { ability, unit, to, .. } => cast(fx, stage, bones, ability, unit, to),
         Event::Set { unit, on } => {
             if let Some((u, at)) = stage.seen(unit) {
-                let Some(l) = fx.looks.of(u.kind) else { return };
+                let Some(l) = fx.looks.of_unit(u) else { return };
                 let p = &mut fx.pool;
                 p.floor = stage.ground(at);
                 dust(p, at.with_y(p.floor), l.wide * 1.2, 7.0 + 4.0 * l.wide, DUST);
@@ -291,7 +291,7 @@ pub fn shooter<'a>(stage: &Stage<'a>, id: UnitId) -> Option<&'a Unit> {
 fn barrel(fx: &mut Effects, stage: &Stage, bones: &mut Bones, unit: UnitId, act: Act, shot: ShotKind, to: Vec3, next: bool) {
     let Some(u) = shooter(stage, unit) else { return };
     let Effects { pool: p, looks, later, .. } = fx;
-    let Some(l) = looks.of(u.kind) else { return };
+    let Some(l) = looks.of_unit(u) else { return };
     let mut at = stage.muzzle(looks, bones, unit, act, Some(to));
     if l.key == "landship" && shot == ShotKind::Nail {
         // Its small guns sit in the paws.
@@ -306,7 +306,7 @@ fn barrel(fx: &mut Effects, stage: &Stage, bones: &mut Bones, unit: UnitId, act:
         let to = feet + far.clamp_length_max(l.wide + 2.6);
         hits::strikes(p, l, feet, at, to, next || act == Act::B);
     } else {
-        let scale = (0.7 + l.tall * 0.18).clamp(0.8, 2.0);
+        let scale = l.blast();
         hits::leaves(p, shot, at, to, l.ink(), scale);
     }
     if !next && let Some(m) = l.muzzle(act) {
@@ -321,9 +321,9 @@ fn barrel(fx: &mut Effects, stage: &Stage, bones: &mut Bones, unit: UnitId, act:
 fn at_once(fx: &mut Effects, stage: &Stage, bones: &mut Bones, unit: UnitId, act: Act, shot: ShotKind, to: Vec3) {
     // Whoever shoots out of the dark is not shown, but his light is, as far as the player can see.
     let Some(u) = stage.game.sim.units.get(unit) else { return };
-    let Some(l) = fx.looks.of(u.kind) else { return };
+    let Some(l) = fx.looks.of_unit(u) else { return };
     let from = stage.muzzle(&fx.looks, bones, unit, act, Some(to)).unwrap_or_else(|| stage.feet(u) + Vec3::Y);
-    let (ink, scale) = (l.ink(), (0.7 + l.tall * 0.18).clamp(0.8, 2.0));
+    let (ink, scale) = (l.ink(), l.blast());
     let reach = l.wide + 1.4;
     match shot {
         ShotKind::Lightning | ShotKind::Beam | ShotKind::Ray => {
@@ -395,7 +395,7 @@ fn hit(
     let way = fx.flights.values().find(near).map_or(way, |f| f.go.normalize_or(way));
     let Effects { pool: p, looks, .. } = fx;
     p.floor = stage.ground(spot);
-    let look = struck.and_then(|u| looks.of(u.kind));
+    let look = struck.and_then(|u| looks.of_unit(u));
     if let Some(l) = look {
         // On the skin, not in the middle.
         spot -= Vec3::new(way.x, way.y * 0.5, way.z) * l.wide * 0.8;

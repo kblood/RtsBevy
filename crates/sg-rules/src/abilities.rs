@@ -23,7 +23,8 @@ pub fn abilities() -> Vec<AbilityRule> {
              "Venner inden for 3 felter arbejder, går og skyder dobbelt så hurtigt i 10 sekunder. Det slider på dem."]),
         a(Flare, 'F', 40, 4, 1600, Aim::Place, ["Flare", "Nødblus"],
             ["Lights up a far place for 12 seconds. Nothing hides under it.", "Lyser et fjernt sted op i 12 sekunder. Intet kan gemme sig under det."]),
-        a(Pack, 'K', 0, 2, 0, Aim::None, ["Pack up", "Pak sammen"],
+        // Never a letter of the workers' list of houses: whoever still has the Yard in the hand would fold up the whole base.
+        a(Pack, 'Z', 0, 2, 0, Aim::None, ["Pack up", "Pak sammen"],
             ["Folds the building on to its wheels. Unfold it wherever you like better.",
              "Folder bygningen sammen på hjul. Fold den ud, hvor du hellere vil bo."]),
         // Brine

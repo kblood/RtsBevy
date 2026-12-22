@@ -12,6 +12,8 @@ use sg_contract::*;
 
 /// A place where building didn't work is left alone for so long.
 const AVOID: u32 = secs(40);
+/// Between two searches for a place for a new base, when there was none.
+const AGAIN: u32 = secs(4);
 
 /// What has to be done before one of a kind can be made.
 pub enum Next {
@@ -313,9 +315,15 @@ impl Builder<'_, '_> {
         if self.e.coming(main) > 0 {
             return;
         }
-        if self.hand.purse.can(self.e.rules.kind(main).salt, 0) && land::new_home(self.e, self.mind, main).is_none() {
-            // The price is not laid by for a place nobody has found yet.
-            return self.look_for_home();
+        if self.hand.purse.can(self.e.rules.kind(main).salt, 0) {
+            // The search goes over the whole map: after a vain one it waits. The price is not laid by for a place nobody has found yet.
+            if self.mind.notes.first().is_some_and(|until| *until > self.e.now as i32) {
+                return;
+            }
+            if land::new_home(self.e, self.mind, main).is_none() {
+                self.mind.notes = vec![(self.e.now + AGAIN) as i32];
+                return self.look_for_home();
+            }
         }
         self.put(main);
     }

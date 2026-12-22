@@ -109,6 +109,7 @@ fn step(
         fx.later.clear();
         fx.flows.clear();
         fx.taps.clear();
+        fx.beacons.clear();
         shots::rest(fx, &mut quiver, &mut bodies);
         if round.is_some() {
             fx.looks = Looks::new(&game.rules, &game.sheets);
@@ -130,6 +131,9 @@ fn step(
         t.age += real;
     }
     fx.taps.retain(|t| t.age < TAP);
+    if round.is_some() {
+        guides::watch(&mut fx.beacons, &game, real);
+    }
     let stage = Stage::new(&game, &rig);
     for m in marked.read() {
         if round.is_some() && fx.taps.len() < 12 {
@@ -228,7 +232,9 @@ fn paint(
     brush.fine = options.quality >= 2;
     let now = fx.pool.now;
     if *mode != Mode::Title {
-        guides::reaches(&Stage::new(&game, &rig), &chosen, time.elapsed_secs_wrapped(), &mut brush.ghost);
+        let (stage, now) = (Stage::new(&game, &rig), time.elapsed_secs_wrapped());
+        guides::reaches(&stage, &chosen, now, &mut brush.ghost);
+        guides::beacons(&stage, &fx.beacons, now, brush);
     }
     for m in fx.pool.marks.iter().chain(&fx.pool.moments) {
         marks::mark(m, now, brush);

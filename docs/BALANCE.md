@@ -291,6 +291,10 @@ chance, 12 to 0 cannot.
 | Mean of Aurora, Flare, Rose Window in `--net` | +93, +76, +75 | +29, +59, +57 |
 
 The Brine do not win by their units: in `--net` they are a little behind the Vitrine (-12) and a little ahead of the Rigfolk (+7), as before. They win by
-**income**, +63 % between the two builds, while the Rigfolk lost 12 %. Prices of units and the 96 a minute of a Reef are the same; `sg-harvest` and `sg-mind`
+**income**, +63 % between the two builds, while the Rigfolk lost 12 %. `sg-harvest` and `sg-mind`
 both changed in between, and which of them did it is not known yet. Settle that first; dearer Brine units would only hide it.
 Weak in `--net` in both builds: Kettle on the ground, Hoist, Angler, Inkweaver, Nautilus. The first two and the Inkweaver have other work; look at Angler and Nautilus.
+
+### 17:59, after Reef income was cut by a sixth and the Gleaner's by a tenth
+`match --level twinbay --games 10 --seed 1 --minutes 25 --skills even,even`: Rigfolk:Brine 5:5 (12:24 on average), Brine:Vitrine 5:5 (12:51),
+Rigfolk:Vitrine 1:7 and two without a winner (14:09). No game with a fault. Open: the Rigfolk against the Vitrine; one side only, one map.

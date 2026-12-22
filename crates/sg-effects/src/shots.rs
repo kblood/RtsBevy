@@ -151,11 +151,12 @@ fn leaves(fx: &mut Effects, stage: &Stage, bones: &mut Bones, id: ShotId) {
     let first = stage.floor(s.from);
     let to = stage.goal(s.to, s.high);
     let hand = stage.muzzle(&fx.looks, bones, s.from_unit, stage.act(s.from_unit), Some(to));
-    let look = fx.looks.of(s.kind);
+    let age = stage.game.sim.units.get(s.from_unit).map_or(0, |u| u.age);
+    let look = fx.looks.aged(s.kind, age);
     let lift = if look.is_some_and(|l| l.flies) { AIR } else { 0.0 };
     // It has moved on when the shot is only seen later, after a load.
     let start = hand.filter(|h| Vec2::new(h.x - first.x, h.z - first.z).length() < 6.0).unwrap_or(first + Vec3::Y * (lift + 1.0));
-    let scale = look.map_or(1.0, |l| (0.75 + l.tall * 0.12).clamp(0.8, 1.5));
+    let scale = look.map_or(1.0, |l| (0.75 + l.tall / l.grown * 0.12).clamp(0.8, 1.5) * l.grown);
     let ink = look.map_or([1.0, 0.8, 0.5, 1.0], |l| l.ink());
     fx.flights.insert(id, Flight { shot: s.shot, start, first, ink, at: start, go: to - start, age: 0.0, scale, entity: None });
 }

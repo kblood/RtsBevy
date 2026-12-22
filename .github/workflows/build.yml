@@ -146,7 +146,7 @@ jobs:
               until salt 50; click base; key M; key M; until salt 100; click worker; key B; key K; click free bunkhouse; wait 6; shot 04-sites; tell;
               until crewhall; click building crewhall; key R; key R; key L; wait 0.3; shot 05-refused; until salt 100; key R; key R; right free nailpost; wait 1; shot 06-queue; tell;
               until salt 75; click worker; key B; key W; click vent; until rivet 4; key F2; wait 0.5; shot 07-army; tell; go tile 40 40; key A; click tile 40 40; wait 8; tell; shot 08-out;
-              go base; wait 1; click building bunkhouse; tell; key K; wait 6; tell; shot 09-packed; right free crewhall; wait 5; key K; click free bunkhouse; wait 7; tell; shot 10-unfolded;
+              go base; wait 1; click building bunkhouse; tell; key Z; wait 6; tell; shot 09-packed; right free crewhall; wait 5; key Z; click free bunkhouse; wait 7; tell; shot 10-unfolded;
               key F2; key A; click 170 660; wait 12; key F2; key 1; go mine; tell; shot 11-attack; wait 15; tell; shot 12-later; go base; wait 20; tell; shot 13-home"
           - name: play-brine
             args: >-

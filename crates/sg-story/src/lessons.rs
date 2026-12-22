@@ -430,8 +430,8 @@ pub static LESSONS: [Chapter; 3] = [
                 When::Still(4, 45),
                 Wick,
                 [
-                    "Select them, choose the mirror step, and point at the Mirror on the shelf. Mind the frame.",
-                    "Vælg dem, tag spejlskridtet, og peg på Spejlet på hylden. Pas på rammen.",
+                    "Select them, choose Mirror step, and point at the Mirror on the shelf. Mind the frame.",
+                    "Vælg dem, tag Spejltrin, og peg på Spejlet på hylden. Pas på rammen.",
                 ],
             ),
             cue(

@@ -12,8 +12,6 @@ sg-contract.workspace = true
 sg-rules.workspace = true
 sg-maps.workspace = true
 serde.workspace = true
-
-[dev-dependencies]
 serde_json.workspace = true
 
 [lints]

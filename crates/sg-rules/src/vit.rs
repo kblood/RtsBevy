@@ -96,7 +96,7 @@ pub fn units() -> Vec<Row> {
             ["A church window that left the church. Turns slowly and rains shards on everything, near and high.",
              "Et kirkevindue, der gik ud af kirken. Drejer langsomt og lader det regne med skår på alt, lavt og højt."])
             .body(Huge, 310, 180, 2).cost(375, 230, 8, 110).pace(170, 225, 10).from("basilica", &[])
-            .arms([w(Shard, 18, 550, 120, 52).air().fly(2000).splash(60).jumps(1)]),
+            .arms([w(Shard, 18, 550, 120, 52).air().fly(2000).splash(70).jumps(1)]),
     ]
 }
 

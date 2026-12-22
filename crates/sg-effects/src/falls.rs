@@ -8,8 +8,8 @@ use sg_shape::shade;
 /// `at`: on the ground below it; flyers fall from above.
 pub fn fell(fx: &mut Effects, kind: KindId, at: Vec3, turn: f32, age: u8, wet: bool) {
     let Effects { pool: p, looks, flows, later, .. } = fx;
-    let Some(l) = looks.of(kind) else { return };
-    let size = (l.wide * 0.9 + l.tall * 0.25) * (1.0 + 0.15 * f32::from(age));
+    let Some(l) = looks.aged(kind, age) else { return };
+    let size = l.wide * 0.9 + l.tall * 0.25;
     let chest = at + Vec3::Y * (l.tall * 0.5 + if l.flies { sg_view::AIR * 0.8 } else { 0.0 });
     if l.building {
         flows.push(Flow { kind, ..Flow::new(Flowing::Collapse, at, l.wide, 1.5) });

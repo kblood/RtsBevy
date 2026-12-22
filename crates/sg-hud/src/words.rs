@@ -150,7 +150,11 @@ pub(crate) fn notice(key: &str) -> Words {
     match key {
         "notice.saved" => ["Saved.", "Gemt."],
         "notice.save-failed" => ["Could not save.", "Kunne ikke gemme."],
-        "notice.load-failed" => ["Could not load.", "Kunne ikke hente."],
+        "notice.load-failed" => ["The save is damaged or older than this game.", "Filen er beskadiget eller ældre end spillet."],
+        "notice.tale-lost" => ["The story of this save is lost.", "Historien i det gemte spil er gået tabt."],
+        "notice.replay-failed" => ["This recording cannot be read.", "Optagelsen kan ikke læses."],
+        "notice.replay-older" => ["This recording is from another version of the game.", "Optagelsen er fra en anden version af spillet."],
+        "notice.replay-ended" => ["The recording ends here. Play on!", "Optagelsen slutter her. Spil videre!"],
         _ => ["Something happened.", "Der skete noget."],
     }
 }

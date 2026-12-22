@@ -77,7 +77,7 @@ fn heavy(gun: Gun) -> bool {
 fn size_of(k: &Kind) -> u8 {
     match k.radius {
         r if r < ONE / 4 => 0,
-        r if r < ONE / 2 => 1,
+        r if r < ONE * 13 / 20 => 1,
         _ => 2,
     }
 }

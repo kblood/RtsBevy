@@ -163,6 +163,8 @@ fn follow(
             "notice.saved" => Some("saved"),
             "notice.save-failed" => Some("save-failed"),
             "notice.load-failed" => Some("load-failed"),
+            "notice.replay-failed" => Some("replay-failed"),
+            "notice.replay-older" => Some("replay-older"),
             _ => continue,
         };
         menu.stale = true;

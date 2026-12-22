@@ -2,7 +2,7 @@
 
 use crate::basics::hex;
 use bevy::math::Vec3;
-use sg_contract::{KindId, People, Rules};
+use sg_contract::{KindId, People, Rules, Unit};
 use sg_rules::Sheet;
 use sg_shape::Ink;
 
@@ -55,20 +55,52 @@ pub struct Look {
     /// Glass has its own colours; others those of their people.
     pub inks: &'static [Ink],
     pub strike: Strike,
+    /// How much larger than when it was young; `tall`, `wide` and the muzzles have it in them already.
+    pub grown: f32,
     muzzles: [Option<Muzzle>; 4],
 }
+/// How large the Brine are at each age; `sg-figures` draws them so.
+const AGES: [f32; 3] = [1.0, 1.18, 1.4];
+
+/// All kinds, once for each age.
 #[derive(Debug, Default)]
-pub struct Looks(Vec<Look>);
+pub struct Looks([Vec<Look>; 3]);
 
 impl Looks {
     pub fn new(rules: &Rules, sheets: &[Option<Sheet>]) -> Looks {
-        Looks(rules.kinds.iter().enumerate().map(|(i, k)| look(k, sheets.get(i).and_then(|s| s.as_ref()))).collect())
+        let young: Vec<Look> = rules.kinds.iter().enumerate().map(|(i, k)| look(k, sheets.get(i).and_then(|s| s.as_ref()))).collect();
+        Looks(AGES.map(|by| young.iter().map(|l| l.larger(by)).collect()))
     }
+    /// As it is when it is new.
     pub fn of(&self, kind: KindId) -> Option<&Look> {
-        self.0.get(usize::from(kind.0))
+        self.aged(kind, 0)
+    }
+    pub fn aged(&self, kind: KindId, age: u8) -> Option<&Look> {
+        self.0[usize::from(age.min(2))].get(usize::from(kind.0))
+    }
+    /// As large as this one is now.
+    pub fn of_unit(&self, u: &Unit) -> Option<&Look> {
+        self.aged(u.kind, u.age)
     }
 }
 impl Look {
+    /// Only the units of the Brine grow.
+    fn larger(&self, by: f32) -> Look {
+        let mut l = self.clone();
+        if l.people == People::Brine && !l.building {
+            l.grown = by;
+            l.tall *= by;
+            l.wide *= by;
+            for m in l.muzzles.iter_mut().flatten() {
+                m.from *= by;
+            }
+        }
+        l
+    }
+    /// How large the flash at its barrel is.
+    pub fn blast(&self) -> f32 {
+        (0.7 + self.tall / self.grown * 0.18).clamp(0.8, 2.0) * self.grown
+    }
     /// Falls back to the first attack, so that every shooter has some muzzle.
     pub fn muzzle(&self, act: Act) -> Option<&Muzzle> {
         self.muzzles[act as usize].as_ref().or(self.muzzles[0].as_ref())
@@ -100,6 +132,7 @@ fn look(k: &sg_contract::Kind, sheet: Option<&Sheet>) -> Look {
         machine: k.machine,
         inks: inks(k.key, k.people),
         strike: strike(k.key),
+        grown: 1.0,
         muzzles,
     }
 }

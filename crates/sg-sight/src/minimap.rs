@@ -6,7 +6,7 @@ use sg_contract::*;
 type Dot = [i32; 3];
 
 /// Colours of the players in sRGB, the same as `sg_view::COLOURS`.
-pub const TEAM: [[u8; 3]; 4] = [[41, 115, 255], [242, 46, 41], [250, 191, 26], [77, 217, 89]];
+pub const TEAM: [[u8; 3]; 4] = [[20, 89, 255], [230, 31, 41], [122, 20, 138], [171, 255, 41]];
 
 /// Dry sand by level, lightest on top.
 const LAND: [Dot; 4] = [[150, 128, 100], [176, 152, 118], [200, 178, 142], [222, 204, 172]];

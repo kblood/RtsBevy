@@ -511,7 +511,9 @@ fn found(on: Goal, game: &Game, eye: Option<&Transform>, hands: &mut Hands) -> O
         "free" => home.and_then(|home| free(game, key.unwrap_or_default(), home)).map(Goal::Spot),
         "wreck" => nearest(&mut sim.wrecks.iter().map(|(_, w)| place(w.at))),
         _ => {
-            let all = sim.units.iter().filter(|(_, u)| u.here() && fits(u));
+            // Those who unload behind the roof can't be clicked by a person either.
+            let hides = |u: &Unit| word == "worker" && home.is_some_and(|h| h.distance(place(u.at)) < 6.0);
+            let all = sim.units.iter().filter(|(_, u)| u.here() && fits(u) && !hides(u));
             all.min_by(|a, b| ahead(foot(game, a.1)).total_cmp(&ahead(foot(game, b.1)))).map(|(id, _)| Goal::Unit(id))
         }
     };

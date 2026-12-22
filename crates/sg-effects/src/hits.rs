@@ -366,7 +366,7 @@ pub fn strikes(p: &mut Pool, l: &Look, feet: Vec3, at: Vec3, to: Vec3, second: b
             p.mark(m);
         }
         Strike::Jaws => {
-            let size = 0.62 + 0.4 * big;
+            let size = 0.62 * l.grown + 0.4 * big;
             p.mark(Mark { sign: Sign::Jaws, at: to, turn, size, ink: [0.95, 0.85, 0.7, 1.0], life: 0.26, add: false, ..Mark::default() });
         }
         Strike::Smash => {
@@ -405,8 +405,8 @@ pub fn strikes(p: &mut Pool, l: &Look, feet: Vec3, at: Vec3, to: Vec3, second: b
         }
         Strike::Swell => {
             let foot = feet.with_y(p.floor);
-            ring_of_dust(p, foot + way * 1.5, 4.2, FOAM);
-            splash(p, foot + way * 2.0, 2.4, 34.0);
+            ring_of_dust(p, foot + way * 1.5, 4.2 * l.grown, FOAM);
+            splash(p, foot + way * 2.0, 2.4 * l.grown, 34.0);
             p.shake(at, 0.22);
         }
         Strike::Shove => {

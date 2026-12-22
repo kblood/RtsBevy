@@ -156,22 +156,25 @@ fn attacks_in_waves() {
     assert!(far && w.minds[1].attacking.is_some(), "{:?} {said:?}", w.minds[1]);
 }
 
+/// The salt next to the first base is only seen from afar at first: somebody has to go there, or there is never a second base.
 #[test]
-fn probe() {
+fn finds_a_second_home() {
     let rules = sg_rules::rules();
     let seat = |people, team| Seat { people, team, computer: Some(Skill::Sharp) };
     let setup = Setup { level: "twinbay".into(), seed: 5, seats: vec![seat(People::Vit, 0), seat(People::Rig, 1)] };
     let mut w = sg_maps::start(&setup, &rules);
-    while w.tick < secs(300) {
-        sg_sim::step(&mut w, &rules);
-        if w.tick % secs(30) == 0 && w.tick > secs(90) {
-            let e = Eyes::look(&w, &rules, PlayerId(0), Skill::Sharp).unwrap();
-            let main = rules.main_of(People::Vit);
-            let m = &w.minds[0];
-            let salt = e.fields().filter(|f| f.1.good == Good::Salt).count();
-            let far = e.fields().filter(|f| f.1.good == Good::Salt && !crate::land::settled(&e, f.1.middle())).count();
-            let sc: Vec<_> = e.mine.iter().filter(|x| x.1.mind.group == 3).map(|x| (x.1.at.tile(), x.1.orders.first().cloned())).collect();
-            println!("P {} salt {} purse {:?} fields {salt} open {far} new {:?} half {:?} coming {} scouts {sc:?} avoid {}", w.tick / HZ, w.player(PlayerId(0)).salt, e.purse, crate::land::new_home(&e, m, main), crate::land::half_seen(&e, m).map(|p| p.tile()), e.coming(main), m.avoid.len());
+    let (mut longest, mut sum, mut n) = (0, 0, 0);
+    while w.over.is_none() && w.tick < secs(270) {
+        if w.tick > secs(180) && w.tick % 7 < 2 {
+            let mut copy = w.clone();
+            let start = std::time::Instant::now();
+            crate::step(&mut copy, &rules, &mut Vec::new());
+            let took = start.elapsed().as_micros();
+            (longest, sum, n) = (took.max(longest), sum + took, n + 1);
         }
+        sg_sim::step(&mut w, &rules);
     }
+    println!("thinking: {} us a tick, longest {longest} us, {} units", sum / n.max(1), w.units.iter().count());
+    let mains = w.units.iter().filter(|(_, u)| u.player == PlayerId(0) && rules.kind(u.kind).main).count();
+    assert!(mains >= 2, "still {mains} base, salt {}", w.player(PlayerId(0)).salt);
 }

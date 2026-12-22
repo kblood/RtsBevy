@@ -238,7 +238,10 @@ fn set_out(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
     let mut all: Vec<Seen> = e.group(HOME).filter(|(_, u)| at_ease(u)).collect();
     all.sort_by_key(|(_, u)| u.at.dist2(at));
     let sum: i32 = all.iter().map(|(_, u)| e.power(u)).sum();
-    let mut left = sum * t.share / 100;
+    // A calm one sends waves a beginner can count, however rich it has become.
+    let most = if e.skill == Skill::Calm { 350 + 150 * mind.waves.min(12) as i32 } else { i32::MAX };
+    let force = (sum * t.share / 100).min(most);
+    let mut left = force;
     let mut go = Vec::new();
     for (id, u) in all {
         if left <= 0 {
@@ -251,7 +254,7 @@ fn set_out(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
     if go.is_empty() {
         return;
     }
-    mind.force = sum * t.share / 100;
+    mind.force = force;
     aim(e, mind, at, goal);
     (mind.since, mind.charge) = (e.now, false);
     hand.order(go, Order::AttackMove(mind.camp.unwrap_or(goal)));
