@@ -1,8 +1,8 @@
 //! All that flies: a flat pool of small things and of larger marks, with their physics. No engine but its vectors.
 
 use bevy::math::Vec3;
-use std::f32::consts::TAU;
 use sg_shape::Ink;
+use std::f32::consts::TAU;
 
 /// Chance for the picture only; the simulation has its own.
 #[derive(Clone, Copy, Debug)]
@@ -134,24 +134,41 @@ pub enum Sign {
     /// Pillar of light, so high.
     Column(f32),
     /// The way of a blade: first angle, how far it sweeps, and how far the plane is tipped over.
-    Arc { from: f32, sweep: f32, tilt: f32 },
+    Arc {
+        from: f32,
+        sweep: f32,
+        tilt: f32,
+    },
     /// A lunge straight ahead.
     Thrust,
     /// Two rows of teeth that snap shut.
     Jaws,
-    Bolt { to: Vec3 },
+    Bolt {
+        to: Vec3,
+    },
     /// Held from bone to foe: how much it wavers.
-    Beam { to: Vec3, wave: f32 },
+    Beam {
+        to: Vec3,
+        wave: f32,
+    },
     /// A straight line of light that is there at once and thins out.
-    Ray { to: Vec3 },
+    Ray {
+        to: Vec3,
+    },
     /// Rope or arm that sags by so many metres.
-    Rope { to: Vec3, sag: f32 },
+    Rope {
+        to: Vec3,
+        sag: f32,
+    },
     /// Broken ground.
     Cracks,
     /// Sound: arcs that run ahead; the angle to each side.
     Waves(f32),
     /// Two ribbons of colour that wind together and melt into one; the second colour.
-    Melt { with: Ink, high: f32 },
+    Melt {
+        with: Ink,
+        high: f32,
+    },
 }
 /// A larger shape. With a life of 0 it is drawn once.
 #[derive(Clone, Copy, Debug)]

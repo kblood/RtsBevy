@@ -266,6 +266,10 @@ impl Book {
             _ => None,
         }
     }
+    /// Everything that is reached from the start screen lies on its shore.
+    pub fn ashore(&self) -> bool {
+        self.page == Page::Title || self.from == Page::Title && self.back().is_some()
+    }
     pub fn slot(&self, nr: u8) -> Option<&Slot> {
         self.slots.iter().find(|s| s.nr == nr)
     }

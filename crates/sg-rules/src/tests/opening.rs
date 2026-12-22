@@ -98,12 +98,12 @@ const OPENINGS: [(People, &[&str], u32, u32); 12] = [
     (People::Rig, &["crewhall", "gluepump", "bunkhouse", "garage", "bunkhouse", "airmast", "gull"], 170, 270),
     (People::Brine, &["broodpool", "ventbloom", "kelpbed", "grotto", "kelpbed", "abyss", "nautilus"], 190, 270),
     (People::Brine, &["broodpool", "ventbloom", "kelpbed", "grotto", "kelpbed", "driftnest", "puffer"], 170, 270),
-    (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "atelier", "glint", "glint"], 160, 270),
+    (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "atelier", "glint", "glint"], 175, 270),
     // giants, straight for them
     (People::Rig, &["crewhall", "gluepump", "bunkhouse", "garage", "foundry", "bunkhouse", "gluepump", "signal", "slip", "landship"], 330, 480),
     (People::Brine, &["broodpool", "ventbloom", "kelpbed", "grotto", "moonaltar", "kelpbed", "ventbloom", "driftnest", "abyss", "leviathan"], 330, 480),
     (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "still", "atelier", "basilica", "rosewindow"], 330, 480),
-    (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "still", "atelier", "basilica", "flint", "glint", "gloss"], 270, 480),
+    (People::Vit, &["kiln", "still", "heliostat", "crucible", "heliostat", "still", "atelier", "basilica", "flint", "glint", "gloss"], 255, 480),
 ];
 
 #[test]

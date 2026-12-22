@@ -103,7 +103,7 @@ for k, s in ((1, '_l'), (-1, '_r')):
     g = 'gun' + s
     m.box(g, (.385 * k, -.12, .85), (.25, .38, .15), DARK); m.tube([(.43 * k, -.30, .86), (.43 * k, -.96, .86)], [.055, .055], STEEL, g, seg=5, metal=True, cap=False)
     m.tube([(.43 * k, -.92, .86), (.43 * k, -1.06, .86)], [.08, .09], BRASS, g, seg=5, metal=True); m.lathe(g, (.43 * k, -.10, .93), [(.145, 0), (.145, .13)], YELLOW, seg=5)
-    bang('flash' + s, (.43 * k, -1.08, .86), .17)
+    bang('flash' + s, (.43 * k, -1.08, .86), .36)
 # tail: mudguard over the rear wheel and a tuna's crescent fin
 m.raw([(sx * .17, .74 + r * cos(a), RR + r * sin(a)) for r in (.60, ) for a in (math.radians(q) for q in (140, 95, 50, 10)) for sx in (-1, 1)], [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(3)], 'body', ORANGE)
 o = [(.74, 1.02), (1.12, .84), (1.52, .78), (1.30, 1.10), (1.52, 1.62), (1.06, 1.34)]
@@ -160,12 +160,16 @@ def fire(t):
 m.clip('attack_a', AT, fire)
 m.attack('attack_a', 'Nail guns', 'projectile', SHOTS, 5.0, LAMP, bone='body', at=(0, -1.12, .86), about='Left, right, left, right, left: a handful of nails.')
 def death(t):
-    """The left front wheel comes off, the grin ploughs into the ground, the driver ends up over the windscreen."""
+    """The grin ploughs into the ground, it rolls over on its side with the belly up, all wheels run off, the driver jumps clear."""
     n = track(t, (0, 0), (.10, -.15), (.34, 1.12), (.46, .92), (.56, 1), (1, 1)); r = track(t, (.05, 0), (.40, 1), (.52, .9), (.62, 1), (1, 1)); sl = ramp(t, 0, .6)
-    p = {'body': move(0, 0, -.17 * n) * rx(-19 * n) * ry(17 * r), 'jaw': rx(-26 * n), 'driver': rx(-46 * n) * ry(8 * r), 'head': rx(-20 * n) * rz(24 * r), 'gun_l': rx(-22 * r), 'gun_r': rx(30 * n) * rz(-14 * n), 'fin': ry(28 * ramp(t, .4, .7)),
+    p = {'body': move(0, 0, -.17 * n) * rx(-19 * n) * ry(17 * r), 'jaw': rx(-26 * n), 'driver': move(0, -.3 * r, 1.1 * bump(t, .06, .30, .52)) * rx(-20 * n) * size(1 - ramp(t, .34, .46)), 'head': rx(-20 * n) * rz(24 * r), 'gun_l': rx(-22 * r), 'gun_r': rx(30 * n) * rz(-14 * n), 'fin': ry(28 * ramp(t, .4, .7)),
          'arm_l': rx(-50 * n), 'arm_r': rx(-30 * n) * ry(-20 * n), 'flap_l': ry(-50 * bump(t, .1, .3, .6)), 'flap_r': ry(50 * bump(t, .1, .3, .6)), 'root': move(0, -.35 * sl, 0)}
     k = ramp(t, .08, .85); hop = abs(sin(pi * 3 * k)) * (1 - k); lie = ramp(t, .70, .92)
     p['wheel_l'] = move(.62 * k, -.80 * k, .42 * hop - (RF - .13) * lie) * rz(-34 * k) * ry(-80 * lie) * rx(-420 * k); p['wheel_r'] = ry(-20 * r) * rx(-80 * sl); p['rear'] = move(0, .0, .16 * bump(t, .2, .36, .52)) * rx(-560 * ramp(t, 0, 1.3) / ramp(1, 0, 1.3))
+    over = track(t, (.12, 0), (.52, 132), (.60, 118), (.70, 124), (1, 124)); p['body'] = move(-.30 * sl, 0, 0) * p['body'] * ry(over)
+    if over > 0:
+        D = m.deltas(p); lo = min(min((D[b] @ v).z for b in w) for v, w in zip(m.v, m.w) if set(w) <= {'body', 'jaw', 'fin', 'gun_l', 'gun_r'}); p['body'] = move(0, 0, -lo * ramp(t, .12, .3) + .25 * bump(t, .12, .3, .5)) * p['body']
+    p['wheel_r'] = move(-.55 * k, .25 * k, .3 * hop - (RF - .13) * lie) * rz(30 * k) * ry(74 * lie) * rx(-300 * k); p['rear'] = move(-.35 * k, .75 * k, .25 * hop - (RR - .21) * lie) * rz(-50 * k) * ry(80 * lie) * rx(-560 * k)
     p['scarf1'] = rx(track(t, (0, 52), (.3, -70), (.6, -120), (1, -125))); p['scarf2'] = rx(track(t, (0, 0), (.35, -30), (.7, -40), (1, -36)))
     if t > .3:
         u = (t - .3) / .7

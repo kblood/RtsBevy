@@ -85,7 +85,7 @@ m.tube([(-.20, 1.78, 1.96), (-.24, 1.78, 2.20), (0, 1.78, 2.38), (.24, 1.78, 2.2
 # ---- boom: a neck of coloured rings
 d = TIP - PIV
 def along(k, off=0): return PIV + d * k + Vector((0, d.z, -d.y)).normalized() * off
-for a, b, r0, r1, c in ((-.03, .30, .27, .25, ORANGE), (.30, .42, .25, .24, CREAM), (.42, .64, .24, .21, ORANGE), (.64, .74, .21, .20, CREAM), (.74, .98, .20, .17, ORANGE)):
+for a, b, r0, r1, c in ((-.03, .20, .31, .29, YEL), (.20, .34, .29, .28, BLACK), (.34, .52, .28, .26, YEL), (.52, .66, .26, .25, BLACK), (.66, .84, .25, .23, YEL), (.84, .98, .23, .21, BLACK)):
     m.tube([along(a), along(b)], [r0 * 1.2, r1 * 1.2], c, 'boom', seg=4, up=(1, 0, 1), shade=.16)
 m.tube([along(.02, .30), along(.5, .36), along(.95, .26)], .035, DARK, 'boom', seg=3)
 m.tube([(0, -.02, 1.30), along(.36, -.16)], [.12, .09], STEEL, 'boom', seg=5)
@@ -95,7 +95,7 @@ m.prism('head', [(-1.86, 2.74), (-1.86, 3.08), (-2.10, 3.22), (-2.42, 3.10), (-2
 m.lathe('head', (.32, -2.24, 3.12), [(.25, 0), (.17, .09)], LAMP, seg=8, rot=rx(-68), glow=2.5, mirror=True)
 m.lathe('head', (.32, -2.00, 3.02), [(.20, 0), (.29, .26)], DARK, seg=8, rot=rx(-68), mirror=True)
 m.spike('head', (0, -2.36, 2.98), (0, -3.10, 2.80), .20, YEL, seg=4)                   # beak
-m.prism('lids', [(-2.36, 3.32), (-2.16, 3.44), (-1.92, 3.34), (-1.92, 3.10), (-2.2, 3.22)], .05, .62, ORANGE, mirror=True, shade=.2)
+m.prism('lids', [(-2.36, 3.32), (-2.16, 3.44), (-1.92, 3.34), (-1.92, 3.10), (-2.2, 3.22)], .05, .62, YEL, mirror=True, shade=.2)
 for y, z in ((-1.62, 3.66), (-1.34, 3.36)): m.spike('head', (0, -1.98, 3.06), (0, y, z), .15, TEAM, seg=4)                       # crest
 # ---- cable and hook
 m.tube([TIP, HK], .05, DARK, 'cable', seg=4)
@@ -169,10 +169,10 @@ m.clip('work', 1.6, work)
 
 def death(t):      # the neck gives way, the head falls on the cab's nose, the weight sits down
     f = track(t, (0, 0), (.16, 10), (.55, -33), (.62, -28), (.70, -32), (1, -32)); k = ramp(t, .2, .6)
-    p = {'root': rx(track(t, (0, 0), (.15, 4), (.6, -3), (1, -2))), 'hull': move(0, 0, track(t, (0, 0), (.14, .14), (.5, -.20), (.58, -.14), (.66, -.20), (1, -.20))) * ry(track(t, (0, 0), (.15, -4), (.6, 7), (1, 6))),
-         'boom': rz(50 * k) * rx(f), 'head': rx(track(t, (0, 0), (.2, 24), (.6, -20), (.7, 4), (1, -6))) * ry(30 * k), 'lids': rx(-46 * ramp(t, .5, .85)),
-         'weight': rx(track(t, (0, 0), (.35, 10), (.62, -24), (.7, -18), (1, -20))) * move(0, .30 * k, -.30 * k), 'cab': rx(track(t, (0, 0), (.52, 0), (.60, -9), (1, -7))),
-         'ax0': ry(-9 * k) * move(.05 * k, 0, 0), 'ax2': ry(8 * k), 'ax1': ry(4 * k)}
+    p = {'root': rx(track(t, (0, 0), (.15, 4), (.6, -3), (1, -2))), 'hull': move(0, 0, track(t, (0, 0), (.14, .14), (.5, -.20), (.58, -.14), (.66, -.20), (1, -.20))) * ry(track(t, (0, 0), (.15, -4), (.6, 13), (1, 12))),
+         'boom': rz(58 * k) * rx(f), 'head': rx(track(t, (0, 0), (.2, 24), (.6, -20), (.7, 4), (1, -6))) * ry(30 * k), 'lids': rx(-46 * ramp(t, .5, .85)),
+         'weight': move(-1.75 * k, .35 * k, -1.02 * ramp(t, .25, .58) + .5 * bump(t, .15, .32, .5)) * ry(-74 * k) * rz(-30 * k), 'cab': move(0, -.42 * k, -.10 * k) * rx(track(t, (0, 0), (.40, 0), (.58, -30), (.66, -24), (1, -26))) * ry(-9 * k),
+         'ax0': move(-.25 * k, -.10 * k, 0) * rz(-32 * k) * ry(-9 * k), 'ax2': move(.12 * k, .30 * k, 0) * rz(24 * k) * ry(8 * k), 'ax1': ry(4 * k)}
     p = merge(p, smoke(clamp(t * 1.0), 2, 1.9 * bump(t, .05, .4, 1)))
     a = tipof(p); g = Vector((a.x + .5, a.y - .35, 0)); z = track(t, (0, HK.z), (.2, HK.z + .2), (.5, .22), (1, .22))
     at = Vector(HK).lerp(Vector((g.x, g.y, z)), k); at.z = z

@@ -11,6 +11,8 @@ const PLAYERS: usize = COLOURS.len();
 pub enum Coat {
     /// Its own colours, by age: the older ones of the Brine shine a little.
     Own(u8),
+    /// Melts together with others.
+    Hot,
     /// Hidden: half see-through.
     Faint,
     /// A false image, for its owner.
@@ -35,6 +37,7 @@ pub struct Coats {
     body: [Handle<StandardMaterial>; 3],
     metal: Handle<StandardMaterial>,
     team: [Handle<StandardMaterial>; PLAYERS],
+    hot: Handle<StandardMaterial>,
     faint: Handle<StandardMaterial>,
     faint_team: [Handle<StandardMaterial>; PLAYERS],
     image: Handle<StandardMaterial>,
@@ -59,13 +62,14 @@ impl Coats {
             }
         }
     }
-    fn of(&self, stuff: &Stuff, coat: Coat, player: u8) -> &Handle<StandardMaterial> {
+    fn of<'a>(&'a self, stuff: &'a Stuff, coat: Coat, player: u8) -> &'a Handle<StandardMaterial> {
         let p = usize::from(player) % PLAYERS;
         match (coat, stuff) {
-            (Coat::Own(_) | Coat::Faint, Stuff::Shines(own)) => own,
+            (Coat::Own(_) | Coat::Faint | Coat::Hot, Stuff::Shines(own)) => own,
             (Coat::Own(age), Stuff::Body) => &self.body[usize::from(age.min(2))],
             (Coat::Own(_), Stuff::Metal) => &self.metal,
-            (Coat::Own(_), Stuff::Team) => &self.team[p],
+            (Coat::Own(_) | Coat::Hot, Stuff::Team) => &self.team[p],
+            (Coat::Hot, _) => &self.hot,
             (Coat::Faint, Stuff::Team) => &self.faint_team[p],
             (Coat::Faint, _) => &self.faint,
             (Coat::Image, _) => &self.image,
@@ -93,6 +97,7 @@ pub fn mix(mut commands: Commands, mut materials: ResMut<Assets<StandardMaterial
         })
     };
     let body = [own([1.0; 3], [0.0; 3]), own([1.04, 1.06, 1.06], [0.012, 0.04, 0.045]), own([1.08, 1.12, 1.12], [0.03, 0.1, 0.11])];
+    let hot = own([1.0, 0.95, 0.85], [1.5, 1.15, 0.7]);
     let grey = own([0.3, 0.32, 0.37], [0.016, 0.018, 0.022]);
     let burnt = own([0.14, 0.125, 0.12], [0.0; 3]);
     let team = players.map(|c| own([c.red, c.green, c.blue], [c.red * 0.05, c.green * 0.05, c.blue * 0.05]));
@@ -109,6 +114,7 @@ pub fn mix(mut commands: Commands, mut materials: ResMut<Assets<StandardMaterial
         body,
         metal,
         team,
+        hot,
         faint,
         faint_team,
         image,

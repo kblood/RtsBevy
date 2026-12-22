@@ -4,7 +4,7 @@ from forge import *
 
 TEAL, TEAL2, VIOLET, VIOLET2, SAND, CORAL, SPOT, DARK, WHITE = '#1f9e9a', '#3cc4b8', '#4b2f7a', '#6b48a6', '#f0d9ae', '#ff7d6b', '#7dfff0', '#1c1030', '#fff6e2'
 WATER, FOAM, MAW, ROSE, IRON = '#4fe0dc', '#e4fff8', '#5a1c4c', '#ff9c86', '#8d8aa8'
-m = Model('leviathan', 'Leviathan', height=6.0, side='brine', about='The sea came along with it. Slams the ground, and swallows one enemy whole.')
+m = Model('leviathan', 'Leviathan', height=5.0, side='brine', about='The sea came along with it. Slams the ground, and swallows one enemy whole.')
 
 # ---- bones
 m.bone('root', (0, 0, 0), (0, 0, .5))
@@ -23,9 +23,9 @@ m.bone('spout', (0, -2.55, 4.7), (0, -2.55, 5.6), 'head', hidden=True)
 TY = [2.1, 3.2, 4.3, 5.3, 6.3, 7.25]; TZ = [1.6, 1.25, .95, .75, .58, .46]
 for i in range(5): m.bone(f'tail{i + 1}', (0, TY[i], TZ[i]), (0, TY[i + 1], TZ[i + 1]), f'tail{i}' if i else 'body')
 m.bone('fluke', (0, 7.25, .46), (0, 8.6, .4), 'tail5')
-m.bones_lr('arm', (1.65, -1.05, 2.0), (3.05, -.95, 1.75), 'chest')
-m.bones_lr('fore', (3.05, -.95, 1.75), (3.85, -1.75, .28), 'arm')
-m.bones_lr('hand', (3.85, -1.75, .28), (4.7, -2.7, .12), 'fore')
+m.bones_lr('arm', (1.65, -1.05, 2.0), (2.75, -.95, 1.75), 'chest')
+m.bones_lr('fore', (2.75, -.95, 1.75), (3.25, -1.75, .28), 'arm')
+m.bones_lr('hand', (3.25, -1.75, .28), (3.75, -2.8, .12), 'fore')
 m.bones_lr('fin', (1.35, 2.9, 1.0), (2.6, 3.7, .5), 'tail1')
 m.bones_lr('frill', (1.3, -1.45, 3.4), (2.2, -1.0, 4.2), 'chest')
 m.bone('reef', (.2, 2.0, 3.5), (.2, 2.1, 5.2), 'body')
@@ -104,7 +104,7 @@ m.ball('head', E + Vector((-.06, .10, -.04)), (.60, .64, .58), TEAL, seg=8, ring
 m.ball('head', E + Vector((.04, -.10, .04)), (.52, .54, .52), WHITE, seg=9, rings=6, mirror=True)
 m.ball('head', E + Vector((.20, -.44, .22)), (.32, .24, .34), DARK, seg=8, rings=5, mirror=True)
 m.ball('head', E + Vector((.17, -.60, .42)), .09, SPOT, seg=5, rings=3, glow=2.5, mirror=True)
-m.ball('lid_l', E + Vector((.04, -.10, .04)), (.60, .62, .60), VIOLET2, seg=9, rings=6, mirror=True)
+m.ball('lid_l', E + Vector((.04, -.10, .04)), (.76, .80, .80), VIOLET2, seg=9, rings=6, mirror=True)
 m.tube([E + Vector((-.50, .02, .60)), E + Vector((-.02, .02, .80)), E + Vector((.52, .16, .42))], [.08, .16, .07], VIOLET, 'head', seg=4, mirror=True)
 m.lathe('head', (0, -2.55, 4.62), [(.34, 0), (.30, .16), (.16, .18)], VIOLET2, seg=7)          # blowhole
 for x, y, z, r in ((.75, -5.2, 2.0, .2), (1.15, -4.7, 1.75, .16), (.35, -5.35, 2.1, .14)): m.lathe('jaw', (x, y, z), [(r, 0), (r * .55, r)], WHITE, seg=5, rot=rx(-60) * ry(20))   # barnacles
@@ -150,7 +150,7 @@ def limb(path, rad, colours, weight, up=(0, 1, 0), seg=8, mirror=True):
     loft(rings, lambda i, j: colours[i], lambda i, p: weight[i], mirror=mirror, shade=.13)
     m.raw(rings[-1], [list(range(seg))], [weight[-1]] * seg, colours[-1], mirror=mirror)
 H = lambda a, b=None: {a: 1} if not b else {a: .5, b: .5}
-limb([(1.35, -1.05, 2.1), (2.1, -1.0, 2.0), (3.0, -.98, 1.72), (3.5, -1.32, 1.0), (3.9, -1.75, .32), (4.35, -2.3, .20), (4.75, -2.9, .15), (4.95, -3.35, .10)],
+limb([(1.35, -1.05, 2.1), (2.0, -1.0, 2.0), (2.7, -.98, 1.72), (3.05, -1.32, 1.0), (3.3, -1.75, .32), (3.6, -2.35, .20), (3.8, -2.95, .15), (3.85, -3.4, .10)],
      [(.75, .62), (.85, .56), (.86, .44), (.92, .36), (.98, .24), (.92, .17), (.66, .13), (.18, .07)], [TEAL, TEAL, TEAL2, TEAM, TEAL2, TEAL2, VIOLET2],
      [H('chest'), H('arm_l'), H('arm_l', 'fore_l'), H('fore_l'), H('fore_l', 'hand_l'), H('hand_l'), H('hand_l'), H('hand_l')], up=(.45, 1, 0))
 limb([(1.1, 2.75, 1.1), (1.7, 3.1, .95), (2.3, 3.6, .55), (2.7, 4.15, .3)], [(.55, .3), (.6, .24), (.5, .16), (.14, .06)], [TEAL, TEAL2, VIOLET2], [H('tail1'), H('fin_l'), H('fin_l'), H('fin_l')], seg=6)
@@ -191,8 +191,12 @@ for i in range(n): a = 2 * pi * i / n; o = 1.0 if i % 2 else .8; v += [SP + Vect
 m.raw(v, [f for i in range(n) for f in ([3 * i, 3 * i + 1, 3 * ((i + 1) % n) + 1, 3 * ((i + 1) % n)][::-1], [3 * i + 2, 3 * i + 1, 3 * ((i + 1) % n) + 1, 3 * ((i + 1) % n) + 2])], 'splash', WATER, glow=1.4)
 
 # ---- motion
+FIT = .84                                  # drawn six metres high, but then it would be longer than two houses
+def fitted(name, seconds, fn, speed=None):
+    Model.clip(m, name, seconds, lambda t: merge(fn(t), {'root': size(FIT)}), speed and speed * FIT)
+m.clip = fitted
 LEGS = [dict(u='arm_' + s, l='fore_' + s, f='hand_' + s, phase=0, bend=(k * .5, .5, 1)) for s, k in (('l', 1), ('r', -1))]
-CURL, LIFT = (-20, -16, 18, 34, 26, 8), (0, 0, 0, -16, -26, 14)
+CURL, LIFT = (-22, -30, -34, -34, -28, -16), (0, 0, 0, -16, -26, 14)
 def tail(k=1.0, amp=0.0, t=0.0, lag=.12, lift=1.0):
     return {(f'tail{i + 1}' if i < 5 else 'fluke'): rz(CURL[i] * k + amp * wave(t, -lag * i)) * rx(LIFT[i] * lift + (amp * .5 * wave(t, .3 - lag * i) if i > 2 else 0)) for i in range(6)}
 def legs(p, l=(0, 0, 0), r=None, tilt=0.0):
@@ -218,7 +222,7 @@ m.clip('idle', 3.0, idle)
 STRIDE, DUTY, WT = 2.3, .60, 1.9
 def walk(t):
     pull = wave(t, -.06)                       # up while the flippers carry, down on the belly while they swing forward
-    p = merge(small(t), tail(.75, 11, t, .14), {'body': move(0, -.22 * wave(t, .16), .20 + .30 * pull) * rx(6 * pull), 'chest': rx(3.5 * wave(t, -.1)), 'neck': rx(-5 * wave(t, -.16)), 'head': rx(-3 * wave(t, -.22)),
+    p = merge(small(t), tail(.45, 11, t, .14), {'body': move(0, -.22 * wave(t, .16), .20 + .30 * pull) * rx(6 * pull), 'chest': rx(3.5 * wave(t, -.1)), 'neck': rx(-5 * wave(t, -.16)), 'head': rx(-3 * wave(t, -.22)),
               'jaw': rx(-4 - 4 * wave(t, -.3)), 'frill_l': rz(-12 * wave(t, .1)), 'frill_r': rz(12 * wave(t, .1)), 'fin_l': rz(20 * wave(t, .4)), 'fin_r': rz(-20 * wave(t, .4)), 'anchor': rx(20 * wave(t, .1))})
     p['tail1'] = p['tail1'] * rx(-6 * pull)
     return m.step(p, t, LEGS, STRIDE, .95, DUTY)

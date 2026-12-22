@@ -32,5 +32,5 @@ for x, y, r, h in ((0, 1.7, 1.3, 1.0), (1.8, .9, 1.1, .8), (-1.9, .6, 1.0, .75),
     m.ball('root', (x, y, -.75), (r, r, h), '#a8967c', seg=7, rings=4, jitter=.18, color2='#dccdb0')
 for x, y in ((-1.9, -1.5), (2.2, .3), (-2.4, .9)):
     for k in range(3): m.spike('root', (x + k * .16, y, -.4), (x + k * .3 - .2, y - .1, .55 + .2 * (k % 2)), .1, '#ff9f8a' if k % 2 else '#e5746a', seg=4)
-m.clip('idle', 1.0, lambda t: {})
+m.clip('idle', 2.0, lambda t: {'root': size(1 + .001 * wave(t))})     # a file needs one clip that moves something
 m.done()

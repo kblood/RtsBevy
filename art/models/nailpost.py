@@ -52,14 +52,14 @@ def between(t, A, B, W):       # every bone goes from pose A to pose B in its ow
     for b in [*A, *(x for x in B if x not in A)]: out[b] = blend({b: A.get(b, n)}, {b: B.get(b, n)}, ramp(t, *W.get(b, (0, 1))))[b]
     return out
 
-m = Lean('nailpost', 'Nailpost', height=2.85, side='rig', about='Gun tower on a cart: two barrels shoot iron nails out of a turning drum.')
+m = Lean('nailpost', 'Nailpost', height=3.15, side='rig', about='Gun tower on a cart: two barrels shoot iron nails out of a turning drum.')
 m.bone('root', (0, 0, 0), (0, 0, .2))
 m.bone('base', (0, 0, .35), (0, 0, .6), 'root')
 m.bone('axle_f', (0, -.40, .27), (.3, -.40, .27), 'root'); m.bone('axle_r', (0, .40, .27), (.3, .40, .27), 'root')
 m.bone('legs_f', (0, -.30, .62), (0, -.60, .3), 'base'); m.bone('legs_r', (0, .30, .62), (0, .60, .3), 'base')
 m.bone('post', (0, 0, .7), (0, 0, 1.4), 'base'); m.bone('turret', (0, 0, 1.55), (0, 0, 2.0), 'post')
 m.bone('gun', (0, -.05, 1.90), (0, -.6, 1.90), 'turret'); m.bone('drum', (0, .34, 2.05), (0, .34, 2.4), 'turret')
-m.bone('flag', (.33, .30, 2.55), (.33, .70, 2.55), 'turret'); m.bone('flash', (0, -1.02, 1.93), (0, -1.3, 1.93), 'gun', hidden=True)
+m.bone('flag', (.33, .30, 2.55), (.33, .70, 2.55), 'turret'); m.bone('flash', (0, -1.36, 1.93), (0, -1.6, 1.93), 'gun', hidden=True)
 m.bone('exit', (0, -1.1, 0), (0, -1.1, .3), 'root'); m.bone('lamp', (0, -.42, 2.22), (0, -.42, 2.4), 'turret')
 # ---- cart
 m.slab('base', cut(-.62, .34, .62, .74, .10), -.36, .36, ORANGE); m.slab('base', cut(-.66, .46, .66, .58, .04), -.40, .40, CREAM)
@@ -76,11 +76,11 @@ m.lathe('post', (0, 0, 0), [(.24, 1.42), (.42, 1.50), (.42, 1.60)], DARK, seg=10
 side = [(-.40, 1.62), (.42, 1.62), (.52, 1.80), (.46, 2.08), (.10, 2.20), (-.30, 2.16), (-.46, 1.95)]
 m.slab('turret', side, -.34, .34, ORANGE)
 for s in (1, -1): m.slab('turret', [(-.34, 1.68), (.36, 1.68), (.42, 1.82), (.36, 2.02), (.06, 2.11), (-.26, 2.08), (-.38, 1.93)], s * .33, s * .43, CREAM)
-m.slab('turret', [(-.36, 2.12), (.02, 2.17), (.02, 2.27), (-.42, 2.22)], -.42, .42, 'TEAM')
+m.slab('turret', [(-.44, 2.10), (.04, 2.17), (.04, 2.29), (-.50, 2.22)], -.48, .48, 'TEAM')
 for s in (1, -1):
-    m.tube([(s * .19, -.05, 1.93), (s * .19, -.98, 1.93)], [.115, .10], STEEL, 'gun', seg=7, metal=True); m.tube([(s * .19, -.86, 1.93), (s * .19, -1.04, 1.93)], [.17, .15], BLACK, 'gun', seg=7)
-    m.box('gun', (s * .19, -.50, 1.93), (.33, .16, .33), YEL)
-    m.spike('flash', (s * .19, -1.02, 1.93), (s * .19, -1.50, 1.93), .16, '#ffe07a', seg=5, glow=4)
+    m.tube([(s * .20, -.05, 1.93), (s * .20, -1.22, 1.93)], [.14, .13], '#c3ced9', 'gun', seg=7, metal=True); m.tube([(s * .20, -1.14, 1.93), (s * .20, -1.36, 1.93)], [.19, .19], BLACK, 'gun', seg=7)
+    m.box('gun', (s * .20, -.86, 1.93), (.35, .18, .35), YEL)
+    m.spike('flash', (s * .20, -1.36, 1.93), (s * .20, -2.05, 1.93), .26, '#ffa02e', seg=5, glow=4)
 m.box('gun', (0, -.40, 1.86), (.16, .30, .16), DARK)
 # ---- drum of nails, heads up
 m.lathe('drum', (0, .34, 0), [(.34, 1.98), (.38, 2.04), (.38, 2.26), (.34, 2.30)], BRASS, seg=12, metal=True)
@@ -91,6 +91,12 @@ m.lathe('drum', (0, .34, 0), [(.10, 2.29), (.08, 2.40)], DARK, seg=6)
 m.lathe('turret', (0, -.42, 2.32), [(.10, 0), (.14, .14)], BRASS, seg=7, rot=rx(-90), metal=True); m.lathe('turret', (0, -.55, 2.32), [(.12, 0), (.07, .05)], WARM, seg=7, rot=rx(-90), glow=3); m.box('turret', (0, -.36, 2.25), (.10, .10, .12), DARK)
 m.tube([(-.40, .22, 1.9), (-.40, .22, 2.85)], .03, DARK, 'turret', seg=4); m.bones['flag'] = (Vector((-.40, .24, 2.72)), Vector((-.40, .6, 2.72)), 'turret')
 m.plate('flag', [(0, -.13), (.42, 0), (0, .13)], .06, 'TEAM', at=(-.40, .23, 2.72), rot=rz(90))
+
+# the head is a size larger than the cart: at fifty dots one has to see what it is and where it aims
+HEAD, O, K = {'turret', 'gun', 'drum', 'flag', 'flash', 'lamp'}, Vector((0, 0, 1.52)), 1.22
+def grown(p): return O + (Vector(p) - O) * K
+m.v = [grown(v) if set(w) & HEAD else v for v, w in zip(m.v, m.w)]
+for b in HEAD: m.bones[b] = (grown(m.bones[b][0]), grown(m.bones[b][1]), m.bones[b][2])
 
 F = {}
 P = {'base': move(0, 0, .08), 'legs_f': rx(150), 'legs_r': rx(-150), 'post': move(0, 0, -.72), 'gun': rx(0) * move(0, .34, 0), 'drum': move(0, -.0, -.22), 'flag': size(.001)}
@@ -109,5 +115,5 @@ def death(t):
     return {'base': ry(4 * s) * ry(12 * k) * move(0, 0, -.22 * k), 'post': ry(74 * k * k) * move(.05 * k, 0, -.12 * e), 'turret': ry(18 * e) * rz(-24 * e), 'gun': rx(-20 * q), 'drum': move(.32 * e, .22 * e, -.05 * e) * ry(24 * e) * rz(240 * e), 'legs_f': rx(20 * k), 'legs_r': rx(-14 * k),
             'axle_f': move(-.16 * e, -.10 * e, -.0) * ry(-28 * e), 'axle_r': move(0, .08 * e, 0), 'flag': rz(40 * s)}
 m.clip('idle', 3.0, idle); m.clip('work', 1.2, work); m.clip('walk', 1.1, walk, speed=2 * pi * .27 / 1.1); m.clip('build', 3.0, build); m.clip('death', 1.5, death)
-m.clip('attack_a', .7, attack); m.attack('attack_a', 'Nails', 'projectile', .13, 12, '#d7dee6', bone='gun', at=(0, -1.05, 1.93), about='Two iron nails at once.')
+m.clip('attack_a', .7, attack); m.attack('attack_a', 'Nails', 'projectile', .13, 12, '#d7dee6', bone='gun', at=grown((0, -1.38, 1.93)), about='Two iron nails at once.')
 m.done()

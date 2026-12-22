@@ -131,10 +131,100 @@ const FIGHTERS: [&[&str]; 3] = [
     &["flint", "glint", "gloss", "pyre", "sunlance", "bastion", "flare", "viridian", "amaranth", "aurora", "rosewindow"],
 ];
 
+/// Rows of docs/BALANCE.md.
+fn row(r: &Rules, id: KindId) -> String {
+    let k = r.kind(id);
+    let tenths = |v: i32| format!("{}.{}", v / 10, v % 10);
+    let tiles = |parts: i32| tenths((parts * 10 + ONE / 2) / ONE);
+    let (salt, glow) = worth(r, id);
+    let each = if k.brood > 1 { " each" } else { "" };
+    let hp = if k.shield > 0 { format!("{} + {}", k.hp, k.shield) } else { k.hp.to_string() };
+    let a_second = |w: &Weapon, damage: i32| tenths(damage * 10 * HZ as i32 / w.pause as i32);
+    let mut arms: Vec<String> = Vec::new();
+    for w in &k.weapons {
+        let more = w.bonus.map_or(String::new(), |(b, m)| format!(" ({} {b:?})", a_second(w, w.damage + m)));
+        let mut marks = vec![match (w.ground, w.air) {
+            (true, true) => "both",
+            (true, false) => "ground",
+            _ => "air",
+        }];
+        marks.extend((w.splash > 0).then_some("splash"));
+        marks.extend(w.line.then_some("line"));
+        marks.extend((w.jumps > 0).then_some("jumps"));
+        marks.extend((w.when == When::OnlySet).then_some("set"));
+        arms.push(format!("{}{more}, {} tiles, {}", a_second(w, w.damage), tiles(w.reach), marks.join(" ")));
+    }
+    let arms = if arms.is_empty() { "-".to_owned() } else { arms.join("<br>") };
+    let time = if k.time > 0 { format!("{} s", k.time / HZ) } else { "fused".to_owned() };
+    let what = k.size.map_or(format!("{:?}", k.body), |s| format!("{}x{}", s.0, s.1));
+    let needs = k.needs.iter().map(|n| r.kind(*n).name[0]).collect::<Vec<_>>().join(", ");
+    format!("| {} | {salt} / {glow}{each} | {} | {time} | {what} | {hp} | {} | {arms} | {} | {needs} |", k.name[0], k.room, k.armour, if k.speed > 0 { tenths((k.speed * 10 * HZ as i32 + ONE / 2) / ONE) } else { "-".to_owned() })
+}
+
+/// The net of counters: the first beats the second for the same price, by at least 15 % of it.
+const BEATS: &[(&str, &[&str])] = &[
+    // Rigfolk
+    ("rivet", &["puffer", "volt", "glint"]),
+    ("torcher", &["nipper", "snapper", "flint", "gloss"]),
+    ("lookout", &["courser", "bulwark", "sunlance", "bastion"]),
+    ("skipjack", &["volt", "glint", "viridian"]),
+    ("dozer", &["nipper", "courser", "gloss", "bastion"]),
+    ("kettle", &["puffer", "manta", "flare", "rosewindow"]),
+    ("gull", &["bulwark", "angler", "pyre"]),
+    ("landship", &["leviathan", "nipper", "flint"]),
+    // Brine
+    ("nipper", &["rivet", "lookout", "glint", "gloss"]),
+    ("snapper", &["skipjack", "dozer", "gull", "dredger", "gloss", "sunlance"]),
+    ("urchin", &["rivet", "lookout", "flint", "glint"]),
+    ("volt", &["gull", "kettle", "glint"]),
+    ("courser", &["piledriver", "viridian"]),
+    ("bulwark", &["rivet", "torcher", "skipjack", "flint", "glint"]),
+    ("angler", &["landship", "lookout", "aurora", "glint"]),
+    ("manta", &["torcher", "dozer", "pyre"]),
+    ("leviathan", &["rivet", "torcher", "glint"]),
+    // Vitrine
+    ("flint", &["rivet", "lookout", "snapper", "volt"]),
+    ("glint", &["gull", "dredger", "lookout", "puffer"]),
+    ("gloss", &["skipjack", "courser", "nautilus"]),
+    ("pyre", &["rivet", "torcher", "nipper", "urchin", "courser"]),
+    ("sunlance", &["landship", "leviathan", "nipper"]),
+    ("bastion", &["rivet", "torcher", "skipjack", "nipper", "urchin"]),
+    ("flare", &["dozer", "torcher", "bulwark", "angler"]),
+    ("amaranth", &["piledriver", "nautilus"]),
+    ("aurora", &["rivet", "torcher", "nipper", "urchin"]),
+    ("rosewindow", &["gull", "dozer", "volt", "bulwark"]),
+];
+
 #[test]
-#[ignore = "prints the table for docs/BALANCE.md"]
+fn everybody_beats_somebody_and_nobody_beats_all() {
+    let r = rules();
+    let mut wrong = Vec::new();
+    for (a, those) in BEATS {
+        for b in *those {
+            let by = duel(&r, a, b);
+            if by < 15 {
+                wrong.push(format!("{a} beats {b} by {by}"));
+            }
+        }
+        // Somebody of each other people is an answer to it.
+        for p in FIGHTERS.iter().filter(|f| r.kind(r.named(f[0])).people != r.kind(r.named(a)).people) {
+            if p.iter().all(|b| duel(&r, a, b) > -5) {
+                wrong.push(format!("{a} has no match among the friends of {}", p[0]));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+#[ignore = "prints the tables for docs/BALANCE.md"]
 fn table() {
     let r = rules();
+    for p in People::ALL {
+        println!("\n### {p:?}\n");
+        println!("| | Salt / Glow | Room | Time | Body | Health | Armour | Damage a second, reach | Speed | Needs |\n|---|---|---|---|---|---|---|---|---|---|");
+        r.ids().filter(|id| r.kind(*id).people == p).for_each(|id| println!("{}", row(&r, id)));
+    }
     for (rows, cols) in [(0, 1), (0, 2), (1, 2)] {
         print!("\n{:>10}", "");
         FIGHTERS[cols].iter().for_each(|c| print!("{:>7}", &c[..c.len().min(6)]));

@@ -54,6 +54,8 @@ pub struct Figure {
     pub pace: f32,
     pub lean: Vec2,
     pub hop: f32,
+    /// Swells and shrinks: moulting, melting.
+    pub swell: f32,
     /// Seconds nobody has seen it.
     pub away: f32,
     /// Seconds since it fell.
@@ -81,6 +83,7 @@ impl Figure {
             pace: 0.0,
             lean: Vec2::ZERO,
             hop: 0.0,
+            swell: 1.0,
             away: 0.0,
             fallen: 0.0,
             over: false,
@@ -125,7 +128,7 @@ impl Lens {
 }
 
 /// Where somebody shall appear.
-struct Entry {
+pub struct Entry {
     who: Who,
     kind: KindId,
     player: PlayerId,
@@ -179,12 +182,17 @@ pub fn census(
         let Ok((mut actor, mut figure, mut visible)) = figures.get_mut(e) else { continue };
         // Those who fell before our eyes stay for a while: as a wreck, or for the last clip.
         let left = match who {
-            Who::Unit(id) if !anew && figure.shown => falls(&game, id, actor.kind).filter(|w| !stage.by.contains_key(w)),
+            Who::Unit(id) if !anew && figure.shown => falls(&game, id, actor.kind),
+            Who::Wreck(_) if !anew && figure.shown => restarted(&game, figure.at, actor.kind),
             _ => None,
         };
-        if let Some(now) = left {
+        if let Some(now) = left.filter(|w| !stage.by.contains_key(w)) {
             (figure.who, figure.fallen, figure.away) = (Some(now), 0.0, 0.0);
             stage.by.insert(now, e);
+            if let Who::Unit(id) = now {
+                bodies.0.insert(id, e);
+                commands.entity(e).insert(Body(id));
+            }
             continue;
         }
         (figure.who, figure.shown, figure.lit, figure.over) = (None, false, false, false);
@@ -274,4 +282,9 @@ fn falls(game: &Game, id: UnitId, was: KindId) -> Option<Who> {
     let near = |w: &sg_view::c::Wreck| w.kind == was && w.at.dist(at) < ONE && w.since + 3 > game.sim.tick;
     let wreck = game.sim.wrecks.iter().find(|(_, w)| near(w)).map(|(id, _)| Who::Wreck(id));
     Some(wreck.unwrap_or(Who::Fallen(id)))
+}
+/// Who has climbed out of a wreck: the same model gets up again.
+fn restarted(game: &Game, at: Vec3, was: KindId) -> Option<Who> {
+    let new = |u: &sg_view::c::Unit| u.kind == was && u.born + 4 > game.sim.tick && place(u.at).distance(at.with_y(0.0)) < 2.5;
+    game.sim.units.iter().find(|(_, u)| new(u)).map(|(id, _)| Who::Unit(id))
 }

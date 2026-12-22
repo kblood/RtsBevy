@@ -98,7 +98,7 @@ for s, k in (('_l', 1), ('_r', -1)):
     for i, a in ANG.items():
         a *= k; P = [(.20, .80), (.44, .98), (.68, .94), (.85, .60), (.97, .22), (1.08, .07), (1.26, .06), (1.41, .16), (1.33, .30)]
         m.limb([polar(a + (6 * k if j > 6 else 0), r, z) for j, (r, z) in enumerate(P)], [.18, .175, .16, .14, .12, .105, .09, .07, .035], [f'u{i}{s}', f'l{i}{s}', f't{i}{s}'], [2, 5], [VIO, '#6f48b0', '#c0648a', CORAL, CORAL2], seg=5, under=(5, SAND))
-    m.limb([(x * k, y, z) for x, y, z in F], [.16, .15, .135, .12, .105, .09, .08, .065, .04], [f'f{i}{s}' for i in (1, 2, 3, 4)], [2, 3, 5], [VIO, '#6f48b0', '#c0648a', CORAL, CORAL2], seg=5, under=(1, SAND))
+    m.limb([(x * k, y, z) for x, y, z in F], [.17, .16, .15, .14, .14, .16, .185, .17, .06], [f'f{i}{s}' for i in (1, 2, 3, 4)], [2, 3, 5], ['#6f48b0', '#c0648a', CORAL, CORAL, CORAL2], seg=5, under=(1, SAND))
 # ---- web between the arms, in the player's colour
 al = [(a * k, f'u{i}{s}') for s, k in (('_l', 1), ('_r', -1)) for i, a in ANG.items()] + [(24, 'f1_l'), (-24, 'f1_r')]; al.sort(); q = len(al)
 V, W = [], []
@@ -110,7 +110,7 @@ for j, (a, b) in enumerate(al):
 m.sheet(V, [f for j in range(q) for f in ([4 * j, 4 * j + 1, 4 * j + 3, 4 * j + 2], [4 * j + 2, 4 * j + 3, (4 * j + 5) % (4 * q), (4 * j + 4) % (4 * q)])], W, TEAM)
 # ---- ink
 for i, bl in ((1, ((0, -.5, .35, .62), (.75, -.05, .3, .55))), (2, ((-.7, -.1, .4, .6), (.1, .7, .35, .62)))):
-    for x, y, z, r in bl: m.ball(f'ink{i}', (x, y, z), (r, r, r * .8), INK, seg=6, rings=4, color2='#5b3f94', jitter=.04)
+    for x, y, z, r in bl: m.ball(f'ink{i}', (x, y, z), (r, r, r * .8), INK, seg=8, rings=4, color2='#3f2872', jitter=.04)
 
 # ---- motion
 LEGS = [dict(u=f'u{i}{s}', l=f'l{i}{s}', f=f't{i}{s}', phase=ph, bend=tuple(polar(ANG[i] * k, .5, 1))) for s, k, phs in (('_l', 1, (0, .5, 0)), ('_r', -1, (.5, 0, .5))) for i, ph in zip((1, 2, 3), phs)]
@@ -160,7 +160,8 @@ def cloud(t):
 def death(t):
     s = bump(t, 0, .16, .34); d = track(t, (.14, 0), (.52, 1), (.60, .93), (.68, 1), (1, 1)); e = ramp(t, .25, .75); arm = [(66 * d - 14 * s, -30 * d), (26 * e, -22 * e), (30 * e, -10 * e), (10 * e, -40 * e)]
     p = merge({'hips': move(.06 * d, 0, .10 * s - .55 * d) * ry(10 * d), 'head': ry(34 * d) * rx(6 * d), 'mantle': ry(38 * e) * size(1 + .12 * s, 1 + .12 * s, 1 - .14 * e) * rx(-8 * e), 'crown': ry(30 * e) * size(1 - .15 * e)}, ears(30 * s + 62 * e, 30 * s + 78 * e), lids(1.0 * d - .4 * s), look(0, -20 * d), fronts(arm))
-    p['ink1'] = size(track(t, (.30, .001), (.6, 1.1), (.85, .9), (1, .001)), None, None) * move(.1, .2, -.25)
+    p['ink1'] = size(*track(t, (.30, (.01, .01, .01)), (.52, (1.15, 1.15, .75)), (.80, (1.7, 1.6, .10)), (1, (1.75, 1.65, .07)))) * move(.1, .15, lerp(-.25, -.47, ramp(t, .52, .80)))
+    p['ink2'] = size(*track(t, (.40, (.01, .01, .01)), (.80, (1.45, 1.3, .08)), (1, (1.5, 1.35, .055)))) * move(.05, 0, -.47) * rz(20)
     return feet(p, (.16 * d, 0), lambda j: 5 - 60 * bump(t, .1, .35, .6) * (1 + .3 * (j % 2)))
 def spawn(t):
     g = track(t, (0, .02), (.35, .35), (.62, 1.1), (.78, .96), (1, 1)); a = track(t, (0, .1), (.30, .9), (.5, 1.05), (.7, 1)); h = track(t, (0, 1), (.30, .85), (.62, -.10), (.80, .03), (1, 0))

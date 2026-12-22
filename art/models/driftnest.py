@@ -95,7 +95,7 @@ for k, (c, r, f, what) in B.items():
     m.tube(path, [w * 1.35, w * .95, w * .8, w * .75, w], STALK, [k + '1', k + '2'] if k != 'e' else k + '1', seg=8, color2=TEAL)
     m.ball(k + '1', mid, (w * 1.25, w * 1.25, w * .7), CORAL, seg=8, rings=4)
     m.lathe(k + '3', c - Vector((0, 0, r * 1.12)), [(w * .9, 0), (r * .62, r * .22), (r * .93, r * .62)], CORAL, seg=10)      # cup
-    m.frill(k + '3', c - Vector((0, 0, r * .52)), r * .84, r * 1.38, 6, TEAM, dz=-r * .22, a0=(30 if k in 'ad' else 0), thick=.09, wide=1.0)
+    m.frill(k + '3', c - Vector((0, 0, r * .52)), r * .84, r * 1.30, 6, TEAM, dz=-r * .22, a0=(30 if k in 'ad' else 0), thick=.09, wide=.70)
     m.ball(k + '3', c, r, AQUA, seg=12, rings=8, color2=PALE, shade=.05)
     look = Vector((-c.x * .10, -.75, .72)); s = -1 if c.x > 0 else 1
     m.patch(k + '3', c, r * 1.035, look, [(x * 1.2, z * 1.2) for x, z in SHAPE[what]], DARK, turn=14 * s)

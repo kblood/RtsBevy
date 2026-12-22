@@ -59,14 +59,14 @@ def on(i, k): return f's{i}{0 if k < .36 else 1 if k < .7 else 2}'
 # ---- the dish: a scalloped shell, every other rib in the player's colour
 N = 24
 def ring(r, z, w=0.0, u=0.0): return [polar(r * (1 + (w if j % 2 else -w)), 2 * pi * j / N, z + (u if j % 2 else -u)) for j in range(N)]
-out = [ring(1.12, 0), ring(1.42, .16, .02), ring(1.64, .50, .035, .04)]; inn = [ring(1.64, .50, .035, .04), ring(1.48, .47, .03, .03), ring(1.30, .24)]
+out = [ring(1.12, 0), ring(1.42, .16, .02), ring(1.64, .50, .035, .04)]; inn = [ring(1.64, .50, .035, .04), ring(1.38, .47, .03, .03), ring(1.26, .24)]
 def ribs(rows, sel, color, **kw):
     v = [p for r in rows for p in r]; f = [[i * N + j, i * N + (j + 1) % N, (i + 1) * N + (j + 1) % N, (i + 1) * N + j] for i in range(len(rows) - 1) for j in range(N) if sel(j)]
     m.raw(v, f, 'dish', color, **kw)
-team = lambda j: j % 4 < 2
+team = lambda j: j % 6 < 4
 for rows in (out, inn): ribs(rows, team, TEAM, shade=.08); ribs(rows, lambda j: not team(j), '#e8b99a', color2=SAND2, shade=.08)
 W = lambda r, z: [polar(r, 2 * pi * j / 14, z) for j in range(14)]
-m.rings('dish', [W(1.44, .33), W(.95, .35), W(.45, .35)], TEAL, top=True, shade=0); m.rings('dish', [W(1.18, .365), W(1.05, .37)], TEAL2, shade=0)
+m.rings('dish', [W(1.36, .33), W(.95, .35), W(.45, .35)], TEAL, top=True, shade=0); m.rings('dish', [W(1.18, .365), W(1.05, .37)], TEAL2, shade=0)
 m.ball('dish', (0, 0, .30), (.72, .72, .28), VIOLET, seg=9, rings=5, color2=VIOLET2)
 
 # ---- kelp

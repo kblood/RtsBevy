@@ -15,8 +15,9 @@ const PUSH: i32 = ONE / 14;
 /// After so many ticks without getting nearer it slips through friends who are idle or walking, for so long.
 const STUCK: u32 = 30;
 const SLIP: u32 = 30;
-/// After so many also through those who hold a place: an army is never locked in by its own guns.
-const LOCKED: u32 = 5 * HZ;
+/// After so many also through those who hold a place, for so long: an army is never locked in by its own guns.
+const LOCKED: u32 = 3 * HZ;
+const THROUGH: u32 = 3 * HZ;
 
 /// Who is near whom at the start of the tick: `of[at[i]..at[i + 1]]`.
 struct Near {
@@ -91,21 +92,56 @@ fn apart(a: &Body, b: &Body, now: u32) -> i32 {
         return full / 3;
     }
     for (x, other) in [(a, b), (b, a)] {
-        if x.mood == Mood::Moving && x.walk.slips > now {
-            let holds = matches!(other.mood, Mood::Fixed | Mood::Busy);
-            if !holds {
-                return full / 4;
-            }
-            if x.walk.stuck > LOCKED {
-                return 0;
-            }
+        if x.mood != Mood::Moving {
+            continue;
+        }
+        if x.walk.through > now {
+            return 0;
+        }
+        if x.walk.slips > now && !matches!(other.mood, Mood::Fixed | Mood::Busy) {
+            return full / 4;
         }
     }
     // On the march they close up: ramps are narrow.
     if go_a && go_b { full * 3 / 4 } else { full }
 }
 
+/// Who attacks together arrives together: those in front wait for the slow ones.
+fn march(all: &mut [Body]) {
+    struct Troop {
+        first: usize,
+        many: i64,
+        left: i64,
+        pace: i32,
+    }
+    let left = |b: &Body| i64::from(b.walk.rest) + i64::from(b.at.dist(b.walk.way));
+    let mut troops: Vec<Troop> = Vec::new();
+    let mut of: Vec<(usize, usize)> = Vec::new();
+    for (i, b) in all.iter().enumerate() {
+        let (true, true, Go::To(goal, _)) = (b.wants, b.march, b.go) else { continue };
+        let with = |t: &Troop| {
+            let f = &all[t.first];
+            matches!(f.go, Go::To(p, _) if p.dist(goal) < 8 * ONE) && f.player == b.player && f.at.dist(b.at) < 12 * ONE
+        };
+        let nr = troops.iter().position(with).unwrap_or(troops.len());
+        if nr == troops.len() {
+            troops.push(Troop { first: i, many: 0, left: 0, pace: i32::MAX });
+        }
+        let t = &mut troops[nr];
+        (t.many, t.left, t.pace) = (t.many + 1, t.left + left(b), t.pace.min(b.pace));
+        of.push((i, nr));
+    }
+    for (i, nr) in of {
+        let t = &troops[nr];
+        // Nobody is slowed down for the last steps.
+        if left(&all[i]) + 2 * i64::from(ONE) < t.left / t.many && left(&all[i]) > 3 * i64::from(ONE) {
+            all[i].pace = all[i].pace.min(t.pace.max(all[i].pace / 3));
+        }
+    }
+}
+
 pub fn steer(w: &World, atlas: &Atlas, all: &mut [Body]) {
+    march(all);
     let near = Near::new(w, all);
     let crowd = Crowd::of(all);
     for i in 0..all.len() {
@@ -403,6 +439,10 @@ pub fn settle(atlas: &Atlas, now: u32, all: &mut [Body]) {
             if b.walk.stuck >= STUCK && b.walk.stuck.is_multiple_of(STUCK) {
                 b.walk.slips = now + SLIP;
                 b.walk.side = -b.walk.side;
+            }
+            // Round an enemy's building there is nothing to go through to: only on the march.
+            if b.walk.stuck.is_multiple_of(LOCKED) && !b.walk.direct {
+                b.walk.through = now + THROUGH;
             }
         }
     }

@@ -54,6 +54,7 @@ m.bone('root', (0, 0, 0), (0, 0, .3))
 m.bone('floor', (0, 0, 0), (0, 0, .3), 'root')
 m.bone('shed', (0, 1.5, .3), (0, 1.5, 1.3), 'root')
 m.bone('roof', (0, 1.4, 2.6), (0, 1.4, 3.1), 'root')
+m.bone('roof_b', (1.0, 1.4, 2.6), (1.0, 1.4, 3.1), 'roof')
 m.bone('crook', (0, 2.45, .3), (0, 2.45, 2.3), 'root')
 HY, TY = -.55, -1.5          # middle of the hoop and of the table
 HC = (0, HY, 4.45); HR = 1.82; NP = 6
@@ -84,14 +85,14 @@ TINT = [[DEEP, DEEP, VIOLET, DEEP], [VIOLET, DEEP, DEEP, DEEP], [DEEP, VIOLET, D
 def on(u, v): q = A.lerp(B, v); return Vector((lerp(-X - .1, X + .1, u), q.y, q.z + .06))
 for i in range(NX):
     for j in range(NY):
-        c = TINT[j][i]; m.pane('roof', [on(i / NX, j / NY), on((i + 1) / NX, j / NY), on((i + 1) / NX, (j + 1) / NY), on(i / NX, (j + 1) / NY)], c, .06, .14, LEAD, .03, **(dict(glow=G) if c == VIOLET else {}))
-m.tube([on(-.02, 1.01), on(1.02, 1.01)], .13, GOLD, 'roof', seg=4, metal=True); m.tube([on(-.02, 0), on(1.02, 0)], .10, GOLD, 'roof', seg=4, metal=True)
-for k in (0, 1): m.tube([on(k, 0), on(k, 1)], .10, TEAM, 'roof', seg=4)
+        c = TINT[j][i]; m.pane('roof_b' if i > 1 else 'roof', [on(i / NX, j / NY), on((i + 1) / NX, j / NY), on((i + 1) / NX, (j + 1) / NY), on(i / NX, (j + 1) / NY)], c, .06, .14, LEAD, .03, **(dict(glow=G) if c == VIOLET else {}))
+for b, u0, u1 in (('roof', -.02, .5), ('roof_b', .5, 1.02)): m.tube([on(u0, 1.01), on(u1, 1.01)], .13, GOLD, b, seg=4, metal=True); m.tube([on(u0, 0), on(u1, 0)], .10, GOLD, b, seg=4, metal=True)
+for k in (0, 1): m.tube([on(k, 0), on(k, 1)], .10, TEAM, 'roof_b' if k else 'roof', seg=4)
 
 for k in (1, -1):
     m.lathe('shed', (k * 1.08, Y1 - .02, 2.0), [(.72, 0), (.72, .12)], GOLD, seg=10, rot=rx(90), metal=True)
     m.lathe('shed', (k * 1.08, Y1 - .02, 2.0), [(.56, .05), (.56, .17)], VIOLET, seg=10, rot=rx(90), glow=G)
-for k in (1, -1): m.octa('roof', (k * (X + .1), Y1 + .12, Z1 + .5), .2, .3, .6, TEAM, 4)
+for k in (1, -1): m.octa('roof_b' if k > 0 else 'roof', (k * (X + .1), Y1 + .12, Z1 + .5), .2, .3, .6, TEAM, 4)
 # ---- a shepherd's crook of gold carries the hoop with the finished pieces
 m.tube([(0, 2.5, .3), (0, 2.55, 2.5), (0, 2.45, 4.4), (0, 1.9, 5.4), (0, .9, 5.85), (0, .1, 5.8), (0, HY, 5.45)], [.2, .17, .15, .14, .13, .12, .10], GOLD, 'crook', seg=6, metal=True)
 m.octa('crook', (0, HY, 5.4), .22, .3, .25, LAMP, 4, glow=3)
@@ -154,8 +155,9 @@ def death(t):
     f = fall(t, .05, .42); p = {'crook': rx(-10 * bump(t, 0, .1, .3)) * move(0, .1 * f, 0) * size(1, 1, 1 - .80 * fall(t, .10, .50)), 'hoop': ry(20 * bump(t, .05, .3, .6)) * rz(40 * f)}
     c = fall(t, .10, .50); p['hoop'] = p['hoop'] * move(0, -.3 * c, 0)
     for i in range(NP):
-        a = PA[i]; g = fall(t, .12 + .04 * (i * 5 % 6), .30); p[f'p{i}'] = move(.7 * cos(a) * g, .35 * sin(a) * g, 0) * rx(-70 * sin(a) * g) * ry(70 * cos(a) * g) * rz(50 * g)
-    g = fall(t, .22, .4); p['roof'] = move(0, -.10 * g, -1.90 * g) * rx(50.7 - math.degrees(math.atan(1.222 * (1 - .86 * g)))) * rz(5 * g); s = 1 - .86 * g; p['shed'] = size(1, 1, s)
+        a = PA[i]; g = fall(t, .12 + .04 * (i * 5 % 6), .30); p[f'p{i}'] = move(.7 * cos(a) * g, .35 * sin(a) * g, (-2.9, -2.2, -.6, -2.2, -.6, -2.9)[i] * g) * rx(-70 * sin(a) * g) * ry(70 * cos(a) * g) * rz(50 * g)
+    g = fall(t, .22, .4); p['roof'] = move(-.55 * g, -.35 * g, -1.75 * g) * rx(58 * g) * ry(-17 * g) * rz(16 * g); s = 1 - .86 * g; p['shed'] = size(1, 1, s)
+    g = fall(t, .16, .46); p['roof_b'] = move(.75 * g, -.95 * g, -.62 * g) * ry(38 * g) * rz(-34 * g)
     g = fall(t, .30, .4); p['table'] = size(1, 1, 1 - .5 * g) * ry(-6 * g); p['piece'] = move(.5 * g, -.6 * g, -.7 * g) * rx(-80 * -g) * rz(30 * g); p['arm_l'] = ry(50 * g); p['arm_r'] = ry(-60 * g)
     p['rack'] = size(1, 1, 1 - .6 * fall(t, .35, .4)) * rx(-5 * g)
     return merge(swing(0, 1 - g), p)

@@ -24,10 +24,10 @@ pub fn step(w: &mut World, rules: &Rules) {
         let aim = place.map(|p| Pos { x: p.x - u.at.x, y: p.y - u.at.y }).filter(|d| *d != Pos::default());
         let Some(u) = w.units.get_mut(id) else { continue };
         if let Some(aim) = aim {
-            u.aim = aim;
+            u.aim = turn(u.aim, aim);
             // Who strikes looks there; while it walks, `walk` turns it.
             if !building && u.go == Go::Stay {
-                u.face = aim;
+                u.face = turn(u.face, aim);
             }
         } else if !building {
             u.aim = u.face;
@@ -53,4 +53,20 @@ fn clip(u: &mut Unit, fixed: bool, moving: bool, tick: u32) {
     if over && u.finished() && u.rig.folding.is_none() {
         u.play(next, tick);
     }
+}
+
+/// Half of the way round in each tick, so that nobody snaps about.
+fn turn(from: Pos, to: Pos) -> Pos {
+    let unit = |p: Pos| {
+        let len = Pos::default().dist(p).max(1);
+        let part = |v: i32| (i64::from(v) * i64::from(ONE) / i64::from(len)) as i32;
+        Pos { x: part(p.x), y: part(p.y) }
+    };
+    let (f, t) = (unit(from), unit(to));
+    let half = Pos { x: f.x + t.x, y: f.y + t.y };
+    if half.x.abs() + half.y.abs() > ONE / 4 {
+        return half;
+    }
+    // Right about: over one side.
+    if f == Pos::default() { t } else { Pos { x: f.x - f.y, y: f.y + f.x } }
 }

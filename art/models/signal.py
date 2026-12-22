@@ -76,7 +76,7 @@ m.box('turn', (0, -.35, 2.85), (.5, .3, .3), BRASS, metal=True)
 face = rx(-52)
 C = D + AX * .05; R = 1.3
 m.lathe('dish', C, [(.2, 0), (.7, .1), (1.1, .34), (1.0, .3), (.3, .06)], ORANGE, seg=14, rot=face)
-m.ring('dish', C, [(1.06, .3), (R, .48), (R, .6), (1.0, .4)], TEAM, seg=14, rot=face); m.lathe('dish', C, [(.7, .1), (1.04, .42), (.62, .22), (.2, .15)], CREAM, seg=14, rot=face)
+m.ring('dish', C, [(1.06, .3), (R, .48), (R, .6), (1.0, .4)], TEAM, seg=14, rot=face); m.lathe('dish', C, [(.7, .1), (1.14, .52), (.62, .22), (.2, .15)], CREAM, seg=14, rot=face)
 f = lambda x, y, z: C + face.q @ Vector((x, y, z))
 for a in (.5, 2.6, 4.7): m.tube([f(cos(a) * .95, sin(a) * .95, .34), f(0, 0, 1.0)], .045, DARK, 'dish', seg=4)
 m.ball('dish', f(0, 0, 1.02), .2, '#ff9a3a', seg=7, rings=5, glow=4)
@@ -85,7 +85,7 @@ for b in ('wave1', 'wave2'): m.ring(b, f(0, 0, 1.1), [(.92, 0), (1.0, 0), (1.0, 
 m.tube([(0, 1.25, 1.6), (0, 1.25, 2.85)], .15, DARK, 'mast1', seg=6, metal=True); m.tube([(0, 1.25, 2.75), (0, 1.25, 3.95)], .115, ORANGE, 'mast2', seg=6); m.tube([(0, 1.25, 3.85), (0, 1.25, 4.9)], .08, CREAM, 'mast3', seg=5)
 m.ball('lamp', (0, 1.25, 5.05), .19, '#ff9a3a', seg=7, rings=5, glow=4); m.lathe('lamp', (0, 1.25, 5.2), [(.24, 0), (.05, .16)], DARK, seg=7)
 top, foot = Vector((.05, 1.25, 4.75)), Vector((1.5, 1.38, .15)); m.tube([top, foot], .035, DARK, 'flags_l', seg=3, mirror=True)
-cols = ((TEAM, YELLOW, TEAM, CREAM), (CREAM, TEAM, ORANGE, TEAM))
+cols = ((YELLOW, TEAM, CREAM, ORANGE), (ORANGE, CREAM, TEAM, YELLOW))
 for k, side in ((1, 'flags_l'), (-1, 'flags_r')):
     for i in range(4):
         p = top.lerp(foot, .06 + .19 * i); q = top.lerp(foot, .06 + .19 * i + .16); w = .62

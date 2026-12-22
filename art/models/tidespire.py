@@ -52,7 +52,7 @@ def horn(k):
     q = (k - .66) / .34; a = math.radians(180 - 285 * q); r = lerp(.42, .15, q); return Vector((.09 * sin(5), .24, 3.22)) + D * (.42 + r * cos(a)) + Vector((0, 0, r * 1.05 * sin(a)))
 B = (('low', (-.34, -.34, .92), .42, 'trunk'), ('middle', (.42, -.20, 1.80), .36, 'mid'), ('crown', (-.17, -.24, 2.62), .33, 'high'))
 for n, at, r, par in B: m.joint(n, at, par)
-m.joint('fall1', (-.16, -.05, 3.30), 'root'); m.joint('fall2', (.16, -.36, 2.0), 'root'); m.joint('fall3', (-.34, -.62, 1.14), 'root')
+m.joint('fall1', (-.16, -.05, 3.30), 'root'); m.joint('fall2', (.16, -.36, 2.0), 'root'); m.joint('fall3', (-.34, -.60, 1.14), 'root')
 for n in ('drop1', 'drop2', 'drop3'): m.joint(n, (0, 0, 0), 'root', hidden=True)
 m.joint('fingers', horn(.72), 'high')
 m.bones_lr('coral', (.50, .48, 0), (.50, .48, .25), 'root')
@@ -91,7 +91,7 @@ def ribbon(bone, a, b, w0, w1, out):
     m.rows(rows[::-1], bone, '#d4f7fa', glow=1, shade=0)
     return lambda k: Vector((lerp(a.x, b.x, 1 - (1 - k) ** 2), lerp(a.y, b.y, 1 - (1 - k) ** 2), lerp(a.z, b.z, k ** 1.7))) + d * .07
 ribbon('fall1', C[-1] + Vector((0, 0, -.02)), (-.17, -.26, 2.68), .10, .16, 0)
-F = [ribbon('fall1', (.06, -.40, 2.78), (.36, -.30, 1.87), .16, .19, 0), ribbon('fall2', (.16, -.42, 1.95), (-.18, -.50, 1.00), .17, .20, 0), ribbon('fall3', (-.34, -.70, 1.08), (-.22, -.72, .25), .21, .27, 0)]
+F = [ribbon('fall1', (.06, -.40, 2.78), (.36, -.30, 1.87), .16, .19, 0), ribbon('fall2', (.16, -.42, 1.95), (-.18, -.50, 1.00), .17, .20, 0), ribbon('fall3', (-.34, -.68, 1.08), (-.20, -.58, .27), .21, .24, 0)]
 for i in range(3): m.ball(f'drop{i + 1}', (0, 0, 0), (.14, .08, .12), '#d8fffb', seg=6, rings=4, glow=2)
 m.rows([ring((0, -.1, .27), .5, 0, n=14), ring((0, -.1, .27), .42, 0, n=14)], 'ripple', '#e6fffb', glow=3)
 def branch(bone, p, q, r, col, col2, tip=None, **kw):

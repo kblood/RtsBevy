@@ -53,7 +53,7 @@ def paint(m, n, fn):
         c = fn(m.v[i], m.c[i])
         if c: m.c[i] = c
 
-CORAL, CORAL2, PALE, TEAL, TEAL2, VIO, SAND, SPOT, PUP, EYE = '#ff7d6b', '#ffa592', '#ffd9c4', '#1f9e9a', '#5fd8cc', '#4b2f7a', '#f0d9ae', '#7dfff0', '#160d26', '#fff4d6'
+PEARL, CORAL, CORAL2, PALE, TEAL, TEAL2, VIO, SAND, SPOT, PUP, EYE = '#ffe2da', '#ff7d6b', '#ffa592', '#ffd9c4', '#1f9e9a', '#5fd8cc', '#4b2f7a', '#f0d9ae', '#7dfff0', '#160d26', '#fff4d6'
 m = Lean('lantern', 'Lantern', height=2.6, side='brine', about='A motherly jellyfish. Heals whoever is in her light, finds what hides, and carries four in her arms.')
 PR = [(1.10, 1.46), (1.13, 1.60), (1.04, 1.90), (.80, 2.24), (.46, 2.46), (.16, 2.54)]
 def topz(r):
@@ -82,8 +82,8 @@ m.bone('halo', (0, 0, .10), (0, 0, .3), 'root', hidden=True)
 def rimw(n):
     for i in range(n, len(m.v)):
         x = 1 - ramp(m.v[i].z, 1.44, 1.86); m.w[i] = {'bell': 1 - x + 1e-6, 'rim': x + 1e-6}
-n = len(m.v); m.lathe('bell', (0, 0, 0), PR, CORAL, seg=16); rimw(n)
-paint(m, n, lambda v, c: tuple(lerp(a, b, ramp(v.z, 1.6, 2.5)) * lerp(.85, 1.0, ramp(v.z, 1.45, 2.3)) for a, b in zip(rgb(CORAL), rgb('#ff9a86'))))
+n = len(m.v); m.lathe('bell', (0, 0, 0), PR, PEARL, seg=16); rimw(n)
+paint(m, n, lambda v, c: tuple(lerp(a, b, ramp(v.z, 1.5, 2.15)) * lerp(.85, 1.0, ramp(v.z, 1.45, 2.3)) for a, b in zip(rgb('#f58fa0'), rgb(PEARL))))
 V = []; W = []; q = 16
 for i in range(q):       # the skirt: scallops in the player's colour
     a = 360 * i / q; V += [polar(a, 1.13, 1.66), polar(a, 1.23, 1.50), polar(a, 1.36 if i % 2 else 1.26, 1.26 if i % 2 else 1.43)]; W += [{'rim': .5, 'bell': .5}, {'rim': 1}, {'rim': 1}]
@@ -94,7 +94,7 @@ for c in (0, 90, 180, 270):
     P = []
     for e in (-150, -90, -30, 30, 90, 150):
         x = .50 - .25 * cos(math.radians(e)); y = .25 * sin(math.radians(e)); r = math.hypot(x, y); p = polar(c + math.degrees(math.atan2(y, x)), r, 0); P.append((p.x, p.y, topz(r) + .035))
-    m.tube(P, .04, SPOT, 'shine', seg=4, glow=2)
+    m.tube(P, .062, '#3fe0d6', 'shine', seg=4, glow=2)
 for i in range(12):
     if i in (0, 1, 11): continue
     p = polar(30 * i, 1.05, 1.86); m.ball('shine', p, .08, SPOT, seg=4, rings=2, glow=2)
@@ -102,14 +102,14 @@ for i in range(12):
 m.ball('eye_l', (.38, -.88, 1.93), .27, EYE, seg=8, rings=5, mirror=True, shade=.05)
 m.ball('eye_l', (.385, -1.07, 2.01), (.13, .085, .14), PUP, seg=6, rings=3, mirror=True)
 m.ball('eye_l', (.425, -1.12, 2.10), .046, '#ffffff', seg=4, rings=2, mirror=True)
-m.lathe('lid_l', (.38, -.88, 1.93), [(.32, .08), (.21, .295)], '#ec6a5c', seg=8, rot=rx(52) * ry(12), mirror=True)
+m.lathe('lid_l', (.38, -.88, 1.93), [(.32, .08), (.21, .295)], '#e0788c', seg=8, rot=rx(52) * ry(12), mirror=True)
 m.tube([(-.13, -1.13, 1.70), (-.07, -1.165, 1.645), (.07, -1.165, 1.645), (.13, -1.13, 1.70)], [.02, .034, .034, .02], '#8a2f4a', 'bell', seg=4)
 # ---- the lamp below and the arms
 m.tube([(0, 0, 1.45), (0, 0, 1.12)], [.12, .10], VIO, 'core', seg=5)
 m.lathe('core', (0, 0, .94), [(.08, -.28), (.27, -.12), (.31, .05), (.14, .22)], SPOT, seg=8, glow=3)
 for s, k in (('_l', 1), ('_r', -1)):
     for i, a in ANG.items():
-        m.limb([polar(a * k, r, z) for r, z in A], [.16, .18, .175, .165, .155, .145, .125, .10, .05], [f'arm{i}{c}{s}' for c in 'abcd'], [2, 4, 6], [VIO, TEAL, TEAL, TEAL2, SAND], seg=5, under=(5, SAND), dark=.8)
+        m.limb([polar(a * k, r, z) for r, z in A], [.16, .18, .175, .165, .155, .145, .125, .10, .05], [f'arm{i}{c}{s}' for c in 'abcd'], [2, 4, 6], [VIO, '#7a4fb4', '#c77fd0', '#ffa9c0', PEARL], seg=5, under=(5, PEARL), dark=.8)
 m.tube([(1.0 * cos(2 * pi * i / 15), 1.0 * sin(2 * pi * i / 15), .08) for i in range(16)], .05, SPOT, 'halo', seg=3, glow=2.5)
 
 # ---- motion
@@ -118,7 +118,7 @@ def arms(fn):
     """fn(number, part 0..3) -> degrees outwards for each bone of each arm."""
     return {f'{n}{"abcd"[j]}{s}': out(a, fn(i, j)) for i, (n, s, a) in enumerate(ARMS) for j in range(4)}
 def pulse(k): return {'rim': size(1 - .20 * k, 1 - .20 * k, 1 + .22 * k), 'bell': size(1 - .05 * k, 1 - .05 * k, 1 + .07 * k)}
-def lids(k): return {'lid_l': rx(-98 * k), 'lid_r': rx(-98 * k)}
+def lids(k): e = size(1 - .16 * ramp(k, .5, 1)); return {'lid_l': rx(-98 * k), 'lid_r': rx(-98 * k), 'eye_l': e, 'eye_r': e}
 def idle(t):
     k = track(t, (0, 0), (.22, 1), (.62, -.25), (1, 0)); bl = bump(t, .66, .72, .80)
     return merge({'hub': move(0, 0, .07 * track(t, (0, 0), (.32, 1), (1, 0))) * ry(2 * wave(t))}, pulse(k), lids(.20 + .8 * bl), {'core': size(1 + .12 * wave(t, .1)) * ry(5 * wave(t, -.1))}, arms(lambda i, j: 5 * wave(t, .1 * i - .13 * j) + (3 if j == 0 else 0) * k))

@@ -83,8 +83,10 @@ pub fn follow(
 
         // ---- Whether anybody sees it
         let tall = f.tall * f.size;
-        let in_view = lens.sees(f.at + Vec3::Y * tall * 0.5, (f.wide * f.size).max(tall * 0.6) + 0.5);
-        f.away = if f.shown && in_view { 0.0 } else { f.away + real };
+        let (middle, reach) = (f.at + Vec3::Y * tall * 0.5, (f.wide * f.size).max(tall * 0.6));
+        let in_view = lens.sees(middle, reach + 0.5);
+        // A little further out than where `census` brings them in.
+        f.away = if f.shown && lens.sees(middle, reach + 3.5) { 0.0 } else { f.away + real };
         if f.away > AWAY {
             f.over = true;
         }
@@ -102,7 +104,7 @@ pub fn follow(
         if f.shown
             && let Ok(mut holder) = holders.get_mut(actor.holder)
         {
-            let mut scale = Vec3::splat(f.size);
+            let mut scale = Vec3::new(f.size * f.swell, f.size * (2.0 - f.swell), f.size * f.swell);
             if f.plain {
                 scale *= Vec3::new(f.wide * 2.0, f.tall, f.wide * 2.0);
             }
@@ -146,6 +148,7 @@ fn unit(game: &Game, u: &Unit, f: &mut Figure, actor: &mut Actor, model: &crate:
     let beat = now * 0.09 + (actor.seed % 7) as f32;
     let hop = match u.go {
         _ if f.flies => 0.14 * beat.sin(),
+        _ if u.vit.melt.is_some() => 0.45,
         // A leap is high in the middle; whoever is dragged stays on the ground.
         Go::Flung(..) if u.brine.leaping.is_some() => 1.7,
         _ => 0.0,
@@ -155,6 +158,14 @@ fn unit(game: &Game, u: &Unit, f: &mut Figure, actor: &mut Actor, model: &crate:
     // ---- How large
     let size = if kind.people == sg_view::c::People::Brine && !f.building { AGES[usize::from(u.age.min(2))] } else { 1.0 };
     f.size += (size - f.size) * if f.fresh { 1.0 } else { toward(2.5, dt) };
+
+    f.swell = if u.brine.moult.is_some() {
+        1.0 + 0.07 * (now * 0.55).sin()
+    } else if u.vit.melt.is_some() {
+        0.94 + 0.05 * (now * 1.3).sin()
+    } else {
+        1.0
+    };
 
     // ---- Which way. Buildings stand square, wherever they came from.
     let stands = f.building && !u.rig.packed;
@@ -199,6 +210,7 @@ fn unit(game: &Game, u: &Unit, f: &mut Figure, actor: &mut Actor, model: &crate:
     // ---- What it looks like. A false image is one only for those who made it.
     let friend = game.all_seeing || sim.players.get(usize::from(u.player.0)).is_some_and(|p| p.team == game.mine().team);
     actor.coat = match () {
+        _ if u.vit.melt.is_some() => Coat::Hot,
         _ if u.image_until.is_some() && friend => Coat::Image,
         _ if u.hidden => Coat::Faint,
         _ => Coat::Own(if f.building { 0 } else { u.age.min(2) }),
@@ -217,7 +229,7 @@ fn wreck(game: &Game, w: &Wreck, f: &mut Figure, actor: &mut Actor, now: f32, dt
     if f.fresh {
         f.yaw = if f.building { 0.0 } else { yaw(w.face) };
     }
-    f.pace = 0.0;
+    (f.pace, f.swell) = (0.0, 1.0);
     f.hop *= 1.0 - toward(9.0, dt);
     // Somebody is starting it again: it coughs.
     f.lean = if w.by.is_some() && w.started > 0 { Vec2::new((now * 1.9).sin() * 0.03, (now * 2.7).sin() * 0.02) } else { Vec2::ZERO };
@@ -228,6 +240,7 @@ fn wreck(game: &Game, w: &Wreck, f: &mut Figure, actor: &mut Actor, now: f32, dt
 /// The last clip, then down into the ground.
 fn fallen(f: &mut Figure, actor: &mut Actor, dt: f32) {
     let before = f.fallen;
+    f.swell = 1.0;
     f.fallen += dt;
     f.lit = false;
     f.lean *= 1.0 - toward(5.0, dt);
@@ -236,7 +249,7 @@ fn fallen(f: &mut Figure, actor: &mut Actor, dt: f32) {
     }
     let sunk = |t: f32| ((t - LIES) / SINKS).clamp(0.0, 1.0).powi(2) * (f.tall * f.size * 0.5 + 0.4);
     f.at.y -= if f.flies { sunk(f.fallen) } else { sunk(f.fallen) - sunk(before) };
-    if matches!(actor.coat, Coat::Faint) {
+    if matches!(actor.coat, Coat::Faint | Coat::Hot) {
         actor.coat = Coat::Own(0);
     }
     actor.want = Want::at(Clip::Death, 0, f.fallen);

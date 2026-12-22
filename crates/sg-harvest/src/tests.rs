@@ -6,7 +6,12 @@ struct Lab {
     w: World,
     rules: Rules,
     out: Vec<Event>,
+    /// Who set off when.
+    off: Vec<(UnitId, Go, u32)>,
 }
+/// Turning, starting and giving way take so many ticks of each walk: measured with `sg-walk` on the three maps, 16 Mules at one Yard.
+const LOSS: u32 = 9;
+
 impl Lab {
     /// A main building in the middle, eight crystals in a bow to the west of it, a vent in the north, as in `sg-maps`.
     fn new(people: People) -> Lab {
@@ -22,7 +27,7 @@ impl Lab {
             w.fields.add(f);
         }
         w.fields.add(Field { good: Good::Glow, at: Tile::new(23, 17), left: 5000, full: 5000, used_by: None });
-        let mut lab = Lab { w, rules, out: Vec::new() };
+        let mut lab = Lab { w, rules, out: Vec::new(), off: Vec::new() };
         let main = lab.rules.main_of(people);
         lab.put(main, middle_of(Tile::new(24, 24), (4, 4)));
         lab
@@ -65,10 +70,16 @@ impl Lab {
                 }
                 _ => continue,
             };
+            let (go, now) = (u.go, self.w.tick);
+            if !self.off.iter().any(|o| o.0 == id && o.1 == go) {
+                self.off.retain(|o| o.0 != id);
+                self.off.push((id, go, now));
+            }
+            let waits = near > 0 && self.off.iter().any(|o| o.0 == id && now < o.2 + LOSS);
             let pace = self.rules.kind(u.kind).speed;
             let u = self.w.units.get_mut(id).unwrap();
             u.walk.there = near <= 0;
-            if near > 0 {
+            if near > 0 && !waits {
                 u.at = u.at.toward(to, pace.min(near));
             }
         }
@@ -178,6 +189,44 @@ fn workers_spread_over_the_crystals() {
     }
 }
 #[test]
+fn mules_follow_their_yard() {
+    let mut lab = Lab::new(People::Rig);
+    let (id, f) = (lab.worker(), lab.salt(0));
+    let new = lab.w.fields.add(Field { good: Good::Salt, at: Tile::new(44, 40), left: 500, full: 500, used_by: None });
+    lab.order(id, Order::Harvest(f));
+    lab.run(12);
+    let yard = lab.w.units.ids()[0];
+    let u = lab.w.units.get_mut(yard).unwrap();
+    u.at = middle_of(Tile::new(38, 40), (4, 4));
+    u.was = u.at;
+    lab.run(30);
+    assert_eq!(lab.w.units.get(id).unwrap().order(), Some(&Order::Harvest(new)));
+}
+#[test]
+fn a_mule_in_a_pump_can_be_called_out_and_survives_its_end() {
+    for call in [true, false] {
+        let mut lab = Lab::new(People::Rig);
+        let (pump, vent) = lab.on_vent("gluepump");
+        let id = lab.worker();
+        lab.order(id, Order::Harvest(vent));
+        while lab.w.units.get(id).unwrap().inside.is_none() {
+            lab.tick();
+        }
+        assert_eq!(lab.w.units.get(id).unwrap().inside, Some(pump));
+        if call {
+            lab.order(id, Order::Hold);
+        } else {
+            lab.w.units.get_mut(pump).unwrap().gone = Some(Gone::Killed(PlayerId(1)));
+        }
+        lab.run(1);
+        let u = lab.w.units.get(id).unwrap();
+        assert!(u.inside.is_none() && lab.w.map.walkable(u.at.tile()));
+        // Without a pump it takes salt.
+        lab.run(15);
+        assert_eq!(lab.w.player(ME).salt > 0, !call);
+    }
+}
+#[test]
 fn a_reef_becomes_a_siphon_again() {
     let mut lab = Lab::new(People::Brine);
     let ids = [lab.worker(), lab.worker()];
@@ -187,11 +236,17 @@ fn a_reef_becomes_a_siphon_again() {
     }
     lab.run(20);
     assert_eq!((lab.count("reef"), lab.count("siphon")), (2, 0));
+    // Torn down by its player: `base` says no more than this.
+    let reef = lab.w.units.iter().find(|(_, u)| u.kind == lab.rules.named("reef")).unwrap().0;
+    lab.w.units.get_mut(reef).unwrap().gone = Some(Gone::Used);
+    lab.run(2);
+    assert_eq!((lab.count("reef"), lab.count("siphon")), (1, 1));
     lab.w.fields.get_mut(f).unwrap().left = 8;
-    // Its player tears down the other one.
-    lab.run(8);
-    assert_eq!(lab.count("siphon") + lab.count("reef"), 2);
-    assert!(lab.w.fields.get(f).is_none() && lab.count("siphon") >= 1);
+    lab.run(6);
+    // Two Siphons now; one goes on to the next crystal, one stays to build.
+    assert!(lab.w.fields.get(f).is_none());
+    lab.run(10);
+    assert_eq!((lab.count("reef"), lab.count("siphon")), (1, 1));
 }
 #[test]
 fn a_gleaner_needs_a_mirror() {

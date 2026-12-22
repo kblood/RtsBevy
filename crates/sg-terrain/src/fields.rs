@@ -132,7 +132,10 @@ fn vent() -> (Shape, Shape) {
         rock.lathe(at, &[(0.42 * big, -0.1), (0.30 * big, 0.35 * big), (0.20 * big, 0.80 * big), (0.12 * big, 0.76 * big)], 7, &stone);
         light.plate(at + Vec3::Y * 0.765 * big, 0.125 * big, 6, ink(0xE6FFB0), ink(GLOW));
     }
-    rock.bend(|p| p + Vec3::new(hash((p.z * 20.0) as i32, 1, (p.y * 20.0) as i32) - 0.5, 0.0, hash((p.x * 20.0) as i32, 2, (p.y * 20.0) as i32) - 0.5) * 0.14);
+    rock.bend(|p| {
+        p + Vec3::new(hash((p.z * 20.0) as i32, 1, (p.y * 20.0) as i32) - 0.5, 0.0, hash((p.x * 20.0) as i32, 2, (p.y * 20.0) as i32) - 0.5)
+            * 0.14
+    });
     rock.grain(7, 0.1);
     light.plate(Vec3::Y * 0.42, 0.42, 9, ink(0xF2FFD0), ink(GLOW));
     // Cracks in the ground.
@@ -159,11 +162,6 @@ pub fn tend(
     mut puffs: Query<&mut Puff>,
 ) {
     let fields = &mut *fields;
-    let clear = |commands: &mut Commands, s: &Shown| {
-        for e in [Some(s.body), s.cracks].into_iter().flatten().chain(s.puffs.iter().copied()) {
-            commands.entity(e).despawn();
-        }
-    };
     if fields.round != Some(game.round) {
         for (_, s) in fields.rows.drain() {
             clear(&mut commands, &s);
@@ -228,6 +226,11 @@ pub fn tend(
         }
     }
 }
+fn clear(commands: &mut Commands, s: &Shown) {
+    for e in [Some(s.body), s.cracks].into_iter().flatten().chain(s.puffs.iter().copied()) {
+        commands.entity(e).despawn();
+    }
+}
 /// Within one of its shapes it still sinks a little with each load.
 fn salt_scale(id: FieldId, left: f32, size: usize) -> Vec3 {
     let (low, high) = [(0.62, 1.0), (0.27, 0.62), (0.0, 0.27)][size.min(2)];
@@ -236,7 +239,16 @@ fn salt_scale(id: FieldId, left: f32, size: usize) -> Vec3 {
 }
 
 /// Puts a field on the screen for the first time.
-fn raise(commands: &mut Commands, game: &Game, stuff: &Stuff, paints: &Paints, forms: &Forms, id: FieldId, field: &Field, share: f32) -> Shown {
+fn raise(
+    commands: &mut Commands,
+    game: &Game,
+    stuff: &Stuff,
+    paints: &Paints,
+    forms: &Forms,
+    id: FieldId,
+    field: &Field,
+    share: f32,
+) -> Shown {
     let mut at = sg_view::place(field.middle());
     at.y = sg_view::height(game.map(), field.middle());
     let turn = Quat::from_rotation_y(hash(id.0 as i32, 95, 0) * TAU);
@@ -279,12 +291,21 @@ fn raise(commands: &mut Commands, game: &Game, stuff: &Stuff, paints: &Paints, f
     s.puffs = (0..PUFFS)
         .map(|nr| {
             let puff = Puff { home: at + Vec3::Y * 0.5, nr: nr + id.0 * PUFFS, on: false };
-            commands.spawn((puff, Mesh3d(forms.puff.clone()), MeshMaterial3d(stuff.puff.clone()), light, Visibility::Hidden, NotShadowCaster)).id()
+            commands
+                .spawn((puff, Mesh3d(forms.puff.clone()), MeshMaterial3d(stuff.puff.clone()), light, Visibility::Hidden, NotShadowCaster))
+                .id()
         })
         .collect();
     s
 }
-fn tend_vent(commands: &mut Commands, stuff: &Stuff, s: &mut Shown, now: u8, bodies: &mut Query<&mut Transform>, puffs: &mut Query<&mut Puff>) {
+fn tend_vent(
+    commands: &mut Commands,
+    stuff: &Stuff,
+    s: &mut Shown,
+    now: u8,
+    bodies: &mut Query<&mut Transform>,
+    puffs: &mut Query<&mut Puff>,
+) {
     let on = now == 2 && !s.used && s.goal > 0.0;
     // `size` remembers whether it was on: 1 and 2, 0 for not yet drawn.
     let was = std::mem::replace(&mut s.size, 1 + usize::from(on));

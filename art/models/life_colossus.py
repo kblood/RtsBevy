@@ -44,5 +44,5 @@ for x, y, r, a in ((-1.2, .9, .9, 25), (.9, -1.5, .8, -30), (-.7, -1.6, .6, 50),
     m.spike('root', (x, y, -.5), (x + sin(math.radians(a)) * r, y - .2, .3 + r), .3, GLASS2 if a > 0 else GLASS, seg=4)
 for x, y, r in ((0, .2, 1.7), (-2.1, -1.2, .85), (2.0, -.2, .9)):
     m.ball('root', (x, y, -.7), (r, r * .95, .85), '#b3a48c', seg=7, rings=4, jitter=.18, color2='#e4d8c0')
-m.clip('idle', 1.0, lambda t: {})
+m.clip('idle', 2.0, lambda t: {'root': size(1 + .001 * wave(t))})     # a file needs one clip that moves something
 m.done()

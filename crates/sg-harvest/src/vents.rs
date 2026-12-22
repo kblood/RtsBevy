@@ -4,7 +4,7 @@ use crate::{board::Board, *};
 
 /// What comes at once, and how often.
 const PUFF: i32 = 4;
-const BLOOM: u32 = 65;
+const BLOOM: u32 = 72;
 const STILL: u32 = 104;
 
 /// `Field::used_by`: pump, Bloom or Still on a vent (sites, too), the first Reef on a crystal.

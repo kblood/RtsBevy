@@ -6,7 +6,7 @@
  "about": "Cut by a sea that once stood higher.",
  "clips": {
   "idle": {
-   "seconds": 1.0,
+   "seconds": 2.0,
    "loop": true
   }
  },

@@ -135,7 +135,8 @@ def build(t):
     return merge(idle(0), g)
 def death(t):
     a, b = clamp(t / .55) ** 2, ramp(t, .30, .85); jolt = .5 * sin(40 * t) * (1 - t)
-    g = {'w0': ry(-13 * b + 2 * jolt) * rx(5 * b) * size(1 + .06 * b, None, 1 - .36 * b) * move(0, 0, -.55 * b), 'w1': ry(-26 * b) * move(-.45 * b, -.1 * b, -.60 * b), 'w2': ry(-62 * ramp(t, .2, .8)) * move(-.55 * b, -.2 * b, -.35 * b), 'lip': size(1 + .12 * b, 1, 1 - .25 * b), 'eyes': size(1 - ramp(t, .05, .18)), 'ground': size(1, None, 1 - .3 * b)}
+    g = {'w0': ry(-10 * b + 2 * jolt) * rx(4 * b) * size(1 + .10 * b, None, 1 - .66 * b) * move(0, 0, -.30 * b), 'w1': ry(-34 * b) * rz(30 * b) * move(-.85 * b, -.95 * b, -.55 * b) * size(1, None, 1 + .9 * b)      # the top breaks off and rolls to the front
+         , 'w2': ry(-62 * ramp(t, .2, .8)) * move(-.55 * b, -.2 * b, -.35 * b), 'lip': size(1 + .12 * b, 1, 1 - .25 * b), 'eyes': size(1 - ramp(t, .05, .18)), 'ground': size(1, None, 1 - .3 * b)}
     for q, k in (('l', 1), ('r', -1)): d = ramp(t, .15, .6); g['stalk_' + q] = ry((-74 if k > 0 else -78) * d) * rx(-14 * d); g['bulb_' + q] = size(1 - .6 * d)
     return merge(idle(0), g)
 m.clip('idle', 5.0, idle); m.clip('work', 3.0, work); m.clip('build', 3.0, build); m.clip('death', 1.5, death)

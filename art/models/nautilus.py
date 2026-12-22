@@ -72,10 +72,10 @@ def crest(a0, a1, n, h, wd):
 crest(.14, .74, 8, .20, .34)
 # ---- head: a hood like a visor, big sleepy eyes, a beard of short feelers
 m.ball('body', (0, -.50, 1.02), (.56, .52, .46), VIOLET, seg=9, rings=5, color2=VIOLET2)
-m.tube([(0, -.24, 1.54), (0, -.62, 1.56), (0, -.98, 1.36), (0, -1.12, 1.20)], [(.42, .12), (.56, .15), (.44, .12), (.20, .05)], CORAL, 'hood', seg=8, color2=CORAL2)
+m.tube([(0, -.24, 1.54), (0, -.62, 1.56), (0, -.98, 1.36), (0, -1.12, 1.20)], [(.42, .12), (.56, .15), (.44, .12), (.20, .05)], VIOLET2, 'hood', seg=8, color2='#a27be0')
 for x, y, z in ((.24, -.62, 1.70), (-.10, -.44, 1.72), (-.28, -.82, 1.58)): m.ball('hood', (x, y, z), (.07, .07, .035), SPOT, seg=5, rings=3, glow=1.6)
 m.ball('eye_l', (.54, -.74, 1.16), (.21, .23, .23), '#fff0c8', seg=8, rings=5, mirror=True); m.ball('eye_l', (.66, -.89, 1.17), (.10, .10, .135), DARK, seg=6, rings=3, mirror=True)
-m.ball('eye_l', (.68, -.97, 1.25), .04, SPOT, seg=4, rings=2, glow=3, mirror=True); m.ball('lid_l', (.54, -.74, 1.16), (.29, .31, .28), VIOLET2, seg=7, rings=4, mirror=True)
+m.ball('eye_l', (.68, -.97, 1.25), .04, SPOT, seg=4, rings=2, glow=3, mirror=True); m.ball('lid_l', (.54, -.74, 1.16), (.335, .36, .32), '#6a48a8', seg=7, rings=4, mirror=True)
 for i, (fx, fy, hx, hy) in enumerate(FEET):
     h, f = m.bones[f'leg{i}_l'][0], m.bones[f'shin{i}_l'][1]; k = m.bones[f'leg{i}_l'][1]; d = Vector((fx, fy, 0)).normalized()
     m.tube([h - d * .1, h.lerp(k, .55) + Vector((0, 0, .06)), k, f + Vector((0, 0, .03)), f + d * .26 + Vector((0, 0, .03)), f + d * .40 + Vector((0, 0, .18)), f + d * .27 + Vector((0, 0, .32))], [.21, .20, .165, .115, .085, .06, .015],
@@ -87,7 +87,7 @@ for i, (fx, fy, hx, hy) in enumerate(FEET):
 # the sling and its pearl
 m.tube([A[0] + Vector((0, .15, 0)), A[0], A[1], A[2], A[3], A[4]], [.17, .17, .15, .125, .10, .10], TEAL, ['arm0', 'arm1', 'arm2', 'arm3'], seg=6, color2=TEAL2, blendness=1.0)
 m.lathe('arm3', PB + Vector((0, 0, -.30)), [(.08, 0), (.25, .08), (.30, .20)], CORAL, seg=7, color2=CORAL2)
-m.ball('pearl', PB, .25, '#e8fffb', seg=7, rings=5, glow=1.8)
+m.ball('pearl', PB, .31, '#e8fffb', seg=7, rings=5, glow=1.8)
 
 # ---- poses
 def blend(a, b, k):      # a hidden bone that a pose does not name stays hidden
@@ -113,15 +113,16 @@ def walk(t):
 I0 = idle(0)
 def attack(t):          # leans back, arm reaches down in front of the mouth, whips up and over; a new pearl grows
     w, s = track(t, (0, 0), (.36, 1), (.50, 0), (1, 0)), track(t, (0, 0), (.36, 0), (.50, 1), (.64, .8), (1, 0))
-    p = body(y=.16 * w - .20 * s, z=-.12 * w + .04 * s, pitch=13 * w - 10 * s, lag=7 * w - 10 * s); m.plant(p, LEGS)
-    sling(p, 2 * w - 18 * s, 14 * w - 34 * s, 26 * w - 44 * s, 30 * w - 40 * s); g = 0 if .435 < t < .66 else ramp(t, .66, .92) * (1 + .15 * bump(t, .84, .9, .98)) if t >= .66 else 1 + .15 * bump(t, .1, .3, .45)
+    p = body(y=.24 * w - .30 * s, z=-.14 * w + .04 * s, pitch=19 * w - 15 * s, lag=9 * w - 14 * s); m.plant(p, LEGS)
+    sling(p, 2 * w - 18 * s, 14 * w - 34 * s, 26 * w - 44 * s, 30 * w - 40 * s); g = 0 if .435 < t < .66 else ramp(t, .66, .92) * (1 + .15 * bump(t, .84, .9, .98)) if t >= .66 else 1 + .45 * bump(t, .05, .34, .50)
     p['pearl'] = size(g); p['hood'] = rx(12 * w - 6 * s); p.update(lids(.98 * bump(t, .42, .52, .7))); e = 1 - ramp(t, 0, .12) + ramp(t, .88, 1); return blend(p, I0, clamp(e))
 def death(t):           # the arms give way, the shell topples on its side and rocks
     a, b = ramp(t, 0, .35), ramp(t, .22, .68); k = b + .07 * bump(t, .66, .78, .92)
-    p = body(x=-.10 * b, z=-.42 * a + .14 * b, roll=0); p['body'] = p['body'] * ry(-66 * k)
+    p = body(x=.25 * b, z=-.30 * a - .22 * b, roll=0); p['body'] = p['body'] * ry(16 * k)
+    p['shell'] = move(-1.05 * b, .42 * b, .28 * b + .25 * bump(t, .2, .36, .55)) * rz(-35 * b) * ry(-112 * k)
     for i, (g) in enumerate(LEGS):
-        h = m.bones[g['l']][1]; s = 1 if h.x > 0 else -1; q = Vector((h.x * (1.12 if s > 0 else 1.15) - .15 * b, h.y * 1.15, .05 + (.10 * b if s > 0 else 0))); m.reach(p, g['u'], g['l'], h.lerp(q, b), (g['bend'][0], g['bend'][1], lerp(1.6, .3, b)), last=g['f'])
-    sling(p, -30 * b, -40 * b, -45 * b, -30 * b); p['pearl'] = size(1 - ramp(t, .3, .6)); p['hood'] = rx(-14 * b); p.update(lids(ramp(t, .45, .7))); return blend(I0, p, ramp(t, 0, .12))
+        h = m.bones[g['l']][1]; s = 1 if h.x > 0 else -1; f = (1.2, .8, 1.15, .75, .85, 1.2, .8, 1.1)[LEGS.index(g)]; q = Vector((h.x * f * .72 + .55, h.y * f * .8 - .45, .05))      # all swept to one side, as the tide leaves them; m.reach(p, g['u'], g['l'], h.lerp(q, b), (g['bend'][0], g['bend'][1], lerp(1.6, .3, b)), last=g['f'])
+    sling(p, -30 * b, -40 * b, -45 * b, -30 * b); p['pearl'] = size(1 - ramp(t, .3, .6)); p['arm0'] = rz(38 * b) * p['arm0']; p['hood'] = rx(-14 * b); p.update(lids(ramp(t, .45, .7))); return blend(I0, p, ramp(t, 0, .12))
 def spawn(t):           # the shell rolls in like a coin, then the arms unfold
     r = 1 - ramp(t, 0, .5); g = track(t, (0, .05), (.4, 1), (1, 1)); u = ramp(t, .42, .85); p = body(z=-.45 * (1 - u) + .06 * bump(t, .6, .8, 1), pitch=0)
     p['root'] = size(g); p['shell'] = rx(-330 * r) if r > 0 else rx(6 * bump(t, .5, .65, .85))

@@ -191,6 +191,26 @@ fn a_yard_drives_and_stands_again() {
 }
 
 #[test]
+fn a_pump_goes_to_another_vent_and_its_mules_go_along() {
+    let mut y = Yard::new();
+    let vent = |x| Field { good: Good::Glow, at: Tile::new(x, 10), left: 500, full: 500, used_by: None };
+    let (old, new) = (y.w.fields.add(vent(10)), y.w.fields.add(vent(16)));
+    let (pump, kind) = (y.put("gluepump", 0, 10, 10), y.r.named("gluepump"));
+    y.r.kinds[usize::from(kind.0)].speed = speed(150);
+    y.w.fields.get_mut(old).unwrap().used_by = Some(pump);
+    let mule = y.put("mule", 0, 12, 12);
+    let u = y.w.units.get_mut(mule).unwrap();
+    (u.inside, u.orders) = (Some(pump), vec![Order::Harvest(old)]);
+    y.order(pump, Order::Build(kind, Tile::new(16, 10)));
+    y.run(2);
+    assert!(y.u(mule).inside.is_none() && y.u(mule).orders == [Order::Follow(pump)]);
+    y.run(300);
+    assert_eq!(y.w.fields.get(old).unwrap().used_by, None);
+    assert_eq!(y.w.fields.get(new).unwrap().used_by, Some(pump));
+    assert_eq!(y.u(mule).orders, [Order::Harvest(new)]);
+}
+
+#[test]
 fn an_idle_torcher_mends_and_walks_back() {
     let mut y = Yard::new();
     let torcher = y.put("torcher", 0, 10, 10);

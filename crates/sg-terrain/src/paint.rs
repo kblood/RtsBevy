@@ -56,7 +56,8 @@ pub fn mix_paints(
 ) {
     let sand = images.add(picture(grain::sand_skin));
     let waves = images.add(picture(grain::water_skin));
-    let foam = StandardMaterial { alpha_mode: AlphaMode::Blend, perceptual_roughness: 0.95, reflectance: 0.1, depth_bias: 2.0, ..default() };
+    let foam =
+        StandardMaterial { alpha_mode: AlphaMode::Blend, perceptual_roughness: 0.95, reflectance: 0.1, depth_bias: 2.0, ..default() };
     let salt = StandardMaterial { perceptual_roughness: 0.22, reflectance: 0.6, ..default() };
     let stone = StandardMaterial { perceptual_roughness: 0.9, reflectance: 0.2, ..default() };
     let dim = |m: &StandardMaterial| StandardMaterial { base_color: Color::linear_rgb(0.36, 0.40, 0.54), reflectance: 0.1, ..m.clone() };
@@ -96,10 +97,7 @@ pub fn mix_paints(
             depth_bias: 3.0,
             ..default()
         }),
-        salt: [
-            materials.add(dim(&salt)),
-            materials.add(StandardMaterial { emissive: LinearRgba::rgb(0.09, 0.05, 0.065), ..salt }),
-        ],
+        salt: [materials.add(dim(&salt)), materials.add(StandardMaterial { emissive: LinearRgba::rgb(0.09, 0.05, 0.065), ..salt })],
         stone: [materials.add(dim(&stone)), materials.add(stone)],
         puff: paints.ghost.clone(),
     });
@@ -142,7 +140,8 @@ pub fn flow(
         m.base_color = mood.sea;
     }
     if let Some(mut m) = materials.get_mut(&stuff.glint) {
-        let turn = Affine2::from_angle_translation((t * 0.07).sin() * 0.25, Vec2::new((t * 0.13 * calm).cos(), (t * 0.17 * calm).sin()) * 0.45);
+        let turn =
+            Affine2::from_angle_translation((t * 0.07).sin() * 0.25, Vec2::new((t * 0.13 * calm).cos(), (t * 0.17 * calm).sin()) * 0.45);
         m.uv_transform = turn;
         m.base_color = mood.glint;
     }

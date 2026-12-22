@@ -105,6 +105,12 @@ fn folded(w: &mut World, rules: &Rules, id: UnitId) {
     if closing && let Some(size) = k.size {
         w.block(at, size, false);
     }
+    // Its Mules have come along and go on.
+    if !closing && let Some(vent) = w.fields.iter().find(|(_, f)| f.used_by == Some(id)).map(|r| r.0) {
+        for (_, x) in w.units.iter_mut().filter(|(_, x)| x.orders == [Order::Follow(id)] && rules.kind(x.kind).worker) {
+            x.orders = vec![Order::Harvest(vent)];
+        }
+    }
 }
 
 fn follow_order(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) {
@@ -121,7 +127,7 @@ fn follow_order(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) 
             (false, _) => fold(w, id, out),
             (true, Target::Place(p)) => unfold_at(w, rules, out, id, middle(p)),
             (true, Target::Unit(_)) => finish(w, id, None, out),
-            (true, Target::None) => match place_near(w, rules, player, kind, tile_of_middle(at, size)) {
+            (true, Target::None) => match place_near(w, rules, player, kind, middle(at)) {
                 Some(t) => set_first(w, id, Order::Build(kind, t)),
                 None => finish(w, id, Some(Refusal::Place), out),
             },
@@ -184,8 +190,10 @@ fn fold(w: &mut World, id: UnitId, out: &mut Vec<Event>) {
     u.play_again(Clip::Build, now);
     let (at, radius) = (u.at, u.radius);
     out.push(Event::Packed { unit: id, open: false });
-    for (_, f) in w.fields.iter_mut().filter(|(_, f)| f.used_by == Some(id)) {
+    let mut vents = Vec::new();
+    for (vent, f) in w.fields.iter_mut().filter(|(_, f)| f.used_by == Some(id)) {
         f.used_by = None;
+        vents.push(vent);
     }
     // Whoever is at work inside must get out first.
     let inside: Vec<UnitId> = w.units.iter().filter(|(_, x)| x.inside == Some(id)).map(|r| r.0).collect();
@@ -194,6 +202,13 @@ fn fold(w: &mut World, id: UnitId, out: &mut Vec<Event>) {
         let p = spot(&w.map, at, i, radius + small, Moves::Foot).unwrap_or(at);
         if let Some(x) = w.units.get_mut(one) {
             (x.inside, x.at, x.was) = (None, p, p);
+        }
+    }
+    // The Mules of a pump drive along behind it.
+    for (_, x) in w.units.iter_mut() {
+        if matches!(x.order(), Some(Order::Harvest(f)) if vents.contains(f)) {
+            x.orders = vec![Order::Follow(id)];
+            x.go = Go::Stay;
         }
     }
 }

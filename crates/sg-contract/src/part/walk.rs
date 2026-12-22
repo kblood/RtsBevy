@@ -36,6 +36,8 @@ pub struct WalkPart {
     pub side: i8,
     /// Until then it slips through friends, because it was stuck.
     pub slips: u32,
+    /// Until then even through those who hold a place.
+    pub through: u32,
     /// The goal it reached last, and where it stood then: others with the same goal line up beside it.
     pub place: Option<Pos>,
     pub stood: Pos,

@@ -72,7 +72,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
         let Some(u) = w.units.get(id) else { continue };
         if u.vit.sweep.is_some() {
             if matches!(order, Some(Order::Cast(Ability::Sweep, _))) && !u.has(Affliction::Stunned, now) {
-                sweep_on(w, rules, id, out);
+                sweep_on(w, rules, id);
             } else if let Some(u) = w.units.get_mut(id) {
                 u.vit.sweep = None;
             }
@@ -263,7 +263,7 @@ fn sweep(w: &mut World, rules: &Rules, id: UnitId, to: Pos, out: &mut Vec<Event>
 }
 
 /// The beam has moved on: whoever it touches now and has not yet, burns.
-fn sweep_on(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
+fn sweep_on(w: &mut World, rules: &Rules, id: UnitId) {
     let now = w.tick;
     let Some(u) = w.units.get(id) else { return };
     let Some(s) = u.vit.sweep.clone() else { return };
@@ -293,10 +293,6 @@ fn sweep_on(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     }
     for who in &hits {
         w.asks.hurt.push(Hurt { who: *who, by: player, by_unit: Some(id), damage, pure: false });
-    }
-    // Drawn as single rays, so that pictures need not know how the beam runs.
-    if (now - s.from).is_multiple_of(2) {
-        out.push(Event::Jump { shot: ShotKind::Beam, from: at, to: end });
     }
     let Some(u) = w.units.get_mut(id) else { return };
     (u.face, u.aim, u.go, u.busy_until) = (beam, beam, Go::Stay, now + 1);

@@ -60,7 +60,7 @@ pub fn saltflats() -> (World, Vec<Home>) {
     p.ramp((29, 42), (32, 49), Side::W, 0);
     p.ramp((12, 62), (18, 65), Side::N, 0);
     // Two bases on each flank, and one more in the open in the north and south.
-    p.base((17, 80), 0, Side::Sw, 7);
+    p.base((17, 80), 0, Side::S, 7);
     p.base((17, 17), 0, Side::Nw, 7);
     p.base((66, 13), 0, Side::N, 7);
     // Something to hide behind.

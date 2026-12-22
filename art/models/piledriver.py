@@ -204,10 +204,10 @@ m.attack('set_attack', 'Iron pile', 'projectile', .64, 14.0, '#ffd27a', damage='
 
 def death(t):      # wheels splay, the nail slides out and rings on the ground, the gunner sits down
     k = ramp(t, .18, .55); f = track(t, (0, 0), (.15, .2), (.5, 1), (.58, .86), (.68, 1), (1, 1))
-    p = {'root': rx(track(t, (0, 0), (.13, 5), (.4, 0), (1, 0))), 'hull': move(0, 0, track(t, (0, 0), (.13, .14), (.48, -.26), (.56, -.19), (.64, -.26), (1, -.26))) * ry(7 * f) * rx(-3 * f), 'cab': rx(-6 * f), 'lids': rx(-30 * ramp(t, .4, .75)),
-         'tower': rx(TILT - 26 * f) * rz(17 * k) * move(0, 0, 0), 'pile': move(0, -1.05 * ramp(t, .35, .72), 0) * rx(-9 * f), 'ram': rz(12 * k) * move(0, -.10 * k, .06 * k),
-         'gunner': rx(26 * f) * move(0, 0, -.10 * k), 'ghead': rx(track(t, (0, 0), (.5, 30), (.8, -20), (1, -24))), 'garm_l': rx(track(t, (0, 0), (.3, 150), (.7, 0), (1, -10))), 'garm_r': rx(track(t, (0, 0), (.3, 150), (.7, 0), (1, -10)))}
-    for i, a in enumerate((11, -8, 10)): p[f'ax{i}'] = move(0, 0, .24 * f) * ry(a * f)
+    p = {'root': rx(track(t, (0, 0), (.13, 5), (.4, 0), (1, 0))), 'hull': move(0, 0, track(t, (0, 0), (.13, .14), (.48, -.26), (.56, -.19), (.64, -.26), (1, -.26))) * ry(9 * f) * rx(-3 * f), 'cab': move(-.10 * k, -.38 * k, .02 * k) * rz(-14 * k) * rx(-20 * f), 'lids': rx(-30 * ramp(t, .4, .75)),
+         'tower': rz(74 * k) * rx(TILT - 34 * f), 'pile': move(0, -.95 * ramp(t, .35, .72), 0) * rx(-5 * f), 'ram': move(0, 1.0 * k, .10 * k) * rz(24 * k),
+         'gunner': move(0, .5 * k, .9 * bump(t, .08, .24, .46)) * size(1 - ramp(t, .30, .42)), 'ghead': rx(track(t, (0, 0), (.5, 30), (.8, -20), (1, -24))), 'garm_l': rx(track(t, (0, 0), (.3, 150), (.7, 0), (1, -10))), 'garm_r': rx(track(t, (0, 0), (.3, 150), (.7, 0), (1, -10)))}
+    for i, a in enumerate((11, -8, 10)): p[f'ax{i}'] = move((-.2, 0, .15)[i] * f, (-.15, 0, .25)[i] * f, .24 * f) * rz((-30, 5, 26)[i] * f) * ry(a * f)
     p = finish(p)
     for i, (n, (s, y)) in enumerate(FEET.items()):       # legs flop outwards
         h = m.point(p, 'hull', m.bones['f_' + n][0]); a = ramp(t, .2 + .05 * i, .62 + .04 * i); leg(p, n, (lerp(h.x, 1.92 * s, a), h.y + .15 * a * (1 if i > 1 else -1), lerp(h.z, .14, a * a)))

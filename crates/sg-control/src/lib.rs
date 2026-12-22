@@ -27,7 +27,7 @@ mod tools;
 
 use bevy::{
     ecs::system::SystemParam,
-    input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll},
+    input::mouse::AccumulatedMouseScroll,
     prelude::*,
     window::{CursorIcon, PrimaryWindow, SystemCursorIcon, WindowMode},
 };
@@ -76,7 +76,6 @@ pub(crate) struct Live {
 pub(crate) struct Input<'w> {
     pub keys: Res<'w, ButtonInput<KeyCode>>,
     pub buttons: Res<'w, ButtonInput<MouseButton>>,
-    pub motion: Res<'w, AccumulatedMouseMotion>,
     pub scroll: Res<'w, AccumulatedMouseScroll>,
     pub mouse: Res<'w, Mouse>,
 }

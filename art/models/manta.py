@@ -41,7 +41,7 @@ def loft(rings, colour, weight, **kw):
         for i, j in cells: f.append([vert(i, j), vert(i + 1, j), vert(i + 1, j + 1), vert(i, j + 1)])
         m.raw(v, f, w, c, **kw)
 def paint(i, j):
-    if j >= 4: return SAND
+    if j >= 4: return SAND if i < 6 and i != 4 else CORAL if i == 7 else VIOLET2      # belly up it still is a manta, not a heap of sand
     if i in (4,): return TEAM                             # one broad band across each wing
     if i in (3, 5): return SAND if j < 4 else VIOLET
     if i >= 6: return CORAL if i == 7 else VIOLET2

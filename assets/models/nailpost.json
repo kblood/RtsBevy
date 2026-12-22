@@ -2,7 +2,7 @@
  "id": "nailpost",
  "name": "Nailpost",
  "side": "rig",
- "height": 2.85,
+ "height": 3.15,
  "about": "Gun tower on a cart: two barrels shoot iron nails out of a turning drum.",
  "clips": {
   "idle": {
@@ -45,9 +45,9 @@
    "effect": null,
    "bone": "gun",
    "at": [
-    0,
-    -1.05,
-    1.93
+    0.0,
+    -1.6836000680923462,
+    2.02020001411438
    ],
    "about": "Two iron nails at once."
   }

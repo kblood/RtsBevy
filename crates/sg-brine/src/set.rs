@@ -86,10 +86,11 @@ fn ambush(w: &mut World, rules: &Rules, id: UnitId, out: &mut Vec<Event>) {
     }
     if !u.set {
         let quiet = u.fight.last_blow.max(u.fight.last_hurt) + QUIET < now && u.orders.is_empty() && u.fight.target.is_none();
-        if u.brine.lurks && quiet {
-            if let Some(u) = w.units.get_mut(id) {
-                u.orders.push(Order::Cast(Ability::Set, Target::None));
-            }
+        if u.brine.lurks
+            && quiet
+            && let Some(u) = w.units.get_mut(id)
+        {
+            u.orders.push(Order::Cast(Ability::Set, Target::None));
         }
         return;
     }

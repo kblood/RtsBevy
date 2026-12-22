@@ -159,11 +159,11 @@ def work(t):
         p[n + '_jar'] = Pose(Quaternion(ax, math.radians(-12 * k))) * move(0, 0, .12 * k); p[n + '_run'] = size(.75 + .75 * k, .75 + .75 * k, 1)
     return p
 ORDER = [['bowl0', 'bowl1', 'bowl2'], 'pool', 'yel_leg', ['red_leg', 'blu_leg'], 'halo', 'yel_jar', ['red_jar', 'blu_jar'], ['yel_run', 'red_run', 'blu_run'], 'star']
-FALL = dict(star=(0, .4, 90, 60), halo=(.05, .2, 8, 30), bowl0=(.30, .5, 30, 10), bowl1=(.36, .5, 40, -15), bowl2=(.40, .5, 24, 12))
-for i, n in enumerate(('yel', 'red', 'blu')): FALL[n + '_jar'] = (.06 + .1 * i, -.3 - .3 * i, -40 + 60 * i, 40); FALL[n + '_leg'] = (.18 + .1 * i, .0, -80, 0)
+FALL = dict(star=(0, .4, 90, 60), halo=(.05, .2, 8, 30), bowl0=(.30, .75, 58, 14), bowl1=(.36, 1.0, 74, -25), bowl2=(.40, .9, -38, 20))
+for i, n in enumerate(('yel', 'red', 'blu')): FALL[n + '_jar'] = (.06 + .1 * i, (.55, 1.0, -.9)[i], (70, 100, -60)[i], (50, -70, 40)[i]); FALL[n + '_leg'] = (.18 + .1 * i, (-.1, .1, .2)[i], (-78, 86, 84)[i], (0, 24, -30)[i])
 def death(t):
     p = m.shatter(t, 1.5, idle(0), FALL, {n + '_run': (0, .15) for n in ('yel', 'red', 'blu')}); k = ramp(t, .25, .8)
-    p['pool'] = rz(60 * t) * move(0, 0, -.72 * k) * size(1 + .5 * k, 1 + .5 * k, 1 - .7 * k); return p
+    p['pool'] = rz(60 * t) * move(.05 * k, -.15 * k, -.50 * k) * size(1 - .25 * k, 1 - .3 * k, 1 - .6 * k); return p
 m.clip('idle', 6.0, idle)
 m.clip('work', 3.0, work)
 m.clip('build', 3.0, lambda t: m.assemble(t, idle(0), ORDER, base=('foot',)))

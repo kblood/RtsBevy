@@ -69,6 +69,14 @@ pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
     }
 }
 
+/// What this computer player has set out to do; for the story of a game and for looking for mistakes. `None` for a person.
+pub fn plan_name(w: &World, player: PlayerId) -> Option<&'static str> {
+    let nr = usize::from(player.0);
+    let (p, mind) = (w.players.get(nr)?, w.minds.get(nr)?);
+    let all = plans::of(p.people);
+    p.computer.and(all.get(usize::from(mind.plan) % all.len().max(1))).map(|plan| plan.name)
+}
+
 fn begin(e: &Eyes, mind: &mut Mind) {
     if mind.begun {
         return;

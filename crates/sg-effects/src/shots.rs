@@ -141,19 +141,10 @@ fn leaves(fx: &mut Effects, stage: &Stage, bones: &mut Bones, id: ShotId) {
     let start = hand.filter(|h| Vec2::new(h.x - first.x, h.z - first.z).length() < 6.0).unwrap_or(first + Vec3::Y * (lift + 1.0));
     let scale = look.map_or(1.0, |l| (0.75 + l.tall * 0.12).clamp(0.8, 1.5));
     let ink = look.map_or([1.0, 0.8, 0.5, 1.0], |l| l.ink());
-    fx.flights.insert(id, Flight {
-        shot: s.shot,
-        kind: s.kind,
-        by: s.from_unit,
-        start,
-        first,
-        ink,
-        at: start,
-        go: to - start,
-        age: 0.0,
-        scale,
-        entity: None,
-    });
+    fx.flights.insert(
+        id,
+        Flight { shot: s.shot, kind: s.kind, by: s.from_unit, start, first, ink, at: start, go: to - start, age: 0.0, scale, entity: None },
+    );
 }
 
 pub fn fly(
@@ -265,7 +256,15 @@ fn tail(p: &mut Pool, f: &Flight, gone: f32) {
             let long = gone.min(9.0);
             let tight = back * long;
             let sag = 0.1 + long * 0.03;
-            p.mark(Mark { sign: Sign::Rope { to: at + tight, sag }, at, size: 0.035, ink: [0.6, 0.5, 0.33, 0.9], life: 0.0, add: false, ..Mark::default() });
+            p.mark(Mark {
+                sign: Sign::Rope { to: at + tight, sag },
+                at,
+                size: 0.035,
+                ink: [0.6, 0.5, 0.33, 0.9],
+                life: 0.0,
+                add: false,
+                ..Mark::default()
+            });
             p.rate(30.0, |r| streak(r, at, back, [0.9, 0.95, 1.0, 0.5], 0.03));
         }
         ShotKind::Pile => {
@@ -343,7 +342,17 @@ fn tail(p: &mut Pool, f: &Flight, gone: f32) {
 }
 fn streak(r: &mut Rand, at: Vec3, back: Vec3, ink: Ink, size: f32) -> Bit {
     let from = at + back * r.one() * 0.4 + r.dir() * size;
-    Bit { form: Form::Streak, at: from, go: back * 1.5 + r.dir() * 0.4, life: r.within(0.12, 0.3), size, grow: 0.01, ink, end: clear(ink), ..Bit::default() }
+    Bit {
+        form: Form::Streak,
+        at: from,
+        go: back * 1.5 + r.dir() * 0.4,
+        life: r.within(0.12, 0.3),
+        size,
+        grow: 0.01,
+        ink,
+        end: clear(ink),
+        ..Bit::default()
+    }
 }
 fn puff(r: &mut Rand, at: Vec3, size: f32, ink: Ink, life: f32) -> Bit {
     Bit {

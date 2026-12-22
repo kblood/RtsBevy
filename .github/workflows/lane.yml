@@ -1,0 +1,76 @@
+# For one lane's own work: one job that does what the commit message asks for, one wish a line.
+#   play <name>: <arguments of the program>     pictures, as artifact `lane`
+#   match <name>: <arguments of match>          a whole game without pictures
+#   test                                        the rule tests
+name: lane
+on:
+  push:
+    branches: ["lane/**"]
+concurrency:
+  group: lane-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  WISHES: ${{ github.event.head_commit.message }}
+jobs:
+  # A lane of the rules must not break the picture side.
+  whole:
+    if: "!contains(github.event.head_commit.message, 'play ')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev libudev-dev libx11-dev libxkbcommon-dev
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: check, save-if: "false" }
+      - run: cargo check --workspace --keep-going --message-format=short --config 'profile.dev.package."*".opt-level=0'
+  picture:
+    if: contains(github.event.head_commit.message, 'play ')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev libudev-dev libx11-dev libxkbcommon-dev mesa-vulkan-drivers
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: linux-release, save-if: "false" }
+      - run: cargo build --release --message-format=short
+      - name: Play
+        run: |
+          mkdir -p test-results
+          printf '%s\n' "$WISHES" | tr -d '\r' | grep -E '^play [a-z0-9-]+: ' | while read -r _ name args; do
+            name=${name%:}; mkdir -p test-results/$name; eval "words=($args)"
+            timeout 400 ./target/release/RtsBevy --smoke --coarse --size 1280x720 "${words[@]}" --out test-results/$name < /dev/null > test-results/$name/log.txt 2>&1 || echo "$name: exit $?"
+            echo "== $name"; tail -40 test-results/$name/log.txt | cut -c1-600
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lane, path: test-results, if-no-files-found: ignore }
+  rules:
+    if: contains(github.event.head_commit.message, 'match ') || contains(github.event.head_commit.message, 'test')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: games, save-if: "false" }
+      - name: Games
+        run: |
+          mkdir -p test-results
+          if printf '%s\n' "$WISHES" | grep -qE '^match '; then
+            cargo build --release -p sg-sim --bin match --message-format=short || exit 1
+            printf '%s\n' "$WISHES" | tr -d '\r' | grep -E '^match [a-z0-9-]+: ' > wishes.txt
+            while read -r _ name args; do
+              name=${name%:}; eval "words=($args)"
+              (timeout 600 ./target/release/match "${words[@]}" < /dev/null > test-results/$name.log 2>&1 || echo "$name: exit $?") &
+              while [ "$(jobs -rp | wc -l)" -ge 4 ]; do sleep 0.2; done
+            done < wishes.txt
+            wait
+            for f in test-results/*.log; do echo "== $f"; grep -aE "BROKEN|panicked" -A1 $f | head -20 | cut -c1-400; tail -n 12 $f | cut -c1-400; done
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: lane-games, path: test-results, if-no-files-found: ignore }
+      - name: Tests
+        if: contains(github.event.head_commit.message, 'test')
+        run: cargo sim-test --no-fail-fast

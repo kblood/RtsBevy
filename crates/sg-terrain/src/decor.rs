@@ -153,7 +153,11 @@ fn shells(s: &mut Shape, luck: &mut Luck, on: &impl Fn(Vec3) -> Vec3) {
             let top = at + turn * Vec3::new(0.0, r * 0.5, r * 0.45);
             let c = shade(c, if rib % 2 == 0 { 1.0 } else { 0.78 });
             s.tri_out([top, edge(rib), edge(rib + 1)], Vec3::Y, c);
-            s.tri_out([at, top, edge(if rib < 3 { 0 } else { 6 })], turn * Vec3::new(if rib < 3 { -1.0 } else { 1.0 }, 0.4, -0.4), shade(c, 0.8));
+            s.tri_out(
+                [at, top, edge(if rib < 3 { 0 } else { 6 })],
+                turn * Vec3::new(if rib < 3 { -1.0 } else { 1.0 }, 0.4, -0.4),
+                shade(c, 0.8),
+            );
         }
     }
 }

@@ -137,7 +137,7 @@ for i in range(3):
 for i in range(3):                                             # three short arcs hold the legs; a closed ring would hide the coil
     a = 75 + 120 * i; m.band('halo', C + Vector((0, 0, 3.42)), 1.24, 1.50, .14, TEAM, a0=a - 24, a1=a + 24, n=4)
     m.band('halo', C + Vector((0, 0, 3.42)), 1.48, 1.56, .20, GOLD, a0=a - 26, a1=a + 26, n=4, metal=True)
-for i in range(3): m.tube(helix[i * 13:i * 13 + 14], .185, '#7df0b4', f'coil{i}', seg=5, color2='#c8ffe2')
+for i in range(3): m.tube(helix[i * 13:i * 13 + 14], .185, '#35c98a', f'coil{i}', seg=5, color2='#7df0b4')
 m.tube(top, [.19, .20, .19, .16, .14], '#9df5c4', 'neck', seg=6)
 m.tube([Vector((.72, -.69, 3.17)), Vector((.90, -.87, 3.14))], .26, GOLD, 'neck', seg=6, metal=True)
 m.lathe('flask', F, [(.22, .38), (.17, .72), (.28, .80)], WHITE, seg=8)

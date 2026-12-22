@@ -24,9 +24,7 @@ pub struct Art {
 
 pub fn draw(s: &mut Paper, art: &mut Art, b: &Book, rules: &Rules, w: i32, h: i32) {
     s.begin(w, h);
-    // Everything that is reached from the start screen lies on its shore.
-    let ashore = b.page == Page::Title || b.from == Page::Title && b.back().is_some();
-    if ashore {
+    if b.ashore() {
         art.shore.draw(&mut s.canvas, b.now, b.choices.calm);
         if b.page != Page::Title {
             let whole = s.canvas.whole();

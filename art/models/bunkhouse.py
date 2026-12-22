@@ -146,7 +146,8 @@ def drop(p, bone, mid, target, rot, k, arc=.5):
     return p
 def death(t):
     s = track(t, (0, 0), (.12, 1), (.25, -1), (.36, 0)); k = ramp(t, .22, .60); e = ramp(t, .45, .82)
-    return {'hull': ry(3 * s) * ry(9 * k) * move(0, 0, -.36 * k), 'upper': ry(5 * s) * ry(-16 * k) * rx(5 * k) * move(-.12 * k, 0, -.95 * k), 'roof': move(-.35 * e, 0, -.45 * e) * ry(-14 * e) * rz(9 * e), 'bed1': ry(34 * k), 'bed3': ry(-14 * k), 'bed2': ry(48 * k), 'sleeper': size(1 - ramp(t, .1, .3)),
-            'line': ry(-38 * e) * rx(20 * e) * move(0, 0, -.25 * e), 'cloth1': flap(24 * s + 30 * e), 'cloth2': flap(30 * s + 34 * e), 'cloth3': flap(20 * s + 26 * e), 'steps': rx(-8 * k), 'moon': ry(-150 * e) * move(-.3 * e, 0, -.25 * e), 'axle_f': move(.12 * e, -.10 * e, 0) * ry(16 * e), 'puff': size(1.5 * bump(t, .4, .6, .95)) * move(0, 0, .5 * t)}
+    p = {'hull': ry(3 * s) * ry(9 * k) * move(0, 0, -.36 * k), 'upper': ry(5 * s) * ry(-16 * k) * rx(5 * k) * move(-.12 * k, 0, -.95 * k), 'bed1': ry(34 * k), 'bed3': ry(-14 * k), 'bed2': ry(48 * k), 'sleeper': size(1 - ramp(t, .1, .3)),
+            'line': ry(-24 * e) * rx(24 * e) * size(1, 1, 1 - .3 * e), 'cloth1': flap(24 * s + 30 * e), 'cloth2': flap(30 * s + 34 * e), 'cloth3': flap(20 * s + 26 * e), 'steps': rx(-8 * k), 'moon': ry(-150 * e) * move(-.3 * e, 0, -.25 * e), 'axle_f': move(.12 * e, -.10 * e, 0) * ry(16 * e), 'puff': size(1.5 * bump(t, .4, .6, .95)) * move(0, 0, .5 * t)}
+    return drop(p, 'roof', (0, 0, 2.86), (-2.0, -.25, .62), rz(24) * ry(-56) * rx(6), ramp(t, .3, .78) ** 2, .5)
 m.clip('idle', 4.0, idle); m.clip('work', 3.0, work); m.clip('walk', 1.8, walk, speed=2 * pi * .42 / 1.8); m.clip('build', 3.0, build); m.clip('death', 1.5, death)
 m.done()

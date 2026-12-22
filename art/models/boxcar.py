@@ -90,7 +90,7 @@ for i, y in enumerate((-.02, 1.38)):       # awnings with a pipe gun under each
     m.box('box', (1.0, y, 1.84), (.07, .62, .36), BLACK, mirror=True)
     m.box(f'flap{i}_l', (1.27, y, 2.0), (.44, .74, .07), TEAM, rot=ry(16), mirror=True)
     m.tube([(.9, y, 1.80), (1.42, y - .22, 1.78)], [.07, .06], STEEL, 'box', seg=4, mirror=True)
-    m.spike('fs_l', (1.40, y - .22, 1.78), (1.76, y - .90, 1.77), .19, '#ffb43a', seg=5, glow=4, mirror=True)
+    m.spike('fs_l', (1.40, y - .22, 1.78), (1.95, y - 1.15, 1.77), .30, '#ffb43a', seg=5, glow=4, mirror=True)
 # ---- hatches and the people in them
 def lid(i, tilt):
     x, y = HATCH[i]; m.lathe(f'lid{i}', (x, y, 2.45), [(.35, 0), (.31, .08)], TEAM, seg=8)
@@ -109,7 +109,7 @@ for i in range(4):
         m.box(g, (x - s, y - .28, 2.60), (.13, .40, .16), DARK); m.tube([(x - s, y - .45, 2.62), (x - s, y - .92, 2.62)], [.06, .075], STEEL, g, seg=5, metal=True)
         m.tube([(x + .20, y + .02, 2.54), (x + .16, y - .22, 2.48), (x - .04, y - .34, 2.56)], .06, COAT[i], b, seg=5)
         m.bone(f'fl{i}', (x - s, y - .98, 2.62), (x - s, y - 1.2, 2.62), g, hidden=True)
-        m.spike(f'fl{i}', (x - s, y - .98, 2.62), (x - s, y - 1.75, 2.62), .27, '#ffb43a', seg=5, glow=4)
+        m.spike(f'fl{i}', (x - s, y - .98, 2.62), (x - s, y - 2.05, 2.62), .40, '#ffb43a', seg=5, glow=4)
 m.tube([(.98, 2.18, 2.3), (.98, 2.18, 3.2)], .035, STEEL, 'box', seg=4)
 m.hexa([(.96, 2.2, 2.86), (1.0, 2.2, 2.86), (1.0, 2.78, 2.92), (.96, 2.78, 2.92), (.96, 2.2, 3.18), (1.0, 2.2, 3.18), (1.0, 2.78, 3.12), (.96, 2.78, 3.12)], 'flag', TEAM)
 for i, (y, z, r) in enumerate(((0, .05, .11), (.10, .20, .15), (.02, .36, .18))): m.ball('smoke', (-.80, -.54 + y, 2.25 + z), r, ('#8f8a92', '#a8a3a8', '#c2bdc0')[i], seg=5, rings=4)
@@ -151,10 +151,14 @@ def special(t):       # everybody out: brakes, down with the ramp, up with the a
                  look=(150 * o, 160 * o, 170 * o, 180 * o), aim=(20 * o,) * 3, lids=(-105, -118, -100, -4 - 90 * o), smoke=clamp(t * 1.4), flag=20 * wave(t, 0, 2))
 def death(t):
     d = track(t, (0, 0), (.18, -.15), (.42, 1), (.52, .86), (.62, 1), (1, 1)); q = ramp(t, .25, .5)
-    p = build(dz=.10 * bump(t, 0, .14, .3) - .30 * d, ch=(-3 * d, -9 * d, 3 * d), cab=(-13 * d, 5 * d, -9 * d), box=(5 * q, -15 * q, -9 * q), bz=-.10 * q, bump_=-28 * d, ramp_=track(t, (0, 0), (.4, 0), (.62, 126), (.70, 112), (.8, 122), (1, 122)),
+    p = build(dz=.10 * bump(t, 0, .14, .3) - .30 * d, ch=(-3 * d, 7 * d, 3 * d), cab=(-17 * d, 5 * d, 13 * d), box=(0, 0, 0), bump_=-28 * d, ramp_=track(t, (0, 0), (.4, 0), (.62, 126), (.70, 112), (.8, 122), (1, 122)),
               up=tuple((1 + .25 * bump(t, 0, .10, .22) - ramp(t, .1 + .06 * i, .35 + .06 * i) * 1.5) if i < 3 else .12 + .9 * bump(t, .05, .2, .4) - .5 * ramp(t, .3, .5) for i in range(4)), flaps=track(t, (0, 0), (.3, 40), (.55, -62), (1, -58)), lids=(-105 + 88 * q, -118 - 40 * q, -100 + 60 * q, -4 - 90 * bump(t, .05, .2, .36) - 136 * q), smoke=clamp((t - .35) / .65) if t < .99 else None, flag=-60 * d)
+    # the container tips off the frame and lies beside it, its hatches showing: a wreck with quite another outline
+    a = track(t, (0, 0), (.16, 6), (.54, -100), (.62, -90), (.70, -97), (1, -97)); o = ramp(t, .2, .54)
+    p['box'] = move(-1.12 * o, .22 * o, .42 * o + .30 * bump(t, .18, .32, .5)) * rz(-13 * o) * rx(4 * o) * ry(a)
+    for i in (0, 1): p[f'flap{i}_r'] = size(1 - ramp(t, .4, .5))
     k = track(t, (0, 0), (.2, 0), (.95, 1), (1, 1))
-    p['w0_r'] = move(-1.1 * k, -.5 * k, -.30 * ramp(t, .55, .85) + .6 * bump(t, .2, .42, .62)) * ry(-86 * ramp(t, .4, .85)) * rx(-300 * k)
+    p['w0_r'] = move(-1.0 * k, -.5 * k, -.30 * ramp(t, .55, .85) + .6 * bump(t, .2, .42, .62)) * ry(-86 * ramp(t, .4, .85)) * rx(-300 * k)
     p['w0_l'] = ry(20 * d) * move(.08 * d, 0, 0); p['w1_l'] = ry(-24 * d) * move(.1 * d, 0, 0); p['w2_r'] = ry(-26 * d) * move(-.1 * d, 0, 0); p['w1_r'] = ry(12 * d); p['w2_l'] = ry(14 * d)
     return p
 def spawn(t):

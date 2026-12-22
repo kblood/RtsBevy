@@ -80,17 +80,18 @@ def shell(rows, c1, c2):       # rows: angle from below in degrees; two shells m
     f = [[i * q + j, i * q + (j + 1) % q, (i + 1) * q + (j + 1) % q, (i + 1) * q + j] for i in range(len(rows) - 1) for j in range(q)]
     m.raw(v, f + ([list(range(q))[::-1]] if rows[0] < 90 else [[(len(rows) - 1) * q + j for j in range(q)]]), 'body', c1, color2=c2, shade=.10)
 shell((22, 48, 73, 96), '#ecd3a4', '#fff0cc'); shell((96, 122, 145, 165), TEAL, '#62dccf')
-for x, y, r in ((.24, .20, .15),):
+for x, y, r in ():
     for k in (1, -1):
         z = C.z + R.z * math.sqrt(1 - (x / R.x) ** 2 - (y / R.y) ** 2); p = Vector((x * k, y, z)); d = Vector((p.x / R.x ** 2, p.y / R.y ** 2, (p.z - C.z) / R.z ** 2)).normalized()
         m.lathe('body', p - d * .02, [(r, 0), (r * .8, .035)], VIO, seg=6, rot=Pose(Vector((0, 0, 1)).rotation_difference(d)), color2='#6a48a4')
+NS = 34
 # ---- spines: short stubs at rest, out when it swells
-for i in range(28):
-    z = 1 - 2 * (i + .5) / 28; a = i * 2.39996; r = math.sqrt(1 - z * z); d = Vector((r * cos(a), r * sin(a), z))
+for i in range(NS):
+    z = 1 - 2 * (i + .5) / NS; a = i * 2.39996; r = math.sqrt(1 - z * z); d = Vector((r * cos(a), r * sin(a), z))
     if d.y < -.62 or (d.y < -.25 and d.z > .3) or d.y > .85 or (abs(d.x) > .85 and abs(d.z) < .35) or (abs(d.x) < .25 and d.z > .5): continue
     p = Vector((d.x * R.x, d.y * R.y, d.z * R.z)); q = Vector((d.x / R.x, d.y / R.y, d.z / R.z)).normalized()
-    a = C + p * .93; s = q.cross(Vector((0, 1, .3))).normalized() * .085; u = q.cross(s)
-    m.raw([a + s, a + u, a - s, a - u, C + p + q * .27], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], 'spines', CORAL2 if d.z > 0 else CORAL)
+    a = C + p * .93; s = q.cross(Vector((0, 1, .3))).normalized() * .10; u = q.cross(s)
+    m.raw([a + s, a + u, a - s, a - u, C + p + q * .34], [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]], 'spines', CORAL2 if d.z > 0 else CORAL)
 # ---- face
 m.ball('eye_l', (.31, -.34, 1.02), .23, EYE, seg=8, rings=5, mirror=True, shade=.05)
 for k in (1, -1):
@@ -112,8 +113,9 @@ for i, bl in ((1, ((.0, -.75, .55, .5), (.7, .45, .5, .5))), (2, ((-.72, .3, .55
     for x, y, z, r in bl: m.ball(f'fog{i}', (x, y, z), (r, r, r * .85), '#7fa83c', color2='#e2f78c', seg=6, rings=4, jitter=.04)
 
 # ---- motion
-def swell(k, sp=None):
+def swell(k, sp=None, flat=False):
     """k = 0 at rest, 1 a full ball. Face and fins keep their size and sit on the skin."""
+    k = k if flat else .30 + .70 * k
     s = 1 + .80 * k; i = size(1 / s); e = size((1 + .22 * k) / s)
     q = {'body': size(s, s * (1 - .10 * k), s * (1 + .06 * k)), 'spines': size(lerp(.90, 1.10, k) if sp is None else sp)}
     for b in ('fin_l', 'fin_r', 'crest', 'tail'): q[b] = size(1.06 / s)
@@ -122,7 +124,7 @@ def swell(k, sp=None):
 def flap(t, n, up=0, a=1):
     f = 26 * a * wave(t, 0, n) + up; g = 24 * a * wave(t, -.14, n) + up * .4
     return {'fin_l': ry(-f), 'fin_r': ry(f), 'tip_l': ry(-g), 'tip_r': ry(g)}
-def lids(k): return {'lid_l': rx(-92 * k), 'lid_r': rx(-92 * k)}
+def lids(k): e = size(1 - .15 * ramp(k, .4, 1)); return {'lid_l': rx(-92 * k), 'lid_r': rx(-92 * k), 'eye_l': e, 'eye_r': e}
 def wag(t, n, a=1): return {'tail': rz(14 * a * wave(t, 0, n)), 'fan': rz(20 * a * wave(t, -.16, n)), 'crest': rx(5 * a * wave(t, .1, n)) * ry(6 * a * wave(t, .2, n))}
 def look(y, p): return {'eye_l': rz(y) * rx(p), 'eye_r': rz(y) * rx(p)}
 
@@ -133,7 +135,7 @@ def walk(t):
     return merge({'body': move(0, 0, .05 * wave(t, .1, 2)) * rx(-13 + 3 * wave(t, .3, 2)) * ry(3 * wave(t)) * rz(5 * wave(t, .25))}, swell(.03), flap(t, 4, 4, 1.25), wag(t, 2, 1.7), lids(.04), {'crest': rx(12)}, {'mouth': size(1 + .12 * wave(t, 0, 4))})
 def spit(t):
     c = track(t, (0, 0), (.36, 1), (.42, 1), (.50, 0), (1, 0)); f = track(t, (.40, 0), (.50, 1), (.60, .8), (.88, 0))
-    return merge({'body': move(0, .14 * c - .16 * f, .05 * c) * rx(16 * c - 10 * f)}, swell(.06 + .34 * c), flap(t, 4, 24 * c - 20 * f, .6), wag(t, 3), lids(.55 * c - .12 * f), {'mouth': size(1 - .30 * c + .45 * f, 1 + .5 * f, 1 - .30 * c + .45 * f) * move(0, -.05 * f, 0)})
+    return merge({'body': move(0, .14 * c - .16 * f, .05 * c) * rx(16 * c - 10 * f)}, swell(.06 + .50 * c), flap(t, 4, 24 * c - 20 * f, .6), wag(t, 3), lids(.55 * c - .12 * f), {'mouth': size(1 - .30 * c + .45 * f, 1 + .5 * f, 1 - .30 * c + .45 * f) * move(0, -.05 * f, 0)})
 def balloon(t):
     k = track(t, (0, 0), (.10, -.10), (.20, .35), (.26, .30), (.36, .75), (.41, .70), (.50, 1.05), (.55, 1), (.68, 1), (.80, -.12), (.92, .10), (1, 0)); q = bump(t, .42, .52, .74); j = wave(t, 0, 14) * bump(t, .46, .56, .68); g = bump(t, .66, .74, .92)
     p = merge({'body': move(.02 * j, 0, .42 * ramp(t, .1, .5) * (1 - ramp(t, .68, .95))) * ry(3 * j) * rz(-360 * ramp(t, .67, .92)) * rx(8 * q)}, swell(k + .10 * (1 - ramp(t, 0, .1)) + .07 * ramp(t, .92, 1) - .10 * ramp(t, .92, 1)), flap(t, 9, 30 * q, .7), wag(t, 5, .7),
@@ -145,7 +147,7 @@ def balloon(t):
 def death(t):
     # the air goes out of it: it whizzes about like a balloon and lands on its back
     k = track(t, (0, .06), (.12, .6), (.18, .6), (.60, -.20), (1, -.25)); f = ramp(t, .16, .60); o = bump(t, .16, .36, .62); a = 2 * pi * f; l = ramp(t, .50, .64); fl = ramp(t, .56, .68); b = bump(t, .64, .72, .80)
-    p = swell(k, lerp(1.05, .80, ramp(t, .2, .6))); w = wave(t, 0, 9) * (1 - l)
+    p = swell(lerp(.30 + .70 * k, k, ramp(t, .2, .6)), lerp(1.05, .80, ramp(t, .2, .6)), True); w = wave(t, 0, 9) * (1 - l)
     p = merge(p, {'body': move(.42 * sin(a), .30 * (1 - cos(a)) * .5, .34 * o - .50 * l + .07 * b) * rz(400 * f) * ry(180 * l + 10 * w) * rx(20 * o) * size(1 + .22 * fl, 1 + .16 * fl, 1 - .42 * fl)},
               flap(t, 8, -34 * l, 1 - .95 * l), wag(t, 6, 1 - l), {'mouth': size(1 + .5 * o - .1 * l), 'fan': rx(-10 * l)}, lids(-.2 * o + .62 * l))
     return p

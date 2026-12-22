@@ -37,6 +37,8 @@ pub struct Body {
     pub go: Go,
     /// Its order is content with "as near as one gets, beside the others".
     pub easy: bool,
+    /// Attacks with others: keeps with them.
+    pub march: bool,
     /// Workers on their rounds walk through their own people.
     pub rounds: bool,
     /// Wants to walk; how far at most.
@@ -130,6 +132,8 @@ pub fn bodies(w: &World, rules: &Rules, atlas: &mut Atlas) -> Vec<Body> {
         let pace = pace_of(w, rules, u);
         let mood = match u.go {
             Go::Flung(..) => Mood::Ghost,
+            // Buried: whoever bumped into it would know.
+            _ if u.set && k.hides => Mood::Ghost,
             _ if u.set || u.busy_until > now || u.rig.folding.is_some() || matches!(order, Some(Order::Hold)) => Mood::Fixed,
             Go::To(..) | Go::Near(..) if pace > 0 => Mood::Moving,
             _ if works || u.fight.blow.is_some() || (u.fight.last_blow > 0 && now < u.fight.last_blow + 2 * HZ) => Mood::Busy,
@@ -151,6 +155,7 @@ pub fn bodies(w: &World, rules: &Rules, atlas: &mut Atlas) -> Vec<Body> {
             pace,
             go: u.go,
             easy,
+            march: matches!(order, Some(Order::AttackMove(_) | Order::Patrol(..))),
             rounds,
             wants: false,
             most: 0,

@@ -8,7 +8,7 @@ use sg_shape::{Ink, shade};
 const STEAM: Ink = [0.85, 0.85, 0.88, 0.34];
 pub const BOLT: Ink = [0.45, 0.85, 1.0, 1.0];
 const NAIL: Ink = [1.0, 0.64, 0.2, 1.0];
-const ACID: Ink = [0.34, 1.0, 0.045, 1.0];
+pub const ACID: Ink = [0.34, 1.0, 0.045, 1.0];
 
 /// The flash at the barrel. `scale`: 1 for one who stands as high as a person.
 pub fn leaves(p: &mut Pool, shot: ShotKind, at: Vec3, to: Vec3, ink: Ink, scale: f32) {
@@ -374,7 +374,15 @@ pub fn strikes(p: &mut Pool, l: &Look, feet: Vec3, at: Vec3, to: Vec3, second: b
             p.shake(at, 0.02 * big);
         }
         Strike::Kick => {
-            p.mark(Mark { sign: Sign::Thrust, at: feet + Vec3::Y * 0.5, turn, size: reach + 0.5, ink: thin(hot(ink, 1.4), 0.8), life: 0.2, ..Mark::default() });
+            p.mark(Mark {
+                sign: Sign::Thrust,
+                at: feet + Vec3::Y * 0.5,
+                turn,
+                size: reach + 0.5,
+                ink: thin(hot(ink, 1.4), 0.8),
+                life: 0.2,
+                ..Mark::default()
+            });
             dust(p, (feet + way * 0.4).with_y(p.floor), 0.5, 4.0, DUST);
         }
         Strike::Whip => {
@@ -399,7 +407,15 @@ pub fn strikes(p: &mut Pool, l: &Look, feet: Vec3, at: Vec3, to: Vec3, second: b
             p.shake(at, 0.22);
         }
         Strike::Shove => {
-            p.mark(Mark { sign: Sign::Waves(0.7), at: mid, turn, size: reach + 0.6, ink: thin(hot(ink, 1.4), 0.8), life: 0.28, ..Mark::default() });
+            p.mark(Mark {
+                sign: Sign::Waves(0.7),
+                at: mid,
+                turn,
+                size: reach + 0.6,
+                ink: thin(hot(ink, 1.4), 0.8),
+                life: 0.28,
+                ..Mark::default()
+            });
             glitter(p, mid + way * 0.7, 0.4, 3.0, ink);
         }
         Strike::Shout => {

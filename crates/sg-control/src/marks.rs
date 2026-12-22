@@ -144,7 +144,7 @@ fn ghost(s: &mut Sketch, game: &Game, kind: KindId, tile: Tile, may: bool) {
         let cell = &map[t];
         // Which tiles are to blame; when none is, all are: too near to salt, a price, a vent that is taken.
         let fits = !cell.blocked && !cell.ramp && cell.ground == sg_contract::Ground::Land && Some(cell.level) == level;
-        let fits = fits && (cell.wet || !k.needs_wet) && (!cell.keep_free || k.on_vent);
+        let fits = fits && (cell.wet || !k.needs_wet) && (!cell.keep_free || k.on_vent) && game.known(t) > 0;
         let tint = if may || fits { c } else { ink(hue::BAD) };
         let y = height(map, t.middle());
         top = top.max(y);
@@ -155,7 +155,9 @@ fn ghost(s: &mut Sketch, game: &Game, kind: KindId, tile: Tile, may: bool) {
     let half = Vec3::new(f32::from(size.0), 0.0, f32::from(size.1)) * TILE * 0.5;
     let (x, z) = ([mid.x - half.x, mid.x + half.x], [mid.z - half.z, mid.z + half.z]);
     s.frame(x, z, top + 0.02, 0.12, alpha(c, 0.95));
-    s.walls(x, z, top, point::tall(game, kind).min(half.x.min(half.z) * 2.4), alpha(c, 0.42));
+    // Its model stands there, see-through, as soon as there is one; a rim of light says how it fits.
+    let high = if game.sheet(kind).is_some() { 0.9 } else { point::tall(game, kind).min(half.x.min(half.z) * 2.4) };
+    s.walls(x, z, top, high, alpha(c, 0.42));
     if let Some(reach) = k.weapons.iter().map(|w| w.reach).max() {
         s.reach(mid, metres(reach) + half.x.min(half.z), ink(hue::GUN));
     }

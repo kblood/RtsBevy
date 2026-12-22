@@ -135,8 +135,8 @@ KEY = {'bay': (.05, .42), 'ramp': (.38, .62), 'stack': (.5, .76), 'sign': (.6, .
 def build(t): return merge(fold(lambda p: ramp(t, *KEY[p])), {'sign': rx(-8 * bump(t, .82, .9, 1.0))})
 def walk(t): return merge(fold(lambda p: 0.0), {'axle_f': rx(-360 * t), 'axle_b': rx(-360 * t), 'body': move(0, 0, .03 * wave(t, 0, 2)) * ry(1.2 * wave(t))})
 def death(t):
-    f = bounce(t, .06, .4); g = ramp(t, .1, .6); h = bounce(t, .15, .65)
-    return merge(fold(OPEN), {'body': move(0, 0, -.2 * f) * rx(10 * f) * ry(4 * f), 'bay_l': ry(15 * f) * size(1, 1, 1 - .42 * f), 'bay_r': ry(-11 * bounce(t, .15, .5)) * size(1, 1, 1 - .5 * bounce(t, .15, .5)), 'door_l': rx(-14 * g), 'door_r': rx(18 * g),
+    f = bounce(t, .06, .4); g = ramp(t, .1, .6); h = bounce(t, .15, .65); r = bounce(t, .15, .5)
+    return merge(fold(OPEN), {'body': move(0, 0, -.2 * f) * rx(12 * f) * ry(3 * f), 'bay_l': move(.30 * f, -.1 * f, .55 * f) * rz(-15 * f) * ry(44 * f) * size(1, 1, 1 - .30 * f), 'bay_r': move(-.15 * r, .1 * r, .10 * r) * rz(13 * r) * ry(-24 * r) * size(1, 1, 1 - .55 * r), 'door_l': rx(-60 * g) * move(0, -.3 * g, -.3 * g), 'door_r': rx(50 * g) * rz(20 * g),
         'ramp_l': ry(8 * g), 'sign': rx(-15 * h) * ry(-62 * h), 'tyre': ry(-120 * g) * move(-.4 * g, -1.3 * g, .1 * g), 'crane': rx(20 * h) * ry(50 * h), 'hook': size(1),
         'stack_l': move(.12 * g, -.3 * g, .3 * bump(t, .2, .4, .6)) * rx(-10 * g), 'stack_r': rz(40 * g) * move(-.1 * g, -.4 * g), 'axle_f': rz(8 * f),
         'dust': size(.3 + 1.0 * ramp(t, .25, .8)) * size(1, 1, max(.001, 1.2 * bump(t, .25, .45, .95))) if .25 < t < .95 else size(0)})

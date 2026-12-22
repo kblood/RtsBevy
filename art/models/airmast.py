@@ -103,15 +103,15 @@ def pad(bone, lo, hi):
 for bone, lo, hi in (('body', -1.0, 1.0), ('wing_l', 1.0, 3), ('wing_r', -3, -1.0)):
     pad(bone, lo, hi)
     ring_cut(1.9, 2.24, lo, hi, Z - .24, .3, bone, OR)
-    ring_cut(1.05, 1.5, lo, hi, Z, .04, bone, CR, n=12)
+    ring_cut(1.05, 1.5, lo, hi, Z, .04, bone, TEAM, n=12)
 for s, w in ((1, 'wing_l'), (-1, 'wing_r')): m.box(w, (s * 1.5, -.4, Z - .22), (.62, 2.5, .06), TEAM)
-m.lathe('body', (0, -.4, 0), [(.68, Z), (.68, Z + .05)], TEAM, seg=12)
+m.lathe('body', (0, -.4, 0), [(.68, Z), (.68, Z + .05)], CR, seg=12)
 for a in (45, 135, 225, 315): m.box('lights', (2.06 * cos(math.radians(a)), -.4 + 2.06 * sin(math.radians(a)), Z + .14), (.2, .2, .16), WARM, glow=3)
 m.box('lights', (0, -2.44, Z + .14), (.24, .2, .16), WARM, glow=3)
 m.prism('ramp', [(-.7, -2.35, 1.02), (.7, -2.35, 1.02), (.7, -2.72, .06), (-.7, -2.72, .06)], (0, -.12, 0), DK)
 for i in range(3): m.box('ramp', (0, -2.53 - .105 * i, .86 - .28 * i), (1.3, .14, .08), HZ)
 # ---- cabin at the foot of the mast
-m.box('body', (-.45, 2.0, 1.68), (.86, .76, 1.06), CR); m.box('body', (-.45, 2.0, 2.28), (1.0, .9, .16), OR, taper=.85)
+m.box('body', (-.45, 2.0, 1.68), (.86, .76, 1.06), CR); m.box('body', (-.45, 2.0, 2.28), (1.0, .9, .16), TEAM, taper=.85)
 m.box('body', (-.45, 1.61, 1.86), (.6, .04, .4), WARM, glow=2)
 # mast: lattice below, tube above
 m.box('body', (MX, MY, 1.36), (.9, .86, .5), DK)
@@ -152,7 +152,7 @@ m.box('body', (MX, 1.4, 1.5), (.9, .2, .3), DK)
 
 # the gasbag that is filled on the pad while it works, with its net and hose
 G = [(.5, 1.42), (1.0, 1.7), (1.2, 2.2), (1.05, 2.75), (.6, 3.15), (.16, 3.3)]
-for i, (a, b) in enumerate(zip(G, G[1:])): m.lathe('kit', (0, -.4, 0), [a, b], (DK, CR, OR, CR, OR)[i], seg=10)
+for i, (a, b) in enumerate(zip(G, G[1:])): m.lathe('kit', (0, -.4, 0), [a, b], (DK, CR, TEAM, CR, OR)[i], seg=10)
 
 
 def pack(t):
@@ -172,11 +172,19 @@ def work(t):
     return merge(pack(1), {'arm': rz(11 * wave(t)), 'blimp': size(1, 1 + .09 * b, 1 + .09 * b) * rx(6 * wave(t)), 'prop': rx(360 * 5 * t), 'kit': size(max(f ** .6 * (1 + j), .001), max(f ** .6 * (1 + j), .001), max(f - j, .001)) * ry(4 * wave(t, 0, 2) * f) * move(0, 0, hop),
                            'pump': move(0, 0, .14 + .16 * wave(t, 0, 5)), 'sock': rx(2 * wave(t, 0, 3)) * rz(18 * wave(t)), 'lights': size(1, 1, 1.5 + 1.2 * wave(t, 0, 4)),
                            'mast': move(0, 0, .012 * wave(t, 0, 8))})
+def drop(p, bone, mid, target, rot, k, arc=.5):
+    """A part breaks off: at k = 1 its rest point `mid` lies at `target` (model space) and it is turned by `rot`."""
+    h, _, par = m.bones[bone]; h = Vector(h); a = p.get(bone, Pose()); d = m.deltas(p, par)[par]; q = d.to_quaternion().inverted() @ rot.q
+    to = d.inverted() @ Vector(target) - h - q @ Vector([x * s for x, s in zip(Vector(mid) - h, a.s)])
+    p[bone] = Pose(a.q.slerp(q, k), a.loc.lerp(to, k) + Vector((0, 0, arc * 4 * k * (1 - k))), a.s)
+    return p
 def death(t):
     f = ramp(t, .1, .75) ** 1.5; g = ramp(t, .3, .85); b = bump(t, .72, .8, .92)
-    return merge(pack(1), {'mast': rx(-8 * bump(t, 0, .12, .3)) * ry(-74 * f) * rx(-8 * f), 'mast2': ry(-34 * g) * move(0, 0, -.3 * g), 'arm': rz(20 * g),
-        'blimp': size(lerp(1, .9, g), lerp(1, 1.15, g), lerp(1, .2, g)) * ry(50 * g) * rz(-20 * g), 'body': move(0, 0, -.42 * g + .05 * b) * ry(6 * g) * rx(-5 * g), 'legs': size(1.12, 1.1, lerp(1, .5, g)) * move(0, 0, -.44 * g),
-        'wing_l': ry(33 * g) * rx(8 * g), 'wing_r': ry(-9 * g) * rx(-4 * g), 'ramp': rx(30 * g) * move(0, 0, .1 * g), 'sock': rx(-50 * g) * ry(-20 * g), 'axle0': rz(14 * g), 'axle2': rz(-10 * g), 'lights': size(1, 1, lerp(1, .1, g)), 'pump': ry(-20 * g)})
+    p = merge(pack(1), {'mast': rx(-8 * bump(t, 0, .12, .3)) * ry(-74 * f) * rx(-8 * f), 'mast2': ry(-34 * g) * move(0, 0, -.3 * g), 'arm': rz(20 * g),
+        'blimp': size(lerp(1, .9, g), lerp(1, 1.15, g), lerp(1, .2, g)) * ry(50 * g) * rz(-20 * g), 'body': move(0, 0, -.42 * g + .05 * b) * ry(9 * g) * rx(-11 * g), 'legs': size(1.12, 1.1, lerp(1, .5, g)) * move(0, 0, -.44 * g),
+        'ramp': rx(30 * g) * move(0, 0, .1 * g), 'sock': rx(-50 * g) * ry(-20 * g), 'axle0': rz(14 * g), 'axle2': rz(-10 * g), 'lights': size(1, 1, lerp(1, .1, g)), 'pump': ry(-20 * g)})
+    drop(p, 'wing_l', (1.6, -.4, 1.3), (2.35, -.95, .42), rz(-34) * ry(20), ramp(t, .28, .8), .35)
+    return drop(p, 'wing_r', (-1.6, -.4, 1.3), (-2.1, .1, .95), rz(20) * ry(48), ramp(t, .22, .74), .35)
 def walk(t):
     return merge(pack(0), {f'axle{i}': rx(-360 * t) for i in range(3)}, {'body': move(0, 0, .025 * wave(t, 0, 2)) * rx(.5 * wave(t, .2)) * ry(.8 * wave(t))})
 

@@ -2,8 +2,8 @@
 
 use crate::pool::*;
 use bevy::math::{Quat, Vec3};
-use std::f32::consts::TAU;
 use sg_shape::{Ink, Shape, shade};
+use std::f32::consts::TAU;
 
 /// Two buffers that become the two meshes, and the camera they are drawn for.
 #[derive(Debug, Default)]
@@ -206,7 +206,13 @@ pub fn bit(b: &Bit, to: &mut Brush) {
     match b.form {
         Form::Soft if size < 0.07 => blob(s, at, x * size, y * size, 6, c, clear(c)),
         Form::Soft => {
-            let sides = if size > 0.4 { 14 } else if fine || size > 0.18 { 11 } else { 8 };
+            let sides = if size > 0.4 {
+                14
+            } else if fine || size > 0.18 {
+                11
+            } else {
+                8
+            };
             if b.add {
                 glow(s, at, x * size, y * size, sides, c);
             } else {
@@ -288,7 +294,15 @@ pub fn bit(b: &Bit, to: &mut Brush) {
             let (a, u) = (way * cos + Vec3::Y * sin, Vec3::Y * cos - way * sin);
             blob(s, at - n * size * 0.3, a * size, u * size, 9, shade(c, 0.4), shade(c, 0.55));
             blob(s, at + n * size * 0.3, a * size, u * size, 9, shade(c, 1.1), c);
-            blob(s, at + n * size * 0.34, a * size * 0.5, u * size * 0.3, 6, thin([0.5, 0.44, 0.3, 1.0], c[3]), thin([0.34, 0.3, 0.2, 1.0], c[3]));
+            blob(
+                s,
+                at + n * size * 0.34,
+                a * size * 0.5,
+                u * size * 0.3,
+                6,
+                thin([0.5, 0.44, 0.3, 1.0], c[3]),
+                thin([0.34, 0.3, 0.2, 1.0], c[3]),
+            );
         }
         Form::Plus => {
             let (x, y) = (right * size, up * size);

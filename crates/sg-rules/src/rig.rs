@@ -24,7 +24,7 @@ pub fn units() -> Vec<Row> {
             ["Her rivet gun is as large as she is, and louder. Good against everything, flyers too.",
              "Hendes nittepistol er lige så stor som hende selv og larmer mere. God mod alt, også flyvere."])
             .body(Soft, 55, 0, 0).cost(50, 0, 1, 14).pace(230, 40, 9).from("crewhall", &[])
-            .arms([w(Nail, 6, 400, 75, 18).air().fly(2400)])
+            .arms([w(Nail, 6, 400, 70, 18).air().fly(2400)])
             .with(|k| k.crew = true),
         u("torcher", 'T', ["Torcher", "Svejser"],
             ["Mends machines, melts everybody else. Burns whole groups of soft folk, but must stand very near.",
@@ -71,7 +71,7 @@ pub fn units() -> Vec<Row> {
             ["Walks up cliffs and fills the sky with hot scrap. On the ground it can only kick, and it kicks like a teapot.",
              "Går op ad klipper og fylder himlen med varmt skrot. På jorden kan den kun sparke, og den sparker som en tepotte."])
             .body(Hard, 230, 0, 2).cost(125, 50, 3, 28).pace(230, 70, 10).from("slip", &[])
-            .arms([w(Flak, 16, 650, 100, 26).splash(90).only_air().fly(2200), w(Blow, 11, 30, 160, 26)])
+            .arms([w(Flak, 17, 650, 110, 26).splash(90).only_air().fly(2200), w(Blow, 11, 30, 160, 26)])
             .moves(Climbs).machine(1).too_big(),
         u("gull", 'G', ["Gull", "Måge"],
             ["Pipes, canvas and one brave pilot. Quick, sees far, and chases other flyers home.",

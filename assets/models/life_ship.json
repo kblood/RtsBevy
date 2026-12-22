@@ -6,7 +6,7 @@
  "about": "One lamp still burns. Nobody has found the way in.",
  "clips": {
   "idle": {
-   "seconds": 1.0,
+   "seconds": 2.0,
    "loop": true
   }
  },

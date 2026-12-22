@@ -3,10 +3,10 @@
 use crate::{board::*, *};
 
 /// A box, and the time the crane takes to lift it.
-pub const LOAD: i32 = 8;
+const LOAD: i32 = 8;
 const LIFT: u32 = 44;
-/// A flask of Glow, and the time inside the pump. One at a time.
-pub const FLASK: i32 = 6;
+/// A flask of Glow (three Mules bring 166 a minute, a Bloom 67, a Still 46 or 92: the same for what each costs), and the time inside the pump. One at a time.
+const FLASK: i32 = 4;
 const FILL: u32 = 28;
 /// From edge to edge when it unloads or steps into the pump.
 const TOUCH: i32 = ONE / 4;

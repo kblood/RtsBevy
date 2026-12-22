@@ -138,8 +138,9 @@ def build(t):
 def death(t):
     p = idle(0); g = lambda a, b: ramp(t, a, b); sh = wave(t, 0, 6) * (1 - g(.2, .4)); f = clamp((t - .18) / .3); d = f * f
     hop = .35 * bump(t, .48, .58, .7)
-    p['pearl'] = move(-.4 * g(.5, 1), -1.5 * f - .35 * g(.5, .9), -2.45 * d + hop) * rx(-70 * g(.5, .9)) * size(1); p['shade'] = p['shade'] * ry(40 * g(.4, .9)) * size(1 + .02 * f)
-    p['water'] = size(lerp(1, 1.05, g(.45, .6)), None, 1) * move(0, 0, -.1 * g(.55, .9)); p['drops'] = move(0, 0, 1.6 * bump(t, .45, .65, .9)) * size(max(1.5 * bump(t, .45, .6, .9), .002))
+    p['pearl'] = move(-.4 * g(.5, 1), -1.5 * f - .35 * g(.5, .9), -2.45 * d + hop) * rx(-70 * g(.5, .9)) * size(1); p['shade'] = rz(SH * (1 - g(.45, .8))) * rx(-58 * g(.45, .8)) * size(1 + .02 * f)      # the moon goes dark
+    p['water'] = size(max(1 - g(.55, .85), .002), None, 1)      # runs out, bare stone is left
+    p['drops'] = move(0, 0, 1.6 * bump(t, .45, .65, .9)) * size(max(1.5 * bump(t, .45, .6, .9), .002))
     for s, k in (('_l', 1), ('_r', -1)):
         a, b = (.28, .85) if k > 0 else (.36, .95); q = g(a, b) ** 1.6
         z = g(a - .06, a + .34) ** 1.8; p['horn' + s] = ry(1.5 * sh) * ry(9 * k * q) * rx((14 if k > 0 else -10) * q) * move(0, 0, -.25 * q); p['tip' + s] = move((.35 if k > 0 else .1) * k * z, (-1.75 if k > 0 else .75) * z, (-2.25 if k > 0 else -2.35) * z) * ry(-86 * k * z) * rx(12 * z); p['strand' + s] = size(max(1 - g(.12, .2), .002))

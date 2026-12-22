@@ -4088,9 +4088,11 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "sg-base",
+ "sg-brine",
  "sg-canvas",
  "sg-contract",
  "sg-rules",
+ "sg-sight",
  "sg-view",
  "sg-vit",
 ]
@@ -4137,8 +4139,10 @@ dependencies = [
  "sg-base",
  "sg-contract",
  "sg-harvest",
+ "sg-maps",
  "sg-rig",
  "sg-rules",
+ "sg-sim",
  "sg-vit",
 ]
 

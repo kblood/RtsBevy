@@ -161,11 +161,12 @@ m.clip('work', 1.8, work)
 
 def death(t):
     fall, k = ramp(t, .22, .42), ramp(t, 0, .2); b = bump(t, .42, .52, .66)
-    p = {'hull': move(0, 0, .10 * k * (1 - fall) - .20 * fall + .05 * b) * ry(9 * fall - 3 * b) * rx(3 * k - 6 * fall), 'nose': rx(10 * k - 26 * fall + 5 * b), 'driver': move(0, 0, -.28 * fall) * rx(-22 * fall) * size(1 - ramp(t, .34, .44)),
+    over = track(t, (.12, 0), (.46, 92), (.55, 80), (.64, 86), (1, 86))         # falls over on its side like the animal it is named after
+    p = {'hull': move(-.42 * fall, 0, .10 * k * (1 - fall) + .13 * fall + .22 * bump(t, .1, .28, .46)) * ry(over), 'nose': rx(10 * k - 26 * fall + 5 * b), 'driver': move(0, 0, -.28 * fall) * rx(-22 * fall) * size(1 - ramp(t, .34, .44)),
          'ear_l': rx(20 * k - 75 * ramp(t, .3, .7)) * ry(20 * fall), 'ear_r': rx(20 * k - 60 * ramp(t, .4, .85)) * ry(-34 * fall), 'tail': rx(40 * k - 60 * fall)}
-    x, y, z = track(t, (0, (0, 0, 0)), (.2, (-.05, .1, .2)), (.55, (-.45, -.62, -.50)), (.64, (-.45, -.62, -.42)), (.76, (-.45, -.62, -.52)), (1, (-.45, -.62, -.52)))
+    x, y, z = track(t, (0, (0, 0, 0)), (.2, (-.05, .1, .2)), (.55, (-.25, -.35, .15)), (1, (-.25, -.35, .10)))
     arm(p, x, y, z, open=30 * fall, swing=30 * fall)
-    for i, (dx, dy) in enumerate(((.20, -.16), (.10, .02), (.24, .22))):
+    for i, (dx, dy) in enumerate(((.46, -.34), (.30, .05), (.52, .40))):
         for s, g in (('l', 1), ('r', -1)):
             f = ramp(t, .24 + .05 * i, .46 + .07 * i); a = (74, 28, 80)[i] if g > 0 else (30, 82, 38)[i]
             p[f'wheel{i}_{s}'] = move(g * dx * f, dy * f, (-R + .13 + (R - .13) * cos(math.radians(a)) ** .6) * f + .16 * sin(pi * f) * (1 - f)) * ry(-g * a * f)

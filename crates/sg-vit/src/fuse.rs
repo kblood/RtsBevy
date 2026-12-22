@@ -123,11 +123,9 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
                 }
             }
             Some((kind, _)) => {
-                // A partner fell or was called away; perhaps another pair has the same grief.
                 let until = w.tick + WAIT_AGAIN;
                 if let Some(u) = w.units.get_mut(id) {
-                    (u.vit.fusing, u.vit.melt, u.vit.wish, u.vit.wait) = (None, None, Some(kind), until);
-                    u.go = Go::Stay;
+                    part(u, kind, until);
                     lonely.push(id);
                 }
             }
@@ -139,6 +137,26 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     if !lonely.is_empty() {
         look_for_partners(w, rules, &lonely, out);
     }
+}
+
+/// After the fight: nobody goes on fusing with the dead.
+pub fn fallen(w: &mut World) {
+    let of = |u: &Unit| u.gone.is_none() && u.vit.fusing.is_some();
+    let ids: Vec<UnitId> = w.units.iter().filter(|(_, u)| of(u)).map(|r| r.0).collect();
+    for id in ids {
+        let Some((kind, parts)) = w.units.get(id).and_then(|u| u.vit.fusing.clone()) else { continue };
+        if !whole(w, kind, &parts) {
+            let until = w.tick + WAIT_AGAIN;
+            if let Some(u) = w.units.get_mut(id) {
+                part(u, kind, until);
+            }
+        }
+    }
+}
+/// A partner fell or was called away; perhaps another pair has the same grief.
+fn part(u: &mut Unit, kind: KindId, until: u32) {
+    (u.vit.fusing, u.vit.melt, u.vit.wish, u.vit.wait) = (None, None, Some(kind), until);
+    u.go = Go::Stay;
 }
 
 /// Are all still there and of one mind?
@@ -159,10 +177,9 @@ fn lead(w: &mut World, rules: &Rules, kind: KindId, parts: &[UnitId], out: &mut 
             join(w, rules, kind, parts, out);
             return;
         }
-        let to = middle(&places);
         for p in parts {
             if let Some(u) = w.units.get_mut(*p) {
-                u.go = Go::Flung(to, ONE / 24);
+                u.go = Go::Flung(meet, ONE / 24);
                 u.busy_until = now + 1;
                 u.play(Clip::Special, now);
             }
@@ -173,10 +190,11 @@ fn lead(w: &mut World, rules: &Rules, kind: KindId, parts: &[UnitId], out: &mut 
     // `walk` calls it arrived when a crowd stands in the way.
     let halted = all.iter().all(|u| u.walk.there && u.go == Go::To(meet, ONE / 2));
     let gap = all.iter().map(|u| u.at.dist(at) - u.radius - radius).max().unwrap_or(0);
+    let middle = middle(&places);
     if gap <= if stuck > HZ || halted { CROWDED } else { TOGETHER } {
         for p in parts {
             if let Some(u) = w.units.get_mut(*p) {
-                u.vit.melt = Some(now + MELT);
+                (u.vit.meet, u.vit.melt) = (middle, Some(now + MELT));
                 u.go = Go::Stay;
             }
         }

@@ -33,5 +33,5 @@ for x, y, r in ((.3, -.9, .6), (-.7, .9, .5), (3.7, -1.1, .7), (-3.4, 1.0, .6)):
     m.ball('root', (x, y, -.25), (r, r * .9, r * .8), BEDS[2], seg=6, rings=4, jitter=.12, color2=BEDS[3])
 # Kelp left by the last high tide
 for x, z in ((-1.35, 1.9), (1.0, 2.2), (.75, 2.3)): m.tube([(x, -.75, z + .7), (x + .05, -.95, z), (x - .08, -.85, z - .8)], [(.09, .03), (.13, .03), (.03, .02)], '#4e7a5c', 'root', seg=4)
-m.clip('idle', 1.0, lambda t: {})
+m.clip('idle', 2.0, lambda t: {'root': size(1 + .001 * wave(t))})     # a file needs one clip that moves something
 m.done()

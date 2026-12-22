@@ -2,7 +2,7 @@
  "id": "facet",
  "name": "Facet",
  "side": "vit",
- "height": 0.7,
+ "height": 1.015,
  "about": "A curious little mirror. It sees what hides, and shots that pass it bounce on.",
  "clips": {
   "idle": {
@@ -46,8 +46,8 @@
    "bone": "eye",
    "at": [
     0,
-    -0.16,
-    0.4
+    -0.23199999999999998,
+    0.58
    ],
    "about": ""
   },
@@ -65,8 +65,8 @@
    "bone": "star",
    "at": [
     0,
-    -0.16,
-    0.4
+    -0.23199999999999998,
+    0.58
    ],
    "about": "A glint that shows hidden things."
   }

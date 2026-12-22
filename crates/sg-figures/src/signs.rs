@@ -127,7 +127,7 @@ pub fn eggs(pen: &mut Pen, y: f32, ripe: &[f32], t: f32) -> f32 {
 pub fn seats(pen: &mut Pen, y: f32, taken: u32, all: u32) -> f32 {
     let all = all.clamp(1, 12);
     let step = 0.17;
-    let left = -(all - 1) as f32 * step * 0.5;
+    let left = (all - 1) as f32 * step * -0.5;
     for i in 0..all {
         let x = left + i as f32 * step;
         pen.bar(x - 0.07, y, x + 0.07, y + 0.14, alpha(ink(NIGHT), 0.9));

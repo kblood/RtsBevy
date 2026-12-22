@@ -2,8 +2,8 @@
 
 use crate::{draw::*, pool::*};
 use bevy::math::{Quat, Vec3};
-use std::f32::consts::{PI, TAU};
 use sg_shape::{Ink, shade};
+use std::f32::consts::{PI, TAU};
 
 /// A little over the ground, so that it never flickers with it.
 const FLOOR: f32 = 0.06;
@@ -224,7 +224,10 @@ fn cracks(m: &Mark, floor: Vec3, t: f32, to: &mut Brush) {
             a += rand.both() * 0.45;
             points[k] = points[k - 1] + ahead(a) * grown * far / 5.0;
         }
-        for (add, wide, c) in [(false, 0.1, [0.01, 0.008, 0.012, 0.8 * fade]), (true, 0.035f32.max(to.eye.distance(floor) * 0.0022), thin(m.ink, m.ink[3] * fade * fade * fade))] {
+        for (add, wide, c) in [
+            (false, 0.1, [0.01, 0.008, 0.012, 0.8 * fade]),
+            (true, 0.035f32.max(to.eye.distance(floor) * 0.0022), thin(m.ink, m.ink[3] * fade * fade * fade)),
+        ] {
             let rows = (0..6).map(|k| {
                 let side = (points[k.max(1)] - points[k.max(1) - 1]).cross(Vec3::Y).normalize_or_zero() * wide * (1.0 - k as f32 / 5.5);
                 let up = Vec3::Y * if add { 0.012 } else { 0.0 };

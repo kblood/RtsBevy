@@ -220,3 +220,36 @@ fn a_battle_spreads_and_is_the_same_twice() {
     let (b, _) = battle();
     assert_eq!(format!("{:?}", a.w.units), format!("{:?}", b.w.units));
 }
+
+#[test]
+fn a_piledriver_on_the_march_digs_in_and_goes_on() {
+    let mut y = Yard::new();
+    let gun = y.put("piledriver", 0, 600, 1000);
+    let foes = [y.put("bunkhouse", 1, 2000, 1000), y.put("bunkhouse", 1, 2000, 1300)];
+    y.order(gun, Order::AttackMove(Pos { x: 30 * ONE, y: 11 * ONE }));
+    let mut turns = 0;
+    for _ in 0..secs(120) {
+        y.tick();
+        // The part of lane `rig`: legs up and down in two seconds, up as soon as it is sent somewhere.
+        let now = y.w.tick;
+        let u = y.w.units.get_mut(gun).unwrap();
+        match u.order() {
+            _ if u.busy_until > now => {}
+            Some(Order::Cast(Ability::Set, _)) => {
+                (u.set, u.busy_until) = (!u.set, now + 40);
+                u.done();
+                turns += 1;
+            }
+            Some(Order::AttackMove(_)) if u.set => {
+                (u.set, u.busy_until) = (false, now + 40);
+                turns += 1;
+            }
+            _ => {}
+        }
+        if y.u(gun).orders.is_empty() {
+            break;
+        }
+    }
+    assert!(foes.iter().all(|f| y.w.units.get(*f).is_none()), "both houses fall");
+    assert!(y.u(gun).orders.is_empty() && !y.u(gun).set && turns <= 4, "{turns}");
+}

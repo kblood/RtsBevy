@@ -21,6 +21,8 @@ const CROWDED: u32 = 12;
 const HOPELESS: u32 = 60;
 const LEAVE_ALONE: u32 = secs(6);
 
+const UP_OR_DOWN: Order = Order::Cast(Ability::Set, Target::None);
+
 enum Next {
     Same,
     Done,
@@ -28,6 +30,8 @@ enum Next {
     Turn(Order),
     /// This first, then the current one again.
     First(Order),
+    /// On the march: down with the legs, then this one, then on.
+    Siege(UnitId),
 }
 /// What one tick of thinking changes.
 struct Mind {
@@ -61,6 +65,10 @@ impl<'r> Kit<'r> {
 }
 fn can_set(rules: &Rules, u: &Unit) -> bool {
     rules.kind(u.kind).abilities.contains(&Ability::Set)
+}
+/// Can only shoot when it is set up.
+fn digs(rules: &Rules, u: &Unit) -> bool {
+    can_set(rules, u) && rules.kind(u.kind).weapons.iter().all(|x| x.when == When::OnlySet)
 }
 fn mobile(rules: &Rules, u: &Unit) -> bool {
     let k = rules.kind(u.kind);
@@ -160,8 +168,13 @@ pub fn drive(w: &mut World, rules: &Rules, id: UnitId) -> bool {
                 u.go = Go::Stay;
             }
             Next::First(order) => {
-                cancel(u, tick);
                 u.orders.insert(0, order);
+                u.go = Go::Stay;
+                return false;
+            }
+            Next::Siege(t) => {
+                u.orders.insert(0, Order::Attack(t));
+                u.orders.insert(0, UP_OR_DOWN);
                 u.go = Go::Stay;
                 return false;
             }
@@ -237,7 +250,9 @@ fn think(w: &World, rules: &Rules, id: UnitId, u: &Unit, kit: &Kit, m: &mut Mind
     };
     let had = m.target.is_some();
     m.target = m.target.filter(|t| good(*t));
-    let due = (w.tick + id.0).is_multiple_of(LOOK);
+    // One that stands dug in on a march must know at once whether there is anybody left, or its lane packs it up.
+    let marches = matches!(u.order(), Some(Order::AttackMove(_) | Order::Patrol(..)));
+    let due = (w.tick + id.0).is_multiple_of(LOOK) || (marches && u.set && digs(rules, u));
     if !due && !(had && m.target.is_none()) {
         return;
     }
@@ -272,8 +287,10 @@ fn close_in(w: &World, rules: &Rules, u: &Unit, kit: &Kit, m: &mut Mind, chase: 
 /// How near it still has to come. `None`: stays (or `next` says that it sets itself up first).
 fn place_for(rules: &Rules, u: &Unit, kit: &Kit, m: &mut Mind, high: bool, far: i32, chase: bool) -> Option<i32> {
     let siege = !kit.now.iter().any(|a| a.fits(high));
-    if siege && can_set(rules, u) && !u.set && kit.all.iter().any(|a| a.own && a.fits(high) && a.spans(far)) {
-        m.next = Next::First(Order::Cast(Ability::Set, Target::None));
+    // On the way to somebody it goes a little nearer than need be, or one step of theirs makes all the digging useless.
+    let spare = if chase && far > 4 * ONE { ONE / 2 } else { 0 };
+    if siege && can_set(rules, u) && !u.set && kit.all.iter().any(|a| a.own && a.fits(high) && a.spans(far + spare)) {
+        m.next = Next::First(UP_OR_DOWN);
         return None;
     }
     if !chase || !mobile(rules, u) {
@@ -350,7 +367,7 @@ fn arrived(u: &Unit, p: Pos, near: i32) -> bool {
 /// Those that are set up pack up before they go.
 fn go_to(rules: &Rules, u: &Unit, m: &mut Mind, go: Go) {
     if u.set && can_set(rules, u) {
-        m.next = Next::First(Order::Cast(Ability::Set, Target::None));
+        m.next = Next::First(UP_OR_DOWN);
     } else {
         m.go = go;
     }
@@ -414,8 +431,14 @@ fn sweep(w: &World, rules: &Rules, id: UnitId, u: &Unit, to: Pos, there: Next, m
         let still = u.set || !own;
         let range = if still { kit.longest() } else { sight.max(kit.longest()) };
         think(w, rules, id, u, &kit, m, Wish { range, reached: still, leash: None, not: None });
-        if m.target.is_some() {
-            return close_in(w, rules, u, &kit, m, !still);
+        if let Some(t) = m.target {
+            let fights = close_in(w, rules, u, &kit, m, !still);
+            if digs(rules, u) && u.set {
+                m.next = Next::First(Order::Attack(t));
+            } else if matches!(m.next, Next::First(_)) {
+                m.next = Next::Siege(t);
+            }
+            return fights;
         }
         if u.set && w.tick.saturating_sub(m.busy) < PACK_AFTER {
             return false;
@@ -447,6 +470,11 @@ fn attack(w: &World, rules: &Rules, u: &Unit, t: UnitId, m: &mut Mind) -> bool {
     if !b.here() || !w.enemies(u.player, b.player) || !kit.all.iter().any(|a| a.fits(high)) {
         return give_up(m);
     }
+    // It has only stopped for this one on a march: others are nearer now.
+    let marches = matches!(u.orders.get(1), Some(Order::AttackMove(_) | Order::Patrol(..)));
+    if marches && u.set && digs(rules, u) && !(w.sees(u.player, b) && kit.reaches(high, gap(rules, u, b))) {
+        return give_up(m);
+    }
     if !w.sees(u.player, b) {
         // Out of sight: to where it was last seen, and no farther.
         m.target = None;
@@ -463,7 +491,7 @@ fn attack(w: &World, rules: &Rules, u: &Unit, t: UnitId, m: &mut Mind) -> bool {
     if u.set && can_set(rules, u) && !kit.reaches(high, gap(rules, u, b)) && aim::arms(w, rules, u, true).iter().any(|a| a.fits(high)) {
         // Too far for one that is dug in.
         if u.fight.blow.is_none() {
-            m.next = Next::First(Order::Cast(Ability::Set, Target::None));
+            m.next = Next::First(UP_OR_DOWN);
         }
         return false;
     }

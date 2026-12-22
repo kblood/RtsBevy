@@ -65,6 +65,7 @@ for k, p in ARMS.items():
     m.bone(k + '1', p[0], p[2], 'root'); m.bone(k + '2', p[2], p[4], k + '1'); m.bone(k + '3', p[4], p[6], k + '2')
 m.bone('bub1', (.5, -.5, .3), (.5, -.5, .6), 'root', hidden=True)
 m.bone('bub2', (-.45, -.2, .3), (-.45, -.2, .6), 'root', hidden=True)
+m.bone('rubble', (0, 0, .1), (0, 0, .5), 'root', hidden=True)
 m.bone('exit', (0, -3.1, 0), (0, -3.5, 0), 'root')
 m.bone('lamp', (-.5, 1.0, 2.8), (-.5, 1.0, 3.1), 'a3')
 
@@ -106,6 +107,10 @@ for b, x in (('bub1', .5), ('bub2', -.45)):
     y = -.5 if x > 0 else -.2
     for d in ((0, 0, 0, .16), (.2, .12, .22, .10), (-.12, .1, .36, .08)): m.ball(b, (x + d[0], y + d[1], .3 + d[2]), d[3] * 1.2, '#bff8ff', glow=1.2, seg=6, rings=4)
 
+# ---- what fills the hole when it falls in: seen only in `death`
+for x, y, z, r, c in ((0, .1, .10, 1.25, '#5a4a78'), (-.75, .55, .42, .62, SAND), (.62, .72, .45, .66, '#7a3f86'), (.75, -.45, .30, .55, SAND), (-.62, -.55, .30, .56, VIOLET), (.05, .15, .62, .50, '#d9bf95')): m.ball('rubble', (x, y, z), (r, r * .92, r * .62), c, seg=7, rings=4, rot=rz(40 * x) * ry(18 * y), shade=.2)
+for x, y, z, a, k in ((-.15, -.75, .62, 30, -28), (.95, .25, .78, -20, 34), (-1.0, .05, .72, 75, -38)): m.lathe('rubble', (x, y, z), [(.46, 0), (.38, .14), (.14, .24)], TEAM, seg=7, rot=rz(a) * ry(k))
+
 def base(t, busy=0.0):
     p = {'rim': size(1 + .012 * wave(t), None, 1 + .03 * wave(t)), 'lights1': size(1, 1, 1), 'eye': move(.13 * wave(t, .1), .08 * wave(t, .3, 1), 0)}
     for i, k in enumerate('abc'):
@@ -133,9 +138,11 @@ def death(t):
     p = idle(0); g = lambda a, b: ramp(t, a, b)
     for i, k in enumerate('abc'):
         s = {'a': 0, 'b': 1, 'c': -1}[k]; w = bump(t, 0, .2, .45); d = g(.25 + .08 * i, .85 + .05 * i)
-        p[k + '1'] = ry(-14 * s * w) * rx(18 * w * (k == 'a')) * move(-.2 * s * d, -.3 * d * (k == 'a'), -.1 * d) * size(max(1 - d, .002)); p[k + '2'] = ry(-60 * s * d + 30 * w); p[k + '3'] = ry(-80 * s * d)
+        p[k + '1'] = ry(-14 * s * w) * rx(18 * w * (k == 'a')) * move(-.2 * s * d, -.3 * d * (k == 'a'), -.1 * d) * (size(1, None, 1 - .82 * d) if k == 'b' else size(max(1 - d, .002)))      # one arm stays behind, limp; 
+        if k != 'b': p[k + '2'] = ry(-60 * s * d + 30 * w); p[k + '3'] = ry(-80 * s * d)
     p['rim'] = size(1 + .03 * wave(t, 0, 5) * (1 - g(.3, .5)), None, 1) * size(lerp(1, .92, g(.4, 1)), None, lerp(1, .2, g(.35, .95)))
-    p['eye'] = p.get('eye', Pose()) * size(max(1 - g(.45, .7), .002)); p['lights1'] = size(max(1 - g(.3, .5), .002)); p['lights2'] = size(max(1 - g(.45, .65), .002))
+    u = g(.42, .8); p['rubble'] = size(max(lerp(.5, 1.05, u), .002), None, max(u, .002)) if u > 0 else Pose(s=(.001,) * 3)
+    p['eye'] = p.get('eye', Pose()) * size(max(1 - g(.35, .55), .002)); p['lights1'] = size(max(1 - g(.3, .5), .002)); p['lights2'] = size(max(1 - g(.45, .65), .002))
     p['bub1'] = move(0, 0, 3 * g(.3, 1)) * size(max(1.8 * bump(t, .3, .6, 1), .002)); p['bub2'] = move(0, 0, 2.2 * g(.45, 1)) * size(max(2 * bump(t, .45, .7, 1), .002))
     return p
 m.clip('idle', 4.0, idle); m.clip('work', 2.4, work); m.clip('build', 3.0, lambda t: grown(t, idle(0))); m.clip('death', 1.5, death)

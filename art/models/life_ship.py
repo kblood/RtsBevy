@@ -16,7 +16,7 @@ def shell(rows, color, color2=None, skip=(), inner=None):
           'root', color, color2=color2)
 front = [ring(y, r) for y, r in ((-4.1, .1), (-3.7, .62), (-2.9, 1.12), (-1.7, 1.42), (-.4, 1.5))]
 shell(front, HULL, HULL2, skip={(2, 0), (3, 9), (3, 8)})
-shell([ring(y, r * .9) for y, r in ((-3.7, .62), (-2.9, 1.12), (-1.7, 1.42), (-.35, 1.5))], DARK)
+shell([ring(y, r * .82) for y, r in ((-3.7, .62), (-2.9, 1.12), (-1.7, 1.42), (-.35, 1.5))], DARK)
 shell([ring(-1.95, 1.41), ring(-1.65, 1.46)], RUST)
 # Torn edge
 for j in range(0, 10, 1):
@@ -34,7 +34,7 @@ q = rx(-28) * rz(24)
 def stern(p): return q.q @ Vector(p) + Vector((.75, 3.0, .55))
 def sr(y, r, seg=9): return [stern((r * sin(2 * pi * j / seg), y, r * .9 * cos(2 * pi * j / seg))) for j in range(seg)]
 shell([sr(y, r) for y, r in ((-1.0, 1.36), (.2, 1.42), (1.2, 1.12))], HULL, HULL2, skip={(0, 0), (0, 3)})
-shell([sr(y, r) for y, r in ((-.95, 1.2), (.2, 1.28), (1.1, 1.0), (1.12, .05))], DARK)
+shell([sr(y, r) for y, r in ((-.95, 1.1), (.2, 1.14), (1.18, .9), (1.2, .05))], DARK)
 shell([sr(y, r) for y, r in ((.75, 1.25), (1.05, 1.2))], RUST)
 for x, z in ((.5, .35), (-.5, .35), (0, -.5)):
     m.lathe('root', stern((x, 1.05, z)), [(.18, 0), (.26, .2), (.42, .75)], STEEL, seg=7, rot=q * rx(-90), metal=True)
@@ -42,5 +42,5 @@ for x, y, z, sx, a in ((-2.0, .6, .15, 1.2, 30), (2.2, .2, .1, 1.0, -50), (-1.5,
     m.box('root', (x, y, z), (sx, .8, .14), RUST, rot=rz(a) * rx(24) * ry(10))
 for x, y, r in ((0, -.2, 1.5), (.7, 3.0, 1.3), (-.3, -2.2, 1.0), (1.7, 1.2, .8)):
     m.ball('root', (x, y, -.7), (r, r * 1.1, .95), '#a8967c', seg=7, rings=4, jitter=.18, color2='#d8c8a8')
-m.clip('idle', 1.0, lambda t: {})
+m.clip('idle', 2.0, lambda t: {'root': size(1 + .001 * wave(t))})     # a file needs one clip that moves something
 m.done()

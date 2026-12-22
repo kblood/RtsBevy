@@ -58,16 +58,16 @@ for i in range(2): m.bone(f'puff{i}', (.06 - .12 * i, -.05, .85), (.06 - .12 * i
 N = 14; q = lambda j, k: 1 + .09 * sin(3 * j + k) + .05 * sin(7 * j)
 G = lambda r, z, k: [polar(r * q(j, k), 2 * pi * j / N, z) for j in range(N)]
 m.rings('rock', [G(1.62, 0, 0), G(1.42, .16, 0), G(.86, .30, 1), G(.60, .70, 1), G(.52, .86, 1), G(.38, .84, 1), G(.34, .62, 1)], '#35225c', color2=VIOLET2, shade=.2)
-m.rings('rock', [G(.38, .70, 1), G(.2, .76, 1)], LIGHT, top=True, glow=4)
+m.rings('lamp', [G(.38, .70, 1), G(.2, .76, 1)], LIGHT, top=True, glow=4)
 for d, l in ((8, 1.42), (62, 1.30), (104, 1.2), (205, 1.2), (262, 1.30), (345, 1.35)):      # shining cracks
-    a = F + rad(d); s = polar(1, a + pi / 2, 0); m.raw([polar(.62, a, .73) + s * .07, polar(.90, a, .35) + s * .09, polar(l, a, .23), polar(.90, a, .35) - s * .05, polar(.62, a, .73) - s * .05], [[4, 3, 2, 1, 0], [0, 1, 2, 3, 4]], 'rock', LIGHT, glow=3)
+    a = F + rad(d); s = polar(1, a + pi / 2, 0); m.raw([polar(.62, a, .73) + s * .07, polar(.90, a, .35) + s * .09, polar(l, a, .23), polar(.90, a, .35) - s * .05, polar(.62, a, .73) - s * .05], [[4, 3, 2, 1, 0], [0, 1, 2, 3, 4]], 'lamp', LIGHT, glow=3)
 for d, r, s in ((20, 1.42, .2), (150, 1.45, .24), (205, 1.42, .2), (262, 1.5, .17), (100, 1.5, .17)): m.ball('rock', polar(r, F + rad(d), .10), (s, s, s * .9), VIOLET2, seg=7, rings=5)
 
 # ---- the worms
 for i, (d, r, h, w) in enumerate(WO):
     a, b = foot(i), head(i); o = polar(1, F + rad(d), 0); L = b - a; at = lambda k: a + L * k + o * (-.16 * sin(pi * k)) * h * .5 + polar(1, F + rad(d + 90), 0) * .05 * h * sin(2 * pi * k) * (1 if i % 2 else -1)
     m.tube([at(k) for k in (0, .3, .55, .8, 1)], [w * 1.12, w * .92, w * .95, w * .92, w * 1.15], '#d9a98c', f't{i}', seg=8, color2=SAND2, shade=.08)
-    for k in ((.80, .42) if h > 1.4 else (.72,)): z = .15 / h; m.tube([at(k - z), at(k), at(k + z)], [w * 1.04, w * 1.26, w * 1.04], TEAM, f't{i}', seg=8, cap=False, shade=.04)
+    for k in ((.80, .42) if h > 1.4 else (.72,)): z = (.27 if k > .6 else .17) / h; m.tube([at(k - z), at(k - z * .3), at(k + z)], [w * 1.06, w * 1.38, w * 1.18], TEAM, f't{i}', seg=8, cap=False, shade=.04)
     # plume: broad feathers falling outwards round a light
     n = 7; s = w / .27 * .88
     for j in range(n):
@@ -78,8 +78,10 @@ for i, r in enumerate((.26, .22)): m.ball(f'puff{i}', m.bones[f'puff{i}'][0], r,
 
 # ---- clips
 def pump(x): x %= 1.0; return track(x, (0, 0), (.18, 1), (.42, -.45), (.7, 0), (1, 0))       # closes quickly, throws open, rests
+def shine(x, z):     # the light follows the rock, although it has its own bone and can go out
+    h = m.bones['lamp'][0]; return size(x, None, z) * move(0, (x - 1) * h.y, (z - 1) * h.z)
 def calm(t, n=1, k=1.0):
-    p = {'rock': size(1 + .006 * k * wave(t, 0, n))}
+    r = 1 + .006 * k * wave(t, 0, n); p = {'rock': size(r), 'lamp': shine(r, r)}
     for i, (d, r, h, w) in enumerate(WO):
         a = F + rad(d); f = i * .14; p[f't{i}'] = lean(a, 2.2 * k * wave(t, f, n)) * lean(a + pi / 2, 2.0 * k * wave(t, f + .25, n)); s = .06 * k * wave(t, f + .1, n); p[f'p{i}'] = lean(a, 4 * k * wave(t, f - .15, n)) * size(1 + s, None, 1 - s)
     return p
@@ -90,10 +92,11 @@ def work(t):
     return p
 def build(t):
     g = {'rock': size(max(.02, pop(t, 0, .28, .06)), None, pop(t, .04, .34, .1))}
+    g['lamp'] = shine(g['rock'].s.x, g['rock'].s.z)
     for i in range(7): a = .20 + .07 * [0, 2, 1, 4, 3, 5, 6][i] * .85; g[f't{i}'] = grow(t, a, a + .26); k = ramp(t, a + .24, a + .42); g[f'p{i}'] = size(lerp(.28, 1, pop(t, a + .24, a + .42, .2)), None, lerp(.8, 1, k))
     return merge(calm(0), g)
 def death(t):
-    g = {'rock': size(1 + .06 * ramp(t, .4, 1), None, 1 - .5 * ramp(t, .35, 1))}
+    o = 1 - ramp(t, .22, .5); g = {'rock': size(1 + .06 * ramp(t, .4, 1), None, 1 - .62 * ramp(t, .35, 1)), 'lamp': shine(o, o)}
     for i, (d, r, h, w) in enumerate(WO): s = .06 * ((i * 3) % 7); k = clamp((t - s) / .5) ** 2; c = ramp(t, s * .5, s * .5 + .25); g[f't{i}'] = lean(F + rad(d + 14 * (i % 3 - 1)), 80 * k) * size(1, None, 1 - .45 * k) * move(0, 0, -.02 * k); g[f'p{i}'] = size(1 - .5 * c, None, 1 - .25 * c)
     return merge(calm(0), g)
 m.clip('idle', 4.0, calm); m.clip('work', 3.0, work); m.clip('build', 3.0, build); m.clip('death', 1.5, death)

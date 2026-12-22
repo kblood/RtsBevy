@@ -103,7 +103,8 @@ fn wet_ground_follows_tide_and_springs_but_climbs_no_cliff() {
     let quiet = w.tide.wet_changes;
     run(&mut w, &r, secs(20));
     assert_eq!(w.tide.wet_changes, quiet, "nothing to do while nothing changes");
-    run(&mut w, &r, LOW_TIDE - w.tick + 10);
+    let left = LOW_TIDE - w.tick;
+    run(&mut w, &r, left + 10);
     let creeping = wet(&w);
     assert!(creeping > low);
     run(&mut w, &r, secs(4));

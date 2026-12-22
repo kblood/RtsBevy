@@ -33,7 +33,7 @@ pub fn units() -> Vec<Row> {
             ["Yellow. Draws a ray through a ring of light. Goes through steel and shell, and reaches flyers.",
              "Gul. Spænder en stråle gennem en ring af lys. Går gennem stål og skal og når flyvere."])
             .body(Soft, 42, 32, 0).cost(75, 15, 2, 20).pace(275, 40, 9).from("kiln", &[])
-            .arms([w(Ray, 12, 550, 120, 56).plus(Hard, 8).air()]),
+            .arms([w(Ray, 12, 550, 120, 56).plus(Hard, 11).air()]),
         u("gloss", 'L', ["Gloss", "Glans"],
             ["Blue. Hides behind a pane larger than itself, then shoves. Whoever is shoved walks slowly for a while.",
              "Blå. Gemmer sig bag en rude, der er større end den selv, og skubber så. Den skubbede går langsomt lidt."])
@@ -42,8 +42,8 @@ pub fn units() -> Vec<Row> {
         u("pyre", 'Y', ["Pyre", "Bål"],
             ["Red and red. Swings a censer of fire all around. The more come, the warmer it gets.",
              "Rød og rød. Svinger et røgelseskar af ild hele vejen rundt. Jo flere der kommer, jo varmere bliver det."])
-            .body(Hard, 175, 80, 1).cost(0, 0, 4, 0).pace(265, 70, 8).fused(&["flint", "flint"], &["crucible"])
-            .arms([w(Fire, 15, 50, 125, 52).plus(Soft, 7).splash(110).gives(Burning, 10)]).bulk(3),
+            .body(Hard, 160, 72, 1).cost(0, 0, 4, 0).pace(265, 70, 8).fused(&["flint", "flint"], &["crucible"])
+            .arms([w(Fire, 14, 50, 125, 52).plus(Soft, 7).splash(110).gives(Burning, 10)]).bulk(3),
         u("sunlance", 'L', ["Sunlance", "Solspyd"],
             ["Yellow and yellow. One beam, very long, straight through everybody in the way. Fells giants, breaks if touched.",
              "Gul og gul. Én stråle, meget lang, lige igennem alle på vejen. Fælder kæmper, går i stykker ved berøring."])
@@ -61,7 +61,7 @@ pub fn units() -> Vec<Row> {
         flyer("flare", 'F', ["Flare", "Ildfugl"],
             ["Red and yellow. A bird of hot panes that dives and leaves the ground on fire. Workers hate it.",
              "Rød og gul. En fugl af varme ruder, der dykker og sætter ild til jorden. Arbejdere hader den."])
-            .body(Soft, 100, 55, 0).cost(0, 0, 4, 0).pace(450, 70, 10).fused(&["flint", "glint"], &["crucible", "atelier"])
+            .body(Soft, 90, 48, 0).cost(0, 0, 4, 0).pace(450, 70, 10).fused(&["flint", "glint"], &["crucible", "atelier"])
             .arms([w(Fire, 19, 120, 140, 56).plus(Soft, 9).splash(80).air().gives(Burning, 10)]),
         u("viridian", 'V', ["Viridian", "Viridian"],
             ["Yellow and blue. Waters friends with light until they are whole. Enemies in the same light walk as if in honey.",
@@ -77,8 +77,8 @@ pub fn units() -> Vec<Row> {
         u("aurora", 'R', ["Aurora", "Aurora"],
             ["All three make white. Six wings, one beam, and a sweep that tidies half a battlefield.",
              "Alle tre bliver til hvid. Seks vinger, én stråle og et fejende sving, der rydder op på den halve slagmark."])
-            .body(Huge, 250, 140, 2).cost(0, 0, 6, 0).pace(220, 130, 10).fused(&["flint", "glint", "gloss"], &["crucible", "basilica"])
-            .arms([w(Beam, 22, 600, 130, 50).line().air()])
+            .body(Huge, 235, 130, 2).cost(0, 0, 6, 0).pace(220, 130, 10).fused(&["flint", "glint", "gloss"], &["crucible", "basilica"])
+            .arms([w(Beam, 20, 600, 130, 50).line().air()])
             .can(150, [Sweep]).too_big(),
         u("facet", 'F', ["Facet", "Facet"],
             ["A mirror the size of a plate. Climbs, spies, finds hidden ones, and your rays bounce off it on to a second enemy.",
@@ -89,14 +89,14 @@ pub fn units() -> Vec<Row> {
         u("kaleido", 'K', ["Kaleido", "Kalejdo"],
             ["Look into it and count your friends again. Two of them are not there, but the enemy does not know that.",
              "Kig ind i det og tæl dine venner igen. To af dem er der ikke, men det ved fjenden ikke."])
-            .body(Soft, 70, 60, 0).cost(75, 55, 2, 28).pace(255, 50, 10).from("atelier", &["crucible"])
+            .body(Soft, 70, 60, 0).cost(75, 55, 2, 28).pace(255, 50, 10).from("atelier", &[])
             .arms([w(Ray, 11, 550, 120, 50)])
             .can(150, [Images]).bulk(2),
         flyer("rosewindow", 'R', ["Rose Window", "Rosevindue"],
             ["A church window that left the church. Turns slowly and rains shards on everything, near and high.",
              "Et kirkevindue, der gik ud af kirken. Drejer langsomt og lader det regne med skår på alt, lavt og højt."])
-            .body(Huge, 370, 220, 2).cost(375, 190, 8, 110).pace(170, 200, 10).from("basilica", &[])
-            .arms([w(Shard, 15, 550, 55, 20).air().fly(2000).splash(60).jumps(1)]),
+            .body(Huge, 370, 220, 2).cost(375, 230, 8, 110).pace(170, 200, 10).from("basilica", &[])
+            .arms([w(Shard, 27, 550, 110, 52).air().fly(2000).splash(60).jumps(1)]),
     ]
 }
 
@@ -131,14 +131,14 @@ pub fn buildings() -> Vec<Row> {
         b("crucible", 'C', 3, ["Crucible", "Smeltedigel"],
             ["Where colours meet. Opens fusing in pairs, and all upgrades of the Vitrine.",
              "Her mødes farverne. Åbner for sammensmeltning i par og alle Vitrinernes forbedringer."])
-            .walls(550, 350, 1).cost(150, 30, 0, 52).from("gleaner", &["kiln"]),
+            .walls(550, 350, 1).cost(150, 45, 0, 52).from("gleaner", &["kiln"]),
         b("atelier", 'I', 3, ["Atelier", "Atelier"],
             ["Fine work, steady hands. Facets and Kaleidos, and the pattern for Sunlance and Flare.",
              "Fint arbejde og rolige hænder. Facetter og Kalejdoer og mønstret til Solspyd og Ildfugl."])
-            .walls(500, 330, 1).cost(150, 45, 0, 56).from("gleaner", &["kiln"]),
+            .walls(500, 330, 1).cost(150, 60, 0, 56).from("gleaner", &["crucible"]),
         b("basilica", 'D', 4, ["Basilica", "Basilika"],
             ["So much light that all colours become white. Aurora and the Rose Window.",
              "Så meget lys, at alle farver bliver hvide. Aurora og Rosevinduet."])
-            .walls(750, 550, 1).cost(275, 150, 0, 110).from("gleaner", &["crucible", "atelier"]),
+            .walls(750, 550, 1).cost(275, 180, 0, 110).from("gleaner", &["crucible", "atelier"]),
     ]
 }

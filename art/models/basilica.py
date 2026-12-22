@@ -195,11 +195,11 @@ def death(t):
     f = fall(t, .12, .34); p['halo'] = move(.8 * f, -1.0 * f, -3.6 * f - 1.35 * fall(t, .46, .25)) * ry(24 * f) * rx(18 * f)
     f = fall(t, .16, .36); h = ramp(t, .16, .52); p['spire_l'] = move(.5 * h, -.5 * h, -4.55 * f) * ry(82 * h) * rx(24 * h); f = fall(t, .24, .36); h = ramp(t, .24, .60); p['spire_r'] = move(-.4 * h, .6 * h, -4.6 * f) * ry(-84 * h) * rx(-28 * h)
     f = fall(t, .20, .40); p['rose'] = move(0, -.75 * f, -3.85 * f) * rx(62 * f) * rz(16 * f)
-    for i, (x, y) in enumerate(((14, 1), (-20, -1), (16, 1))): f = fall(t, .26 + .06 * i, .34); p[f'roof{i}'] = move(.3 * y * f, -.2 * f, -2.45 * f) * ry(x * f) * size(1, 1, 1 - .45 * f)
+    for i, (x, y) in enumerate(((34, 1), (-42, -1), (26, 1))): f = fall(t, .26 + .06 * i, .34); p[f'roof{i}'] = move(1.0 * y * f, -.3 * f, -2.3 * f) * ry(x * f) * rz((28, -34, 20)[i] * f) * size(1, 1, 1 - .3 * f)
     for s, k, a in (('_l', 1, .40), ('_r', -1, .46)):
-        f = fall(t, a, .46); p['tower' + s] = move(-.1 * k * f, .2 * f, -.25 * f) * ry(9 * k * f) * rx(10 * f) * size(1, 1, 1 - .66 * f)
-        f = fall(t, a - .04, .44); p['arm' + s] = move(.05 * k * f, 0, 0) * ry(8 * k * f) * size(1, 1, 1 - .72 * f); p['butt' + s] = move(0, 0, -.2 * f) * ry(20 * k * f) * rz(20 * f) * size(1, 1, 1 - .6 * f)
-    f = fall(t, .38, .46); p['nave'] = size(1, 1, 1 - .74 * f) * rx(3 * f); p['choir'] = size(1, 1, 1 - .70 * f) * rx(-7 * f)
+        f = fall(t, a, .46); p['tower' + s] = (move(-.5 * f, .3 * f, .4 * f) * ry(80 * f) * rz(-14 * f) * size(1, 1, 1 - .25 * f)) if k > 0 else (move(.1 * f, .2 * f, -.25 * f) * ry(-9 * f) * rx(10 * f) * size(1, 1, 1 - .66 * f))
+        f = fall(t, a - .04, .44); p['arm' + s] = move((-.1, .3)[k < 0] * k * f, (.5, .1)[k < 0] * f, .15 * f) * ry((24, 62)[k < 0] * k * f) * rz((-22, 16)[k < 0] * f) * size(1, 1, 1 - (.66, .50)[k < 0] * f); p['butt' + s] = move(0, 0, -.2 * f) * ry(20 * k * f) * rz(20 * f) * size(1, 1, 1 - .6 * f)
+    f = fall(t, .38, .46); p['nave'] = size(1, 1, 1 - .74 * f) * rx(3 * f); p['choir'] = move(.2 * f, .25 * f, 0) * rx(24 * f) * rz(12 * f) * size(1, 1, 1 - .62 * f)
     return p
 m.clip('idle', 6.0, idle); m.clip('work', 3.0, work); m.clip('build', 3.0, build); m.clip('death', 1.5, death)
 m.done()

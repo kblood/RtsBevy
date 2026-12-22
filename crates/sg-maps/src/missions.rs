@@ -72,7 +72,7 @@ pub fn brine(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     // The first tide comes soon, and with it the first brood.
     w.tide.turns = secs(25);
     w.player_mut(ME).salt = 100;
-    place(&mut w, rules, ME, &[("kelpbed", 14, 26), ("broodpool", 19, 35)]);
+    place(&mut w, rules, ME, &[("kelpbed", 20, 29), ("broodpool", 19, 35)]);
     let pool = rules.named("broodpool");
     let eggs = ["nipper", "nipper", "snapper", "snapper"].map(|k| (rules.named(k), 0));
     for (_, u) in w.units.iter_mut().filter(|(_, u)| u.kind == pool) {

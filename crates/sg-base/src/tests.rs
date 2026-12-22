@@ -114,6 +114,14 @@ fn siphon_becomes_the_building_and_gleaner_goes() {
             People::Brine => assert!(w.units.get(id).is_none()),
             _ => assert!(w.units.get(id).unwrap().orders.is_empty()),
         }
+        // Not from the foot of a cliff, and nothing is paid.
+        let low = put(&mut w, &rules, ME, worker, Tile::new(30, 33));
+        (28..32).for_each(|y| (0..48).for_each(|x| w.map[Tile::new(x, y)].level = 1));
+        order(&mut w, low, Order::Build(kind, Tile::new(30, 31)));
+        let salt = w.players[0].salt;
+        step(&mut w, &rules, &mut Vec::new());
+        assert!(w.asks.units.is_empty() && w.players[0].salt == salt);
+        w.units.get_mut(low).unwrap().orders.clear();
         let before = w.players[0].room;
         let out = run(&mut w, &rules, rules.kind(kind).time + 2);
         assert!(out.iter().any(|e| matches!(e, Event::Built { .. })), "{key}");
@@ -203,6 +211,20 @@ fn queue_is_full_after_five_and_cancel_pays_back() {
     say(&mut w, ME, vec![yard], What::TearDown);
     run(&mut w, &rules, 1);
     assert_eq!(w.players[0].salt, 2000 - rules.kind(mule).salt);
+    // An upgrade: once at a time, dearer each time, and it stays learnt.
+    let Some((i, up)) = rules.upgrades.iter().enumerate().find(|(_, u)| u.people == People::Rig && u.levels > 1) else { return };
+    let (id, what) = (UpgradeId(i as u16), Making::Upgrade(UpgradeId(i as u16)));
+    for (n, need) in up.needs.iter().chain([&up.at]).enumerate() {
+        put(&mut w, &rules, ME, rules.kind(*need).key, Tile::new(5 + 6 * n as u8, 40));
+    }
+    let houses = w.units.ids();
+    say(&mut w, ME, houses.clone(), What::Learn(id));
+    run(&mut w, &rules, 1);
+    assert_eq!(may_learn(&w, &rules, ME, id), Err(Refusal::Queue));
+    assert_eq!(price_of(&w, &rules, ME, &what), (up.salt, up.glow));
+    let out = run(&mut w, &rules, up.time);
+    assert!(out.contains(&Event::Learnt { player: ME, upgrade: id, level: 1 }));
+    assert_eq!(price_of(&w, &rules, ME, &what), (up.salt * 3 / 2, up.glow * 3 / 2));
 }
 
 #[test]

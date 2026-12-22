@@ -114,7 +114,7 @@ m.bone('drop', (0, 0, 3.95), (0, 0, 4.5), 'root')
 # ---- plinth, fire inside, shell of six porcelain petals with the fire showing between them
 m.lathe('base', (0, 0, 0), [(2.85, 0), (2.85, .12), (2.1, .16), (1.95, .28)], WHITE, seg=12)
 m.band('base', (0, 0, .10), 2.72, 2.92, .16, GOLD, n=12, metal=True)
-for a0, a1 in ((-129, -111), (-69, -51), (-8, 188)): m.band('base', (0, 0, .15), 2.12, 2.62, .12, TEAM, a0=a0, a1=a1, n=2 if a0 < -9 else 7)
+for a0, a1 in ((-129, -111), (-69, -51), (-8, 16), (164, 188)): m.band('base', (0, 0, .15), 2.12, 2.62, .12, TEAM, a0=a0, a1=a1, n=2)
 m.lathe('core', (0, 0, 0), [(1.45, .28), (1.60, 1.3), (1.30, 2.2), (.72, 2.95)], '#ff7a24', seg=12, glow=2)
 prof = [(1.62, .28), (1.78, 1.25), (1.46, 2.25), (.80, 3.02)]
 for i, a in enumerate(PET):

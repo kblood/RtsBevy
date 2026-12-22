@@ -23,8 +23,8 @@ pub fn units() -> Vec<Row> {
         u("nipper", 'N', ["Nipper", "Niver"],
             ["Two in every egg, each with one enormous claw and no patience. Good against whoever shoots slowly.",
              "To i hvert æg, hver med en kæmpe klo og ingen tålmodighed. Gode mod alle, der skyder langsomt."])
-            .body(Soft, 33, 0, 0).cost(50, 0, 1, 12).pace(350, 35, 8).from("broodpool", &[])
-            .arms([w(Blow, 6, 20, 80, 33)])
+            .body(Soft, 32, 0, 0).cost(50, 0, 1, 10).pace(350, 35, 8).from("broodpool", &[])
+            .arms([w(Blow, 6, 20, 95, 33)])
             .moves(Swims).with(|k| k.brood = 2),
         u("snapper", 'S', ["Snapper", "Pistolreje"],
             ["Snaps its claw so hard that the air breaks. Cracks shells, glass and engine hoods, and shoots at flyers.",
@@ -35,7 +35,7 @@ pub fn units() -> Vec<Row> {
             ["Rolls up to you, looks at you with both eyes, and bursts. It means it kindly. Aim it at crowds.",
              "Triller hen til dig, ser på dig med begge øjne og springer. Det er kærligt ment. Send det mod flokke."])
             .body(Soft, 60, 0, 1).cost(50, 15, 1, 14).pace(360, 40, 8).from("broodpool", &[])
-            .arms([w(Spines, 42, 25, 100, 47).plus(Soft, 24).splash(130)]),
+            .arms([w(Spines, 42, 25, 120, 47).plus(Soft, 24).splash(130)]),
         u("volt", 'V', ["Volteel", "Strømål"],
             ["Its lightning likes company and jumps on to the next two, further on wet ground.",
              "Dens lyn kan lide selskab og springer videre til de næste to, længere på våd jord."])
@@ -99,7 +99,7 @@ pub fn units() -> Vec<Row> {
         u("leviathan", 'L', ["Leviathan", "Leviatan"],
             ["The sea came along with it. Lets everything fall, and swallows one enemy whole. It is not in a hurry.",
              "Den tog havet med. Lader alt falde og sluger én fjende hel. Den har ikke travlt."])
-            .body(Huge, 820, 0, 3).cost(400, 200, 8, 110).pace(180, 170, 9).from("abyss", &["moonaltar", "driftnest"])
+            .body(Huge, 820, 0, 3).cost(400, 240, 8, 110).pace(180, 170, 9).from("abyss", &["moonaltar", "driftnest"])
             .arms([w(Blow, 46, 90, 190, 69).splash(180)])
             .can(150, [Swallow]).moves(Swims).too_big().with(|k| k.wets = 4),
     ]
@@ -125,7 +125,7 @@ pub fn buildings() -> Vec<Row> {
         b("broodpool", 'O', 3, ["Brood Pool", "Yngledam"],
             ["Warm water, soft light, no running. Nippers, Snappers, Urchins; all hatch when the tide is in.",
              "Varmt vand, dæmpet lys og ingen løben ved bassinet. Nivere, Pistolrejer, Søpindsvin; alle klækkes ved højvande."])
-            .walls(750, 0, 0).cost(100, 0, 0, 32).from("siphon", &[]),
+            .walls(750, 0, 0).cost(100, 0, 0, 26).from("siphon", &[]),
         b("grotto", 'G', 3, ["Grotto", "Grotte"],
             ["Whatever grew too big for the pool: Volteels, Coursers, Bulwarks, Anglers.",
              "Alt det, der blev for stort til dammen: Strømål, Søgangere, Bolværker, Havtasker."])

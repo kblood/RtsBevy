@@ -54,7 +54,9 @@ fn zone(p: &mut Pool, z: &Zone, at: Vec3, r: f32, left: f32, seed: u32) {
         }
         ZoneKind::Poison => {
             let c = hex(0x9DFF3C);
-            p.rate(1.0 + 0.8 * area, |r2| cloud(at + r2.disc(r * 0.9) + Vec3::Y * r2.within(0.2, 1.1), 0.6, 1.5, thin(shade(c, 0.4), 0.34), r2));
+            p.rate(1.0 + 0.8 * area, |r2| {
+                cloud(at + r2.disc(r * 0.9) + Vec3::Y * r2.within(0.2, 1.1), 0.6, 1.5, thin(shade(c, 0.4), 0.34), r2)
+            });
             bubbles(p, at + Vec3::Y * 0.4, r * 0.75, (1.0 + 0.6 * area) * dt, c);
             p.mark(Mark { size: r * 1.1, ink: thin(shade(c, 0.22), 0.5 * left), add: false, ..floor });
             p.mark(Mark { size: r, ink: thin(c, 0.12 * left), ..floor });
@@ -82,7 +84,15 @@ fn zone(p: &mut Pool, z: &Zone, at: Vec3, r: f32, left: f32, seed: u32) {
             let c = hex(0xFFD27A);
             let beat = 1.0 + 0.2 * (p.now * 17.0).sin();
             for (form, size, by) in [(Form::Star, 1.5, 2.4), (Form::Soft, 1.1, 1.6)] {
-                p.put(Bit { form, at: high, life: 0.0, size: size * beat * left, ink: thin(hot(c, by), 0.9), turn: p.now, ..Bit::default() });
+                p.put(Bit {
+                    form,
+                    at: high,
+                    life: 0.0,
+                    size: size * beat * left,
+                    ink: thin(hot(c, by), 0.9),
+                    turn: p.now,
+                    ..Bit::default()
+                });
             }
             p.rate(26.0 * left, |r2| Bit {
                 form: Form::Streak,
@@ -163,7 +173,15 @@ pub fn sea(p: &mut Pool, stage: &Stage) {
         let shore = [(1, 0), (-1, 0), (0, 1), (0, -1)].into_iter().find(|(dx, dy)| !low(x + dx, y + dy));
         let Some((dx, dy)) = shore else {
             if p.rand.one() < 0.12 {
-                p.mark(Mark { sign: Sign::Ring(0.1), at: at.with_y(high), size: 0.8, ink: thin(FOAM, 0.25), life: 1.4, add: false, ..Mark::default() });
+                p.mark(Mark {
+                    sign: Sign::Ring(0.1),
+                    at: at.with_y(high),
+                    size: 0.8,
+                    ink: thin(FOAM, 0.25),
+                    life: 1.4,
+                    add: false,
+                    ..Mark::default()
+                });
             }
             continue;
         };

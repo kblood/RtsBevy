@@ -32,7 +32,7 @@ const ICONS: &str = "kind.mule kind.rivet kind.torcher kind.lookout kind.skipjac
  ui.salt ui.glow ui.room.Rig ui.room.Brine ui.room.Vit ui.idle ui.tide ui.egg ui.Kiln ui.Ward ui.Edge ui.armour ui.kills ui.speed ui.sight \
  ui.wreck ui.alarm ui.done ui.crown ui.pause \
  up.longer_nails up.spare_plates up.heavier_scrap up.double_canvas up.long_cables up.greased_hinges up.taller_tower up.sharp_claws \
- up.thick_shells up.long_barbs up.slick_skin up.deep_tide up.moon_milk up.quick_claws up.keen_edges up.tempered_glass up.hot_panes \
+ up.thick_shells up.long_barbs up.slick_skin up.deep_tide up.deep_springs up.quick_claws up.keen_edges up.tempered_glass up.hot_panes \
  up.double_glazing up.thick_lead up.quick_shutters up.wide_rings";
 
 #[test]

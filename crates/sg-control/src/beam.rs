@@ -55,11 +55,6 @@ impl Beam {
     pub fn at(&self, far: f32) -> Vec3 {
         self.from + self.along * far
     }
-    /// Where it comes down to this height.
-    pub fn at_height(&self, y: f32) -> Option<Vec3> {
-        let t = (y - self.from.y) / self.along.y;
-        (self.along.y.abs() > 1e-4 && t > 0.0).then(|| self.at(t))
-    }
     /// The first ground it meets: floors, ramps and the sides of cliffs. Beside the map the ground lies at height 0.
     pub fn ground(&self, map: &Map) -> Option<Vec3> {
         self.meet(|p| height(map, pos_at(p)), 3.0 * STEP + 0.5, -2.0 * BASIN - 0.5)

@@ -39,8 +39,9 @@ pub fn minimap(w: &World, rules: &Rules, player: PlayerId, all_seeing: bool) -> 
     let mut dots: Vec<Dot> = map
         .tiles()
         .map(|t| {
-            let ground = ground(map, t, w.tide.level);
-            match sight(t) {
+            let sight = sight(t);
+            let ground = ground(map, t, w.tide.level, sight == 2);
+            match sight {
                 0 => mix(ground, NIGHT, NEVER),
                 1 => mix(ground, NIGHT, ONCE),
                 _ => ground,
@@ -91,7 +92,8 @@ pub fn minimap(w: &World, rules: &Rules, player: PlayerId, all_seeing: bool) -> 
     (usize::from(map.wide), usize::from(map.high), dots)
 }
 
-fn ground(map: &Map, t: Tile, tide: i32) -> Dot {
+/// Wet ground in the fog would give a Brine base away: only shown where one sees it.
+fn ground(map: &Map, t: Tile, tide: i32, seen: bool) -> Dot {
     let Some(c) = map.get(t) else { return NIGHT };
     let mut dot = match c.ground {
         Ground::Deep => return DEEP,
@@ -100,7 +102,7 @@ fn ground(map: &Map, t: Tile, tide: i32) -> Dot {
         Ground::Land if c.ramp => RAMP,
         Ground::Land => LAND[usize::from(c.level).min(LAND.len() - 1)],
     };
-    if c.wet {
+    if c.wet && seen {
         dot = mix(dot, WET, 550);
     }
     // Evening light from the north-west: cliffs show as a bright and a dark line.
@@ -136,6 +138,9 @@ mod tests {
         let (wide, high, low) = minimap(&w, &rules, PlayerId(0), false);
         assert_eq!((wide, high, low.len()), (32, 24, 32 * 24));
         w.tide.level = 1000;
+        let fog = low[23 * 32 + 1];
+        w.map[Tile::new(1, 23)].wet = true;
+        assert_eq!(minimap(&w, &rules, PlayerId(0), false).2[23 * 32 + 1], fog, "no wet ground through the fog");
         let (.., full) = minimap(&w, &rules, PlayerId(0), true);
         assert_ne!(low[3 * 32 + 3], full[3 * 32 + 3], "the basin fills");
         assert_eq!(low[4 * 32 + 4], full[4 * 32 + 4], "one's own");

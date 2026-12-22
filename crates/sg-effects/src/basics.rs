@@ -42,8 +42,15 @@ pub fn sparks(p: &mut Pool, at: Vec3, way: Vec3, c: Ink, n: f32, speed: f32) {
 }
 /// Soft light that swells and is gone.
 pub fn flash(p: &mut Pool, at: Vec3, c: Ink, size: f32) {
-    let b =
-        Bit { at, life: 0.14, size: size * 0.6, grow: size * 0.9, ink: thin(pale(hot(c, 1.5), 0.3), 0.7), end: thin(c, 0.0), ..Bit::default() };
+    let b = Bit {
+        at,
+        life: 0.14,
+        size: size * 0.6,
+        grow: size * 0.9,
+        ink: thin(pale(hot(c, 1.5), 0.3), 0.7),
+        end: thin(c, 0.0),
+        ..Bit::default()
+    };
     p.put(b);
     let turn = p.rand.one() * 3.0;
     p.put(Bit { form: Form::Star, size: size * 0.95, grow: size * 0.3, life: 0.12, turn, ink: pale(hot(c, 2.2), 0.6), ..b });

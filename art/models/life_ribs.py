@@ -28,5 +28,5 @@ for s in (1, -1):
 for i in range(4): m.spike('root', (-.24 + (.32 - i * .02) * (-1) ** i, -4.0 - i * .35, .3), (-.24 + .34 * (-1) ** i, -4.05 - i * .35, -.5), .1, BONE2, seg=4)
 for x, y, r in ((1.9, -1.2, .75), (-1.8, 2.0, .8), (.6, 3.9, .7), (-1.2, -2.0, .7)):
     m.ball('root', (x, y, -.55), (r, r * 1.2, .85), '#b8a486', seg=6, rings=4, jitter=.15, color2=MOSS)
-m.clip('idle', 1.0, lambda t: {})
+m.clip('idle', 2.0, lambda t: {'root': size(1 + .001 * wave(t))})     # a file needs one clip that moves something
 m.done()

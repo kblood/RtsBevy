@@ -16,6 +16,9 @@ sg-rig.workspace = true
 
 [dev-dependencies]
 sg-rules.workspace = true
+# Whole games: `tests/games.rs`.
+sg-maps.workspace = true
+sg-sim.workspace = true
 
 [lints]
 workspace = true

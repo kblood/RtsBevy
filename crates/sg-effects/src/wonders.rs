@@ -41,7 +41,19 @@ fn rig(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: UnitId
         });
         for turn in 0..3 {
             let go = ahead(turn as f32 * 2.1) + Vec3::Y * 0.3;
-            p.put(Bit { form: Form::Splinter, at: end, go, life: 0.0, size: 0.16, grow: 0.16, ink: GILT, end: GILT, add: false, turn: turn as f32, ..Bit::default() });
+            p.put(Bit {
+                form: Form::Splinter,
+                at: end,
+                go,
+                life: 0.0,
+                size: 0.16,
+                grow: 0.16,
+                ink: GILT,
+                end: GILT,
+                add: false,
+                turn: turn as f32,
+                ..Bit::default()
+            });
         }
         if flies >= 1.0 {
             p.floor = stage.ground(at);
@@ -154,7 +166,15 @@ fn vit(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: UnitId
                 let at = stage.floor(u.vit.meet);
                 let left = ((until as f32 - now) / (1.5 * HZ as f32)).clamp(0.0, 1.0);
                 // Drawn anew each frame, at its own moment.
-                let m = Mark { sign: Sign::Melt { with, high }, at, size: 0.7 + high * 0.3, ink: c, age: (1.0 - left) * 0.98, life: 1.0, ..Mark::default() };
+                let m = Mark {
+                    sign: Sign::Melt { with, high },
+                    at,
+                    size: 0.7 + high * 0.3,
+                    ink: c,
+                    age: (1.0 - left) * 0.98,
+                    life: 1.0,
+                    ..Mark::default()
+                };
                 p.once(m);
                 gather(p, at + Vec3::Y * high * 0.5, 26.0 * p.dt, if p.now.fract() < 0.5 { c } else { with }, 1.6 + high * 0.3);
                 p.lamp(at + Vec3::Y * high * 0.6, mix(c, with, 0.5), 1.0 + 1.6 * (1.0 - left), 7.0, 0.0);
@@ -165,7 +185,17 @@ fn vit(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: UnitId
             let from = feet + Vec3::Y * l.tall * 0.5;
             p.rate(9.0, |r| {
                 let life = r.within(0.5, 0.9);
-                Bit { form: Form::Star, at: from + r.dir() * 0.3, go: (to - from) / life * 0.8, life, size: 0.09, grow: 0.03, ink: hot(c, 1.8), end: c, ..Bit::default() }
+                Bit {
+                    form: Form::Star,
+                    at: from + r.dir() * 0.3,
+                    go: (to - from) / life * 0.8,
+                    life,
+                    size: 0.09,
+                    grow: 0.03,
+                    ink: hot(c, 1.8),
+                    end: c,
+                    ..Bit::default()
+                }
             });
         }
     }
@@ -181,7 +211,14 @@ fn vit(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: UnitId
             // White in the middle, and all six colours round it.
             p.mark(Mark { sign: Sign::Ray { to: end }, at: from, size: 0.24, ink: hot(PORCELAIN, 2.4), life: 0.0, ..Mark::default() });
             let c = SIX[(p.now * 24.0) as usize % 6];
-            p.mark(Mark { sign: Sign::Beam { to: end, wave: 0.3 }, at: from, size: 0.1, ink: thin(hot(c, 1.6), 0.8), life: 0.0, ..Mark::default() });
+            p.mark(Mark {
+                sign: Sign::Beam { to: end, wave: 0.3 },
+                at: from,
+                size: 0.1,
+                ink: thin(hot(c, 1.6), 0.8),
+                life: 0.0,
+                ..Mark::default()
+            });
             p.floor = end.y - 0.1;
             flames(p, end, Vec3::Y * 1.6, 0.4, 40.0 * p.dt, 0.4);
             sparks(p, end, Vec3::Y, c, 60.0 * p.dt, 5.0);

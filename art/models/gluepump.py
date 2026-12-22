@@ -82,10 +82,10 @@ m.tube([(.12, WY, .85), (.66, WY + .1, .85), (1.08, -.55, .85), (1.08, .05, 1.0)
 for x in (.16, -.16):
     for y in (-.45, 1.10): m.tube([(x * 3.2, y, .72), (x * 1.2, PIV.y, PIV.z)], [.11, .09], CREAM, 'frame', seg=4)
 m.box('frame', (0, .33, 1.75), (.72, .92, .12), DARK); m.box('frame', (0, PIV.y, PIV.z), (.62, .30, .30), DARK)
-m.slab('beam', [(-1.35, 3.20), (1.42, 3.22), (1.42, 3.46), (.35, 3.62), (-1.35, 3.50)], -.16, .16, ORANGE)
-for y in (-.75, -.2): m.box('beam', (0, y, 3.37), (.35, .22, .42), CREAM)
-m.slab('beam', [(HX + .28, 2.62), (HX + .02, 2.72), (HX - .08, 3.10), (HX + .0, 3.55), (HX + .24, 3.90), (HX + .62, 3.86), (HX + .62, 3.10)], -.24, .24, 'TEAM')       # the horse head
-for s in (1, -1): m.box('beam', (s * .25, HX + .30, 3.46), (.08, .26, .26), '#ffffff'); m.box('beam', (s * .29, HX + .26, 3.44), (.06, .14, .15), BLACK); m.spike('beam', (s * .15, HX + .52, 3.80), (s * .32, HX + .80, 4.24), .19, CREAM, seg=4)
+m.slab('beam', [(-1.35, 3.20), (1.42, 3.22), (1.42, 3.46), (.35, 3.62), (-1.35, 3.50)], -.22, .22, ORANGE)
+for y in (-.75, -.2): m.box('beam', (0, y, 3.37), (.47, .24, .44), CREAM)
+m.slab('beam', [(HX + .28, 2.62), (HX + .02, 2.72), (HX - .08, 3.10), (HX + .0, 3.55), (HX + .24, 3.90), (HX + .62, 3.86), (HX + .62, 3.10)], -.34, .34, 'TEAM')       # the horse head
+for s in (1, -1): m.box('beam', (s * .35, HX + .30, 3.46), (.08, .26, .26), '#ffffff'); m.box('beam', (s * .39, HX + .26, 3.44), (.06, .14, .15), BLACK); m.spike('beam', (s * .22, HX + .52, 3.80), (s * .44, HX + .80, 4.28), .21, CREAM, seg=4)
 m.box('beam', (0, 1.40, 3.30), (.50, .34, .34), DARK)
 # ---- engine, crank with weights, connecting rod
 m.box('hull', (0, 1.22, 1.02), (.56, .66, .66), YEL, taper=.85); m.tube([(-.60, CR.y, CR.z), (.60, CR.y, CR.z)], .10, STEEL, 'hull', seg=6)
@@ -93,10 +93,10 @@ for s in (1, -1):
     m.slab('crank', [(CR.y - .11, CR.z + RC + .1), (CR.y + .11, CR.z + RC + .1), (CR.y + .16, CR.z), (CR.y + .38, CR.z - .28), (CR.y + .26, CR.z - .52), (CR.y - .26, CR.z - .52), (CR.y - .38, CR.z - .28), (CR.y - .16, CR.z)], s * .36, s * .52, BRASS)
 RT = (0, CX, 3.24); m.tube([(0, CR.y, CR.z + RC), RT], .075, STEEL, 'rod', seg=5); m.tube([(-.50, CR.y, CR.z + RC), (.50, CR.y, CR.z + RC)], .07, DARK, 'rod', seg=5)
 # ---- glass tank with the Glow in it
-m.lathe('tank', (1.08, .45, 0), [(.40, .62), (.50, .70), (.50, .92)], DARK, seg=10)
-m.lathe('gas', (1.08, .45, 0), [(.40, .92), (.44, 1.1), (.44, 1.95), (.36, 2.08)], GAS, seg=10, glow=2.2)
-for a in range(0, 360, 90): x, y = .47 * cos(math.radians(a + 45)), .47 * sin(math.radians(a + 45)); m.box('tank', (1.08 + x, .45 + y, 1.52), (.11, .11, 1.3), CREAM)
-m.lathe('tank', (1.08, .45, 0), [(.52, 2.08), (.52, 2.24), (.30, 2.46), (.14, 2.50)], 'TEAM', seg=10); m.lathe('tank', (1.08, .45, 0), [(.12, 2.46), (.12, 2.62)], BRASS, seg=6, metal=True)
+m.lathe('tank', (1.08, .45, 0), [(.46, .62), (.60, .70), (.60, .92)], DARK, seg=10)
+m.lathe('gas', (1.08, .45, 0), [(.50, .92), (.56, 1.1), (.56, 1.95), (.38, 2.22)], GAS, seg=10, glow=2.2)
+for a in range(0, 360, 90): x, y = .57 * cos(math.radians(a + 45)), .57 * sin(math.radians(a + 45)); m.box('tank', (1.08 + x, .45 + y, 1.52), (.12, .12, 1.3), CREAM)
+m.lathe('tank', (1.08, .45, 0), [(.38, 2.18), (.38, 2.32), (.24, 2.48), (.14, 2.50)], 'TEAM', seg=10); m.lathe('tank', (1.08, .45, 0), [(.12, 2.46), (.12, 2.62)], BRASS, seg=6, metal=True)
 m.box('hull', (.85, .45, .64), (.7, .7, .14), DARK)
 # tool box and spare barrel on the other side
 m.tube([(-1.02, .10, .92), (-1.02, 1.05, .92)], .34, CREAM, 'hull', seg=9); m.tube([(-1.02, .32, .92), (-1.02, .48, .92)], .37, ORANGE, 'hull', seg=9); m.tube([(-1.02, .68, .92), (-1.02, .84, .92)], .37, ORANGE, 'hull', seg=9); m.box('hull', (-.86, .57, .62), (.6, .8, .12), DARK)

@@ -1,0 +1,182 @@
+name: build
+on:
+  push:
+    branches: [main, "try/**"]
+    paths-ignore: ["art/**", "docs/**", "viewer/**", "tools/**", "**.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG: "0"
+# Every job has its own queue: a run goes to its end, and the newest push waits behind it and takes the place of those that waited
+# already. Else nobody would ever see a picture, nor would a cache ever be saved, while pushes come every few minutes.
+# No `--locked`: a lane that adds a path to its Cargo.toml must not stop everybody.
+jobs:
+  # Errors of every crate as fast as possible. Dependencies are cached even when our own code has errors.
+  check:
+    runs-on: ubuntu-latest
+    concurrency: { group: "check-${{ github.ref }}", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries
+        run: |
+          want="libasound2-dev libudev-dev libx11-dev libxkbcommon-dev"
+          sudo apt-get install -y -qq --no-install-recommends $want > /dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $want; }
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: check, save-if: "true", cache-on-failure: "true" }
+      - name: Check
+        run: |
+          mkdir -p test-results
+          # Macros need no optimising here: building them takes longer than running them.
+          set -o pipefail
+          cargo check --workspace --keep-going --message-format=short --config 'profile.dev.package."*".opt-level=0' 2>&1 | grep -vE '^ +(Compiling|Checking|Downloaded|Downloading) ' | tee test-results/short.txt
+      # The same with the lines of code, for whoever has to mend them.
+      - name: Errors in full
+        if: failure()
+        run: |
+          cargo check --workspace --keep-going --config 'profile.dev.package."*".opt-level=0' > test-results/full.txt 2>&1 || true
+          grep -cE '^error' test-results/full.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: check, path: test-results, if-no-files-found: ignore }
+  # The simulation: tests of the rules.
+  rules:
+    runs-on: ubuntu-latest
+    concurrency: { group: "rules-${{ github.ref }}", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: rules, save-if: "true", cache-on-failure: "true" }
+      - run: cargo sim-test --no-fail-fast
+  # Whole games without pictures: each people against each, 25 minutes, and what a tick costs.
+  games:
+    runs-on: ubuntu-latest
+    concurrency: { group: "games-${{ github.ref }}", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: games, save-if: "true", cache-on-failure: "true" }
+      - run: cargo build --release -p sg-sim --bin match --message-format=short
+      - name: Play
+        run: |
+          mkdir -p test-results
+          play() {
+            local name=$1; shift
+            timeout 900 ./target/release/match "$@" --brief --times > test-results/$name.log 2>&1 || echo "$name: exit $?" | tee -a test-results/exits.txt
+          }
+          for a in rig brine vit; do for b in rig brine vit; do
+            play $a-$b --level twinbay --seed 1 --minutes 25 --peoples $a,$b &
+            while [ "$(jobs -rp | wc -l)" -ge 4 ]; do sleep 0.5; done
+          done; done
+          play four --level fourtides --seed 2 --minutes 25 &
+          play arena --level arena --seed 1 --minutes 4 &
+          play showcase --level showcase --seed 1 --minutes 3 &
+          wait
+          for f in test-results/*.log; do echo "== $f"; grep -aE "BROKEN|panicked" -A2 $f | head -40 | cut -c1-600; tail -n 24 $f | cut -c1-400; done
+          cat test-results/exits.txt 2>/dev/null || true
+          ! grep -aqE "BROKEN|panicked" test-results/*.log && [ ! -e test-results/exits.txt ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: games, path: test-results, if-no-files-found: ignore }
+  program:
+    runs-on: ubuntu-latest
+    concurrency: { group: "program-${{ github.ref }}", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries
+        run: |
+          want="libasound2-dev libudev-dev libx11-dev libxkbcommon-dev"
+          sudo apt-get install -y -qq --no-install-recommends $want > /dev/null 2>&1 || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $want; }
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: linux-release, save-if: "true", cache-on-failure: "true" }
+      # `--keep-going`: the engine is ready in the cache even when our own code has errors.
+      - run: cargo build --release --keep-going --message-format=short
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-program, path: target/release/RtsBevy, retention-days: 3 }
+  # The program with pictures drawn by the processor (Mesa's lavapipe), every level by itself.
+  pictures:
+    name: pictures ${{ matrix.name }}
+    needs: program
+    runs-on: ubuntu-latest
+    concurrency: { group: "pictures-${{ matrix.name }}-${{ github.ref }}", cancel-in-progress: false }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Every model close to. A run ends after the last stretch there is.
+          - { name: showcase-1, args: "--level showcase --shots whole,row:0-9 --every 2 --seconds 23" }
+          - { name: showcase-2, args: "--level showcase --shots row:10-20 --every 2 --seconds 23" }
+          - { name: showcase-3, args: "--level showcase --shots row:21-31 --every 2 --seconds 23" }
+          - { name: showcase-4, args: "--level showcase --shots row:32-42 --every 2 --seconds 23" }
+          - { name: arena, args: "--level arena --every 3 --seconds 34" }
+          - { name: twinbay-start, args: "--level twinbay --every 5 --seconds 41 --shots base,base,work,work,tide,building:yard,unit:mule,whole" }
+          - { name: twinbay-300, args: "--level twinbay --skip 300 --every 4 --seconds 41" }
+          - { name: twinbay-600, args: "--level twinbay --skip 600 --every 4 --seconds 41 --peoples brine,vit" }
+          - { name: title, args: "--title --every 2 --seconds 5" }
+          # A person at the mouse, from the first second.
+          - name: hands
+            args: >-
+              --level twinbay --seconds 60 --hands
+              "wait 1; tell; shot start; click worker; tell; shot chosen; right salt; wait 1; tell; click base; wait 1; tell; shot base; box 200 100 1100 560; tell; shot box; key S; wait 1; key esc; wait 1; shot menu; tell; key esc; go tile 48 48; wait 1; shot middle; go base; wait 8; tell; shot later"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev libudev-dev libx11-dev libxkbcommon-dev mesa-vulkan-drivers
+      - uses: actions/download-artifact@v4
+        with: { name: linux-program, path: target/release }
+      - name: Play and take pictures
+        run: |
+          chmod +x target/release/RtsBevy
+          out=test-results/${{ matrix.name }}
+          mkdir -p $out
+          code=0
+          timeout 540 ./target/release/RtsBevy --smoke --coarse --size 1280x720 --out $out ${{ matrix.args }} > $out/log.txt 2>&1 || code=$?
+          grep -aE "panicked|^error" -A3 $out/log.txt | head -40 | cut -c1-600 || true
+          tail -60 $out/log.txt | cut -c1-800
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "pictures-${{ matrix.name }}", path: test-results, if-no-files-found: ignore }
+  # What a player on Windows starts.
+  windows:
+    runs-on: windows-latest
+    concurrency: { group: "windows-${{ github.ref }}", cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: windows-release, save-if: "true", cache-on-failure: "true" }
+      - run: cargo build --release --keep-going --message-format=short
+      - name: Pack
+        shell: bash
+        run: |
+          mkdir -p out/SaltAndGlow && cp target/release/RtsBevy.exe out/SaltAndGlow/ && cp -r assets out/SaltAndGlow/ && cp LICENSE-* README.md out/SaltAndGlow/
+      - uses: actions/upload-artifact@v4
+        with: { name: SaltAndGlow-windows, path: out }
+      # The packed program on a machine without a graphics card: once by itself, once as a player starts it.
+      - name: Start
+        shell: pwsh
+        timeout-minutes: 9
+        run: |
+          New-Item -ItemType Directory -Force seen | Out-Null
+          $exe = Resolve-Path out/SaltAndGlow/RtsBevy.exe
+          $words = '--smoke','--coarse','--size','960x540','--level','twinbay','--seconds','4.5','--every','2','--out',"$pwd\seen\smoke"
+          $p = Start-Process $exe -ArgumentList $words -WorkingDirectory $env:TEMP -PassThru -RedirectStandardError seen/smoke-err.txt -RedirectStandardOutput seen/smoke-out.txt
+          if (-not $p.WaitForExit(200000)) { $p.Kill(); 'smoke: too slow' }
+          "smoke: exit $($p.ExitCode)"
+          $p = Start-Process $exe -WorkingDirectory $env:TEMP -PassThru -RedirectStandardError seen/window-err.txt -RedirectStandardOutput seen/window-out.txt
+          $gone = $p.WaitForExit(90000)
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $pic = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($pic).CopyFromScreen(0, 0, 0, 0, $pic.Size)
+          $pic.Save("$pwd\seen\window.png")
+          if (-not $gone) { $p.Kill() }
+          Get-ChildItem seen -Recurse -File | ForEach-Object { "$($_.FullName) $($_.Length)" }
+          Get-Content seen/*.txt | Select-Object -Last 60
+          if ($gone) { "window: ended by itself, exit $($p.ExitCode)"; exit 1 }
+          'window: still running after 90 s'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: windows-seen, path: seen, if-no-files-found: ignore }

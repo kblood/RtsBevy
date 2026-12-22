@@ -62,6 +62,7 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
 /// Right after `fight`: those with `Unit::gone` are still there. Shards of the fallen, and what light does after a shot.
 pub fn fallen(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     let keys = Keys::of(rules);
+    fuse::fallen(w);
     shatter::fallen(w, rules, out);
     shatter::twice(w);
     light::after(w, rules, &keys, out);

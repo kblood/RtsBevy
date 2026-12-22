@@ -215,7 +215,9 @@ fn wounds(p: &mut Pool, stage: &Stage, u: &Unit, l: &Look, feet: Vec3) {
         }
         People::Brine => p.rate((1.0 + size) * n, |r| water_drop(feet + r.disc(size * 0.7) + Vec3::Y * l.tall * 0.5, 1.0, r)),
         People::Vit => {
-            p.rate((0.8 + size) * n, |r| rising(feet + r.disc(size) + Vec3::Y * l.tall * r.one() * 0.7, 0.1, Form::Star, hot(l.ink(), 1.6), r));
+            p.rate((0.8 + size) * n, |r| {
+                rising(feet + r.disc(size) + Vec3::Y * l.tall * r.one() * 0.7, 0.1, Form::Star, hot(l.ink(), 1.6), r)
+            });
             if share < 0.3 {
                 panes(p, top, 0.5 * size * p.dt, l.inks, 0.7, 0.08);
             }
@@ -358,10 +360,20 @@ fn beam_home(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: 
     let lens = stage.muzzle(looks, bones, id, Act::A, Some(field)).unwrap_or(field + Vec3::Y);
     let c = l.ink();
     let beat = 0.8 + 0.2 * (p.now * 9.0 + id.0 as f32).sin();
-    p.mark(Mark { sign: Sign::Beam { to: field, wave: 0.02 }, at: lens, size: 0.045, ink: thin(hot(c, 1.8), 0.85 * beat), life: 0.0, ..Mark::default() });
+    p.mark(Mark {
+        sign: Sign::Beam { to: field, wave: 0.02 },
+        at: lens,
+        size: 0.045,
+        ink: thin(hot(c, 1.8), 0.85 * beat),
+        life: 0.0,
+        ..Mark::default()
+    });
     p.rate(16.0, |r| {
         let pink = r.one() < 0.6;
-        Bit { go: Vec3::Y * r.within(0.6, 1.6) + r.flat() * 0.5, ..rising(field, 0.3, if pink { Form::Star } else { Form::Soft }, hot(if pink { SALT } else { c }, 1.4), r) }
+        Bit {
+            go: Vec3::Y * r.within(0.6, 1.6) + r.flat() * 0.5,
+            ..rising(field, 0.3, if pink { Form::Star } else { Form::Soft }, hot(if pink { SALT } else { c }, 1.4), r)
+        }
     });
     p.lamp(field, c, 0.55 * beat, 3.5, 0.0);
     let Some(home) = u.harvest.home.and_then(|h| stage.game.sim.units.get(h)).filter(|h| stage.game.shows(h)) else { return };
@@ -372,13 +384,28 @@ fn beam_home(p: &mut Pool, stage: &Stage, looks: &Looks, bones: &mut Bones, id: 
     let far = lens.distance(top).max(0.5);
     for i in 0..3 {
         let t = (p.now * 5.0 / far + i as f32 / 3.0 + id.0 as f32 * 0.21).fract();
-        p.put(Bit { form: Form::Star, at: lens.lerp(top, t), life: 0.0, size: 0.2, ink: thin(hot(SALT, 1.8), 0.9), turn: p.now * 4.0, ..Bit::default() });
+        p.put(Bit {
+            form: Form::Star,
+            at: lens.lerp(top, t),
+            life: 0.0,
+            size: 0.2,
+            ink: thin(hot(SALT, 1.8), 0.9),
+            turn: p.now * 4.0,
+            ..Bit::default()
+        });
     }
 }
 /// A Reef drinks: pink mist and small bubbles.
 fn salt_mist(p: &mut Pool, feet: Vec3, size: f32) {
     bubbles(p, feet + Vec3::Y * 0.9, size * 0.4, 1.5 * p.dt, [1.0, 0.7, 0.8, 1.0]);
-    p.rate(1.6, |r| Bit { add: false, ink: thin(SALT, 0.3), end: clear(SALT), size: 0.15, grow: 0.5, ..rising(feet, size, Form::Soft, SALT, r) });
+    p.rate(1.6, |r| Bit {
+        add: false,
+        ink: thin(SALT, 0.3),
+        end: clear(SALT),
+        size: 0.15,
+        grow: 0.5,
+        ..rising(feet, size, Form::Soft, SALT, r)
+    });
 }
 /// A building that makes something.
 fn busy(p: &mut Pool, id: UnitId, l: &Look, feet: Vec3) {

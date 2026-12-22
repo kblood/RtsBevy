@@ -96,12 +96,12 @@ for x in (-1.6, -.8, 0, .8, 1.6): m.box('top', (x, PY[0] - .22, 5.86), (.4, .05,
 E1, E2 = PY[1] + .22, PY[2] - .22
 for i, (a, b) in enumerate(((-2.3, -1.15), (-1.15, 0), (0, 1.15), (1.15, 2.3))):
     za, zb = 6.12 + .34 * (1 - abs(a) / 2.3), 6.12 + .34 * (1 - abs(b) / 2.3)
-    m.prism('top', [(a, E1 + .02, za), (b, E1 + .02, zb), (b, E2 + .4, zb), (a, E2 + .4, za)], (0, 0, .08), TEAM, shade=.06)
-m.beam('top', (0, E1, 6.55), (0, E2 + .42, 6.55), .16, CR, .1)
-for s in (1, -1): m.beam('top', (s * 1.15, E1, 6.41), (s * 1.15, E2 + .42, 6.41), .1, CR, .06)
-m.prism('top', [(-1.0, E1 + .5, 6.29), (-.35, E1 + .42, 6.45), (-.3, E1 + 1.1, 6.46), (-.95, E1 + 1.2, 6.3)], (0, 0, .09), OR)
+    m.prism('lamp', [(a, E1 + .02, za), (b, E1 + .02, zb), (b, E2 + .4, zb), (a, E2 + .4, za)], (0, 0, .08), TEAM, shade=.06)      # the tarp rides on `lamp`, so that it can blow off
+m.beam('lamp', (0, E1, 6.55), (0, E2 + .42, 6.55), .16, CR, .1)
+for s in (1, -1): m.beam('lamp', (s * 1.15, E1, 6.41), (s * 1.15, E2 + .42, 6.41), .1, CR, .06)
+m.prism('lamp', [(-1.0, E1 + .5, 6.29), (-.35, E1 + .42, 6.45), (-.3, E1 + 1.1, 6.46), (-.95, E1 + 1.2, 6.3)], (0, 0, .09), OR)
 for y in (E1, E2 + .42):
-    for s in (1, -1): m.beam('top', (s * 2.36, y, 6.14), (0, y, 6.5), .14, CR)
+    for s in (1, -1): m.beam('lamp', (s * 2.36, y, 6.14), (0, y, 6.5), .14, CR)
 m.box('lamp', (-1.5, -2.46, 6.2), (.5, .24, .3), DK); m.box('lamp', (-1.5, -2.6, 6.18), (.4, .06, .22), WARM, glow=4)
 m.box('lamp', (1.5, -2.46, 6.2), (.5, .24, .3), DK); m.box('lamp', (1.5, -2.6, 6.18), (.4, .06, .22), WARM, glow=4)
 # ---- crane bridge
@@ -149,11 +149,18 @@ def work(t):
     ln = (4.8 - z) / 4.8
     return merge(pack(1), {'trolley': move(0, y), 'hook': move(0, 0, z) * rx(5 * wave(t, 0, 2) * bump(t, .3, .5, .7)), 'cargo': size(max(c, .001)),
                            'spark': size(max(s, .001)) * rz(400 * t), 'job': move(0, 0, -.04 * bump(t, .64, .68, .74))}, puff((t * 3) % 1, 1.2))
+def drop(p, bone, mid, target, rot, k, arc=.5):
+    """A part breaks off: at k = 1 its rest point `mid` lies at `target` (model space) and it is turned by `rot`."""
+    h, _, par = m.bones[bone]; h = Vector(h); a = p.get(bone, Pose()); d = m.deltas(p, par)[par]; q = d.to_quaternion().inverted() @ rot.q
+    to = d.inverted() @ Vector(target) - h - q @ Vector([x * s for x, s in zip(Vector(mid) - h, a.s)])
+    p[bone] = Pose(a.q.slerp(q, k), a.loc.lerp(to, k) + Vector((0, 0, arc * 4 * k * (1 - k))), a.s)
+    return p
 def death(t):
     f = ramp(t, .08, .62) ** 1.4; g = ramp(t, .3, .85); b = bump(t, .6, .7, .85)
-    return merge(pack(1), {'side_l': ry(13 * g) * move(.1 * g, 0, -.3 * g), 'side_r': ry(-7 * g) * rz(-4 * g) * move(-.05 * g, 0, -.22 * g),
-        'top': move(.35 * g, -.3 * g, -2.35 * f + .12 * b) * ry(13 * f) * rx(-7 * g) * rz(5 * g), 'trolley': move(0, -.9 * f, 0) * rz(12 * g), 'hook': size(1, 1, lerp(1, .4, f)),
+    p = merge(pack(1), {'side_l': ry(13 * g) * move(.1 * g, 0, -.3 * g), 'side_r': ry(-24 * g) * rz(-9 * g) * move(-.15 * g, 0, -.05 * g),
+        'top': move(.35 * g, -.3 * g, -3.0 * f + .12 * b) * ry(24 * f) * rx(-9 * g) * rz(15 * g), 'trolley': move(0, -.9 * f, 0) * rz(12 * g), 'hook': size(1, 1, lerp(1, .4, f)),
         'job': size(1, 1, lerp(1, .6, g)) * ry(6 * g), 'wheel0_l': ry(16 * g) * move(.15 * g), 'wheel2_r': ry(-20 * g) * move(-.15 * g), 'spark': size(max(1.6 * bump(t, .4, .5, .7), .001))}, puff(clamp(t * 1.02), 2.2))
+    return drop(p, 'lamp', (0, 2.0, 6.3), (-1.5, .9, 2.3), rz(32) * ry(-28) * rx(12), ramp(t, .2, .85), .8)
 def walk(t):
     w = {f'wheel{i}{s}': rx(-360 * t) for i in range(3) for s in ('_l', '_r')}
     return merge(pack(0), w, {'top': move(0, 0, .02 * wave(t, 0, 2)) * ry(.5 * wave(t)), 'hook': rx(3 * wave(t))})

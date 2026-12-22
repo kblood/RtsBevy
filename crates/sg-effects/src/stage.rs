@@ -83,17 +83,18 @@ impl<'a> Stage<'a> {
     pub fn feet(&self, u: &Unit) -> Vec3 {
         spot(self.game.map(), &self.game.rules, u, self.game.part)
     }
-    /// How high the sea stands over the bottom of a basin, in metres.
+    /// The sheet of the sea against the level beside it, in metres; `sg-terrain` draws the same.
     fn sea(&self) -> f32 {
-        BASIN * 0.85 * self.game.sim.tide.level as f32 / 1000.0
+        let t = (self.game.sim.tide.level as f32 / 1000.0).clamp(0.0, 1.0);
+        -0.77 + 0.53 * t * t * (3.0 - 2.0 * t)
     }
     /// Is there open water now? Its height.
     pub fn water(&self, at: Vec3) -> Option<f32> {
         let cell = self.game.map().get(self.game.inside(at)?)?;
         let base = f32::from(cell.level) * sg_view::STEP;
         match cell.ground {
-            Ground::Deep => Some(base - BASIN + self.sea().max(0.15)),
-            Ground::Basin if self.game.sim.tide.level > 150 => Some(base - BASIN + self.sea()),
+            Ground::Deep => Some(base + self.sea()),
+            Ground::Basin if self.sea() > -BASIN => Some(base + self.sea()),
             _ => None,
         }
     }

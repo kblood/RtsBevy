@@ -92,7 +92,7 @@ fn winning_losing_and_saving() {
     let mut out = Vec::new();
     step(&mut w, &rules, &mut out);
     assert!(out.is_empty() && w.over.is_none());
-    let mut raze = |w: &mut World, p: u8| {
+    let raze = |w: &mut World, p: u8| {
         for (_, u) in w.units.iter_mut().filter(|(_, u)| u.player == PlayerId(p) && u.radius >= ONE) {
             u.gone = Some(Gone::Killed(PlayerId(0)));
         }
