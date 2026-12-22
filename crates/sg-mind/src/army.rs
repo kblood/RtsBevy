@@ -17,6 +17,9 @@ const PATIENCE: u32 = secs(14);
 const ALARM: i32 = 12;
 
 /// How a player of this skill goes to war.
+/// No wave of a calm one before this.
+const CALM_UNTIL: u32 = secs(330);
+
 struct Temper {
     /// Worth of the first wave, and how much more each next one.
     first: i32,
@@ -32,7 +35,7 @@ struct Temper {
 }
 fn temper(s: Skill) -> Temper {
     match s {
-        Skill::Calm => Temper { first: 450, more: 200, than_seen: 0, share: 60, nerve: 30, rest: secs(150) },
+        Skill::Calm => Temper { first: 450, more: 200, than_seen: 0, share: 45, nerve: 60, rest: secs(180) },
         Skill::Even => Temper { first: 750, more: 350, than_seen: 110, share: 90, nerve: 55, rest: secs(75) },
         Skill::Sharp => Temper { first: 650, more: 450, than_seen: 125, share: 100, nerve: 75, rest: secs(40) },
     }
@@ -168,7 +171,8 @@ fn wait(e: &Eyes, mind: &Mind, hand: &mut Hand) {
 
 /// Is it time for a wave?
 fn ready(e: &Eyes, mind: &Mind) -> bool {
-    if e.now < mind.next {
+    // Against a calm one a beginner has time to find the buttons.
+    if e.now < mind.next || e.skill == Skill::Calm && e.now < CALM_UNTIL {
         return false;
     }
     let t = temper(e.skill);

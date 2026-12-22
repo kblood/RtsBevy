@@ -169,6 +169,21 @@ pub fn bail(_: u32) -> Wave {
         (0.3, 0.6, thump(0.12, 170.0, 85.0, 30.0)),
     ])
 }
+/// What is left after the fall comes to rest: the hull groans, sinks into the sand, one last plate drops, steam goes out.
+/// Begins late, so that the fall itself is heard first.
+pub fn wrecked(take: u32) -> Wave {
+    let k = 1.0 + 0.1 * take as f32;
+    let groan = glide(0.8, 150.0 * k, 88.0 * k, &[(1.0, 1.0), (2.0, 0.7), (3.0, 0.6), (5.0, 0.4), (7.0, 0.25)], |t| {
+        swell(t, 0.8, 0.12, 0.4) * (1.0 + 0.5 * sine(13.0 * k, t))
+    });
+    all(&[
+        (0.4, 0.6, groan),
+        (0.5, 0.6, grit(916 + take, 0.9, 45.0, 300.0, 1700.0)),
+        (1.15, 0.8, thump(0.25, 130.0, 60.0, 16.0)),
+        (1.15, 0.4, iron(260.0 * k, 0.6)),
+        (1.25, 0.35, steam(926 + take, 0.8, 2200.0)),
+    ])
+}
 /// An engine that has lain in the sand: cranked three times, coughs, catches, hoots.
 pub fn restart(_: u32) -> Wave {
     let mut out = Wave::new();

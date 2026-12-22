@@ -92,7 +92,7 @@ pub fn draw(
                         Look { chosen: chosen.units.contains(&id), hover: pointer.unit == Some(id) && !pointer.on_panel, all: every };
                     if !f.building && !look.chosen && !look.hover {
                         // Whose it is, in the thick of a fight, too: strongest under those of others.
-                        let strength = if u.player == game.me && !game.all_seeing { 0.24 } else { 0.42 };
+                        let strength = if u.player == game.me && !game.all_seeing { 0.24 } else { 0.42 } * if f.flies { 0.55 } else { 1.0 };
                         marks::aura(&mut floor, foot - low, wide * 0.95, marks::owner(u.player.0), strength, &ground);
                     }
                     if u.age > 1 && !f.building {

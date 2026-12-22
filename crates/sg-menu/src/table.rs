@@ -41,9 +41,11 @@ pub fn new_game(s: &mut Paper, b: &Book) {
     // Maps, their picture, and what is said about them.
     let list = if large { 178 } else { 140 };
     let maps: Vec<_> = b.maps().collect();
-    let high = (top / maps.len().max(1) as i32).clamp(16, 34);
+    // Many maps in a small window: low rows, close together, but never over the table below.
+    let high = (top / maps.len().max(1) as i32).clamp(10, 34);
+    let gap = if high < 16 { 1 } else { 3 };
     for (i, land) in maps.iter().enumerate() {
-        let plate = Area::new(a.x, a.y + i as i32 * high, list, high - 3);
+        let plate = Area::new(a.x, a.y + i as i32 * high, list, high - gap);
         let lit = s.hit(plate, Some(Act::Level(i)), None, Tip::default());
         let state = if i == b.level {
             State::On

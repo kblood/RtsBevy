@@ -234,7 +234,17 @@ impl Eyes {
             && let Some(u) = w.units.get(id)
         {
             let t = u.at.tile();
-            println!("    {} {} {} {what}, now at {},{} {:?} {:?} {:?}", w.tick, rules.kind(u.kind).key, id.0, t.x, t.y, u.order(), u.go, u.clip);
+            println!(
+                "    {} {} {} {what}, now at {},{} {:?} {:?} {:?}",
+                w.tick,
+                rules.kind(u.kind).key,
+                id.0,
+                t.x,
+                t.y,
+                u.order(),
+                u.go,
+                u.clip
+            );
         }
     }
 }
@@ -446,7 +456,12 @@ fn twin(rules: &Rules) -> bool {
                 }
             }
         }
-        println!("{} {name}: twice and loaded the same way, {} units at tick {}", if same { "good " } else { "WRONG" }, w.units.len(), w.tick);
+        println!(
+            "{} {name}: twice and loaded the same way, {} units at tick {}",
+            if same { "good " } else { "WRONG" },
+            w.units.len(),
+            w.tick
+        );
         good &= same;
     }
     good
@@ -471,7 +486,18 @@ fn follow(rules: &Rules, words: &[String]) {
             let p = &u.walk;
             println!(
                 "{} {:?} speed {:?} {:?} {:?} way {:?} rest {} best {} stuck {} slips {} through {} direct {}",
-                w.tick, u.at, p.speed, u.order(), u.go, p.way, p.rest, p.best, p.stuck, p.slips, p.through, p.direct
+                w.tick,
+                u.at,
+                p.speed,
+                u.order(),
+                u.go,
+                p.way,
+                p.rest,
+                p.best,
+                p.stuck,
+                p.slips,
+                p.through,
+                p.direct
             );
             for (oid, o) in w.units.iter().filter(|(_, o)| o.at != u.at && o.here() && o.at.dist(u.at) < 5 * ONE / 2) {
                 println!("        {} {} {:?} {:?} {:?} {:?}", rules.kind(o.kind).key, oid.0, o.at, o.order(), o.go, o.clip);
@@ -495,7 +521,8 @@ fn game(rules: &Rules) -> bool {
             most = most.max(w.units.len());
             for (id, u) in w.units.iter() {
                 let row = spots.entry(id).or_insert((u.at, w.tick));
-                let wants = matches!(u.go, Go::To(..) | Go::Near(..)) && !u.walk.there && u.here() && u.ails.is_empty() && u.busy_until <= w.tick;
+                let wants =
+                    matches!(u.go, Go::To(..) | Go::Near(..)) && !u.walk.there && u.here() && u.ails.is_empty() && u.busy_until <= w.tick;
                 if !wants || row.0.dist(u.at) > ONE / 2 || rules.kind(u.kind).size.is_some() {
                     *row = (u.at, w.tick);
                 } else if w.tick - row.1 == secs(12) {
@@ -503,7 +530,17 @@ fn game(rules: &Rules) -> bool {
                     let n = stands.entry(format!("{key} {:?}", u.order().map(std::mem::discriminant).is_some())).or_default();
                     *n += 1;
                     if *n <= 2 {
-                        println!("    {} stands: {key} {} at {},{} {:?} {:?} short {} target {:?}", w.tick, id.0, t.x, t.y, u.order(), u.go, u.walk.short, u.fight.target);
+                        println!(
+                            "    {} stands: {key} {} at {},{} {:?} {:?} short {} target {:?}",
+                            w.tick,
+                            id.0,
+                            t.x,
+                            t.y,
+                            u.order(),
+                            u.go,
+                            u.walk.short,
+                            u.fight.target
+                        );
                     }
                 }
             }

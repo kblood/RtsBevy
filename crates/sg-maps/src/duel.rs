@@ -41,6 +41,7 @@ pub fn elbow() -> (World, Vec<Home>) {
     // One plateau for the main base and the pocket north of it.
     p.blob((14, 38), (14, 12), Land(1));
     p.blob((14, 14), (14, 13), Land(1));
+    p.rect((0, 20), (14, 31), Land(1));
     p.rim(2, Rock);
     p.start((14, 38), 1, Side::W);
     p.base((14, 14), 1, Side::Nw, 6);

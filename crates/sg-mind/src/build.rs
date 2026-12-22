@@ -104,7 +104,7 @@ impl Builder<'_, '_> {
         let k = e.rules.kind(worker);
         let need = sg_harvest::need(e.w, e.rules, e.me);
         let most = match e.skill {
-            Skill::Calm => 20,
+            Skill::Calm => 15,
             Skill::Even => 44,
             Skill::Sharp => 60,
         };

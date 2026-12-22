@@ -107,18 +107,20 @@ pub fn mix(mut commands: Commands, mut materials: ResMut<Assets<StandardMaterial
     let burnt_team = players.map(|c| own(dim(c, 0.2, 0.02), [0.0; 3]));
     // Painted tin, skin that has just come out of the water, and glass: the sun behind a pane shines through it.
     let ages = [([1.0, 1.0, 1.0], [0.0, 0.0, 0.0]), ([1.04, 1.06, 1.06], [0.012, 0.04, 0.045]), ([1.08, 1.12, 1.12], [0.03, 0.1, 0.11])];
-    let body = [(0.72, 0.5, 0.0, 1.0), (0.36, 0.55, 0.0, 1.0), (0.2, 0.7, 0.32, 1.22)].map(|(rough, mirrors, through, bright)| {
-        ages.map(|(base, light): ([f32; 3], [f32; 3])| {
-            materials.add(StandardMaterial {
-                base_color: Color::linear_rgb(base[0] * bright, base[1] * bright, base[2] * bright),
-                emissive: LinearRgba::rgb(light[0], light[1], light[2]),
-                perceptual_roughness: rough,
-                reflectance: mirrors,
-                diffuse_transmission: through,
-                ..solid.clone()
+    let body = [(0.72, 0.5, 0.0, 1.0), (0.36, 0.55, 0.0, 1.0), (0.2, 0.7, 0.32, 1.22)].map(
+        |(rough, mirrors, through, bright): (f32, f32, f32, f32)| {
+            ages.map(|(base, light): ([f32; 3], [f32; 3])| {
+                materials.add(StandardMaterial {
+                    base_color: Color::linear_rgb(base[0] * bright, base[1] * bright, base[2] * bright),
+                    emissive: LinearRgba::rgb(light[0], light[1], light[2]),
+                    perceptual_roughness: rough,
+                    reflectance: mirrors,
+                    diffuse_transmission: through,
+                    ..solid.clone()
+                })
             })
-        })
-    });
+        },
+    );
     // There is little for metal to mirror on a beach: mostly metal looks brown. So it is bright paint with a hard gleam.
     let metal = materials.add(StandardMaterial {
         base_color: Color::linear_rgb(1.3, 1.24, 1.14),
@@ -180,7 +182,7 @@ pub fn wear(
                 let (colour, power) = match game.rules.kinds.get(usize::from(actor.kind.0)).map(|k| k.people) {
                     Some(People::Brine) => (Color::srgb(0.49, 1.0, 0.94), 0.22),
                     Some(People::Vit) => (Color::srgb(1.0, 0.93, 0.78), 0.28),
-                    _ => (Color::srgb(1.0, 0.8, 0.46), 0.28),
+                    _ => (Color::srgb(1.0, 0.8, 0.46), 0.18),
                 };
                 commands.entity(lamp).insert(Glow { colour, reach: 5.0 + figure.wide, power, flicker: 0.1 });
             } else {

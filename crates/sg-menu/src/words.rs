@@ -198,7 +198,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("watched.note", "You have seen it all. Would you have done it better?", "Du har set det hele. Kunne du have gjort det bedre?"),
     ("tally.made", "Made", "Lavet"),
     ("tally.built", "Built", "Bygget"),
-    ("tally.killed", "Defeated", "Nedkæmpet"),
+    ("tally.killed", "Defeated", "Fældet"),
     ("tally.lost", "Lost", "Mistet"),
     ("tally.razed", "Razed", "Jævnet"),
     ("army", "Army value", "Hærens værdi"),

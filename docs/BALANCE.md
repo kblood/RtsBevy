@@ -235,7 +235,8 @@ piledriver    -48     42    -41    -58     43    -64   -100     56    -48     28
 The same question put to the real simulation (`match --net`: leaps, domes, sweeps and bites included): the three each one beats most clearly, and the
 three it fears most. 100 is unhurt. Left out: Bosun and Piledriver as opponents, and everything above 90, which is mostly flyers over those who cannot
 shoot up. "Nobody" therefore means: nobody but flyers, or nobody without friends beside it. Casters and siege are not meant to win alone.
-Measured just before the Lookout got a little less (health 65 -> 60, harpoon 32 every 2.1 s -> 30 every 2.2 s).
+Measured at 17:36 on 22 December, just before the Lookout got a little less (health 65 -> 60, harpoon 32 every 2.1 s -> 30 every 2.2 s)
+and before all bodies were made wider (`pace`, second number). Wider bodies suffer less from splash: measure again before the next change.
 
 | | Beats | Loses to |
 |---|---|---|
@@ -276,3 +277,20 @@ Measured just before the Lookout got a little less (health 65 -> 60, harpoon 32 
 | facet | inkweaver +70, kettle +67, lookout +58 | leviathan -71, torcher -63, dozer -60 |
 | kaleido | kettle +82, inkweaver +70, angler +45 | leviathan -81, skipjack -61, torcher -54 |
 | rosewindow | skipjack +87, leviathan +33 | kettle -63, volt -51, lookout -45 |
+
+## Whole games
+Equal computer players (`even`), `twinbay`, both sides of the map, seeds 1 to 6 each way: 12 games a pairing, 30 minutes at most. 12 games are few: 8 to 4 can be
+chance, 12 to 0 cannot.
+
+| | 17:23 | 17:46 |
+|---|---|---|
+| Rigfolk : Brine (undecided) | 7 : 4 (1) | **0 : 12** |
+| Rigfolk : Vitrine | 7 : 5 | 3 : 7 (2) |
+| Brine : Vitrine | 9 : 3 | **10 : 1** (1) |
+| Salt a minute: Rigfolk, Brine, Vitrine | 1336, 1257, 1092 | 1178, 2055, 1648 |
+| Mean of Aurora, Flare, Rose Window in `--net` | +93, +76, +75 | +29, +59, +57 |
+
+The Brine do not win by their units: in `--net` they are a little behind the Vitrine (-12) and a little ahead of the Rigfolk (+7), as before. They win by
+**income**, +63 % between the two builds, while the Rigfolk lost 12 %. Prices of units and the 96 a minute of a Reef are the same; `sg-harvest` and `sg-mind`
+both changed in between, and which of them did it is not known yet. Settle that first; dearer Brine units would only hide it.
+Weak in `--net` in both builds: Kettle on the ground, Hoist, Angler, Inkweaver, Nautilus. The first two and the Inkweaver have other work; look at Angler and Nautilus.

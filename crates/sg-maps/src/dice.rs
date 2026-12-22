@@ -17,9 +17,9 @@ const SAFE: [u64; 2] = [1, 1];
 const CLEAR: i32 = 14;
 /// From home to home on foot, in tiles.
 const WAY: std::ops::RangeInclusive<usize> = 70..=230;
-/// Ground to build on within [`YARD`] tiles of a main building, at home and at the other bases.
-const ROOM: [usize; 2] = [170, 110];
-const YARD: i32 = 11;
+/// Ground to build on within [`YARD`] tenths of a tile of a main building, at home and at the other bases.
+const ROOM: [usize; 2] = [120, 80];
+const YARD: u32 = 110;
 
 type At = (i32, i32);
 
@@ -198,8 +198,8 @@ impl Coast {
         let s = self.size;
         let (b, c) = (self.near((78, 21), 3), self.near((64, 38), 3));
         let half = self.d.between(3, 4);
-        self.blob((s - 5, 7), (16, 11), Deep);
         self.water(&[(s - 4, 8), b, c, (s / 2, s / 2)], half, 2);
+        self.blob((s - 5, 7), (16, 11), Deep);
         let ford = ((b.0 + c.0) / 2, (b.1 + c.1) / 2);
         self.blob(ford, (9, 7), Basin);
         let reach = self.d.between(9, 11);
@@ -244,6 +244,8 @@ impl Coast {
         self.water(&[(2, 3), a, b, (s - 3, 3)], wide, 2);
         let (neck, tip) = (self.near((67, 15), 1), self.near((64, 30), 2));
         self.water(&[(b.0 - 2, 3), neck, tip], 3, 2);
+        // The open sea has no shallows in it.
+        self.band(&[(2, 3), a, b, (s - 3, 3)], wide, Deep);
         self.blob((tip.0, tip.1 + 2), (7, 5), Basin);
         self.tidal_middle();
         let (h, natural) = ((16, 47 + self.d.between(-1, 1)), self.near((22, 18), 1));
@@ -382,8 +384,10 @@ impl Coast {
                 break;
             }
             let at = (self.d.between(8, self.size - 8), self.d.between(8, self.size - 8));
-            let apart = |b: &At, far: i32| self.images(*b).iter().all(|i| (i.0 - at.0).pow(2) + (i.1 - at.1).pow(2) >= far * far);
-            if !self.open(at, 5) || !self.bases.iter().all(|b| apart(b, CLEAR)) || !there.iter().all(|b| apart(b, 15)) || !apart(&at, 9) {
+            let off = |i: &At, far: i32| (i.0 - at.0).pow(2) + (i.1 - at.1).pow(2) >= far * far;
+            // From this place and from all its images.
+            let apart = |b: &At, far: i32| off(b, far) && self.images(*b).iter().all(|i| off(i, far));
+            if !self.open(at, 5) || !self.bases.iter().all(|b| apart(b, CLEAR)) || !there.iter().all(|b| apart(b, 15)) || !self.images(at).iter().all(|i| off(i, 9)) {
                 continue;
             }
             let (x, y) = at;
@@ -431,7 +435,7 @@ fn fit(w: &World, homes: &[Home], bases: &[At], four: bool) -> Result<(), String
         let Some(at) = m.at(b.0, b.1) else { return Err(format!("base {i} is outside")) };
         let yard = |t: &Tile| {
             let c = &m[*t];
-            c.ground == Ground::Land && c.level == m[at].level && !c.ramp && !c.keep_free && !c.blocked && t.far(at) <= YARD as u32
+            c.ground == Ground::Land && c.level == m[at].level && !c.ramp && !c.keep_free && !c.blocked && t.far(at) <= YARD
         };
         if m.tiles().filter(yard).count() < ROOM[usize::from(i > 0)] {
             return Err(format!("base {i} has no room"));

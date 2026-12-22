@@ -265,6 +265,9 @@ pub static CHAPTERS: [Chapter; 3] = [
             wave(When::Still(1, 60), attack(24, 33)),
             wave(When::Still(1, 130), attack(24, 33)),
             wave(When::Still(1, 200), attack(24, 33)),
+            wave(When::Still(1, 280), attack(24, 33)),
+            wave(When::Still(1, 360), attack(24, 33)),
+            wave(When::Still(1, 440), attack(24, 33)),
         ],
         hero: Some("murmur"),
         stage: |s| {

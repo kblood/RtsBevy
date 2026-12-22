@@ -240,3 +240,34 @@ fn losing_saving_and_an_heir() {
     assert_eq!(said.iter().filter(|s| gives_up(s)).count(), 1);
     assert!(tale.watch(&w, &rules, &[]).is_empty(), "after the end nobody speaks");
 }
+
+/// Mules may take every wreck apart, and a wave may fall on dry ground: neither may stop the story.
+#[test]
+fn what_has_run_out_is_let_go() {
+    let rules = rules();
+    let (mut w, mut tale) = begin("c1", 5, &rules).expect("starts");
+    tick(&mut w, &rules);
+    assert!(!tale.watch(&w, &rules, &[]).contains(&Say::Reached(0)), "the wrecks still lie there");
+    for (_, x) in w.wrecks.iter_mut() {
+        x.hp = 0;
+    }
+    tick(&mut w, &rules);
+    assert!(tale.watch(&w, &rules, &[]).contains(&Say::Reached(0)));
+
+    let (mut w, mut tale) = begin("lesson-brine", 5, &rules).expect("starts");
+    let mut let_go = None;
+    for _ in 0..secs(400) {
+        tick(&mut w, &rules);
+        let mut events = Vec::new();
+        for g in tale.goals().iter().filter(|g| !g.done && g.nr < 3) {
+            events.extend(fulfil(&mut w, &rules, &tale, &chapter("lesson-brine").expect("there").goals[g.nr].want));
+        }
+        w.units.retain(|_, u| u.player == P || rules.kind(u.kind).size.is_some());
+        if tale.watch(&w, &rules, &events).contains(&Say::Reached(3)) {
+            let_go = Some(w.tick);
+            break;
+        }
+    }
+    // Not before the last wave has gone out.
+    assert!(let_go.is_some_and(|t| t > secs(230)), "{let_go:?}");
+}

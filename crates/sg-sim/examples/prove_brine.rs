@@ -510,6 +510,7 @@ fn arms(b: &mut Book) {
     l.put("lantern", ME, 29, 20);
     let foes = [(33, 20), (33, 21)].map(|(x, y)| l.doll("rivet", x, y));
     let full = l.hp(foes[0]);
+    l.run(2);
     l.order(n, Order::Attack(foes[0]));
     l.run(secs(10));
     let far = l.u(n).at.dist(at(33, 20)) / ONE;

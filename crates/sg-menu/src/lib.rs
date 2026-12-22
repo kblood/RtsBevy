@@ -10,6 +10,7 @@ mod book;
 mod chapters;
 mod codex;
 mod files;
+mod guests;
 mod logo;
 mod look;
 mod lore;

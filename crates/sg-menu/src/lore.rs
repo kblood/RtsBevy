@@ -43,7 +43,7 @@ pub const BASICS: [(&str, Words, Words); 6] = [
         ["Mind the tide", "Hold øje med tidevandet"],
         [
             "At high tide the basins fill: most wade slowly, the Brine swim fast. At low tide the short cuts lie open.",
-            "Ved højvande fyldes lavningerne: de fleste vader langsomt, havfolket svømmer hurtigt. Ved lavvande er genvejene åbne.",
+            "Ved højvande fyldes lavningerne: de fleste vader langsomt, Havfolket svømmer hurtigt. Ved lavvande er genvejene åbne.",
         ],
     ),
     ("flag", ["Win", "Vind"], ["A player is out when their last building falls.", "En spiller er ude, når den sidste bygning er væk."]),
@@ -88,7 +88,7 @@ pub fn rule(p: People) -> Rule {
             text: [
                 [
                     "The sea is low for forty-five seconds and high for twenty, and with it everything of the Brine rises and falls.",
-                    "Havet står lavt i femogfyrre sekunder og højt i tyve, og med det stiger og falder alt hos havfolket.",
+                    "Havet står lavt i femogfyrre sekunder og højt i tyve, og med det stiger og falder alt hos Havfolket.",
                 ],
                 [
                     "Eggs can be laid at any time, but they all hatch together when the water comes: that is when an attack begins.",
@@ -140,7 +140,7 @@ pub fn rule(p: People) -> Rule {
 
 /// Who stands on the card of each mission, and what to think of.
 pub const MISSIONS: [(&str, Words); 3] = [
-    ("bosun", ["Mend what falls. Win the shore.", "Reparér det, der falder. Vind kysten."]),
+    ("bosun", ["Mend what falls. Win the shore.", "Reparer det, der falder. Vind kysten."]),
     ("leviathan", ["Strike when the water is high.", "Slå til, når vandet står højt."]),
     ("viridian", ["Fuse first, then fight.", "Smelt først, kæmp bagefter."]),
 ];

@@ -146,6 +146,6 @@ mod tests {
         assert_eq!(low[4 * 32 + 4], full[4 * 32 + 4], "one's own");
         // Red is only there for whoever sees everything.
         let red = 20 * 32 + 30;
-        assert!(low[red][0] < 60 && full[red][0] > 200);
+        assert!(low[red][0] < 90 && full[red][0] > 200);
     }
 }

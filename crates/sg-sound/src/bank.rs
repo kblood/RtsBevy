@@ -20,6 +20,12 @@ pub enum Cue {
     Lost,
     TideIn,
     TideOut,
+    /// Chapters: who begins to speak (`None`: the moon), and how it goes.
+    Speaks(Option<Side>),
+    Reached,
+    NextStep,
+    ChapterWon,
+    ChapterLost,
     // Somewhere.
     Say(Throat, u8, Mood),
     House(Side),
@@ -41,6 +47,7 @@ pub enum Cue {
     Unpack,
     Bail,
     Restart,
+    Wrecked,
     Whistle,
     Rocket,
     Hook,
@@ -72,7 +79,7 @@ fn each(mut row: impl FnMut(Cue, u32, &dyn Fn(u32) -> Wave) -> bool) -> bool {
     use Cue::*;
     let first: [(Cue, u32, fn(u32) -> Wave); 5] =
         [(Click, 1, s::click), (Hover, 1, s::hover), (Open, 1, s::open), (Close, 1, s::close), (Refused, 1, s::refused)];
-    let single: [(Cue, u32, fn(u32) -> Wave); 25] = [
+    let single: [(Cue, u32, fn(u32) -> Wave); 30] = [
         (TideIn, 1, w::tide_in),
         (TideOut, 1, w::tide_out),
         (Shield, 3, weapons::shield),
@@ -83,6 +90,7 @@ fn each(mut row: impl FnMut(Cue, u32, &dyn Fn(u32) -> Wave) -> bool) -> bool {
         (Unpack, 2, |i| w::pack(true, i)),
         (Bail, 1, w::bail),
         (Restart, 1, w::restart),
+        (Wrecked, 2, w::wrecked),
         (Whistle, 1, w::whistle),
         (Rocket, 1, w::rocket),
         (Hook, 1, w::hook),
@@ -98,8 +106,14 @@ fn each(mut row: impl FnMut(Cue, u32, &dyn Fn(u32) -> Wave) -> bool) -> bool {
         (Crackle, 3, w::crackle),
         (Gong, 1, s::gong),
         (Won, 1, s::won),
+        (Reached, 1, s::reached),
+        (NextStep, 1, s::next_step),
+        (ChapterWon, 1, s::chapter_won),
+        (ChapterLost, 1, s::chapter_lost),
     ];
     first.iter().all(|(cue, takes, make)| row(*cue, *takes, make))
+        // Chapters begin with somebody who speaks.
+        && [None, Some(Side::Rig), Some(Side::Brine), Some(Side::Vit)].iter().all(|x| row(Speaks(*x), 1, &|i| s::speaks(*x, i)))
         && Throat::ALL.iter().all(|t| {
             // People are all of one size; the rules give them different pitches.
             let sizes = if *t == Throat::Hum { 0..1 } else { 0..3 };
@@ -177,6 +191,8 @@ impl Cue {
             Cue::Alarm(_) => (6.0, 1),
             Cue::Gong | Cue::TideIn | Cue::TideOut | Cue::Won | Cue::Lost => (2.0, 1),
             Cue::Built(_) | Cue::Learnt(_) | Cue::Made(_) => (0.4, 1),
+            Cue::Speaks(_) | Cue::Reached | Cue::NextStep | Cue::ChapterWon | Cue::ChapterLost => (0.4, 1),
+            Cue::Wrecked => (0.25, 2),
             _ => (0.1, 2),
         }
     }

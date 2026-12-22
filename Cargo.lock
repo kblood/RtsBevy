@@ -4208,6 +4208,7 @@ dependencies = [
  "bevy",
  "sg-contract",
  "sg-rules",
+ "sg-story",
  "sg-view",
 ]
 

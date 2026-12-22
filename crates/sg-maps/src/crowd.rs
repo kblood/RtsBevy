@@ -97,7 +97,7 @@ pub fn buffet() -> (World, Vec<Home>) {
     p.blob((136, 6), (17, 17), Rock);
     p.round((70, 70), (32, 32), 1, Basin);
     p.blob((89, 51), (16, 16), Basin);
-    p.round((70, 70), (8, 8), 0, Deep);
+    p.round((70, 70), (7, 7), 0, Deep);
     // Sounds between the islands, up to the shallows below each plateau.
     p.band(&[(70, 70), (70, 43)], 3, Deep);
     p.round((70, 18), (17, 15), 1, Land(1));
@@ -166,7 +166,10 @@ mod tests {
             for i in 0..all[0].len() {
                 let (least, longest) = (all.iter().map(|a| a[i]).min().unwrap_or(0), all.iter().map(|a| a[i]).max().unwrap_or(0));
                 assert!(longest < i32::MAX, "{name}: no way");
-                assert!((longest - least) * 100 <= longest * most || longest - least <= tiles * 10, "{name}: way {i} is {least} to {longest}");
+                assert!(
+                    (longest - least) * 100 <= longest * most || longest - least <= tiles * 10,
+                    "{name}: way {i} is {least} to {longest}"
+                );
             }
         }
     }

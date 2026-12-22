@@ -115,7 +115,7 @@ fn crystals(nr: u32, size: usize) -> Shape {
         let out = Vec3::new(a.sin(), 0.0, a.cos());
         let high = if k == 0 { 1.75 } else { 0.62 + 0.72 * r(k * 5 + 2) } * tall;
         let thick = if k == 0 { 0.27 } else { 0.13 + 0.11 * r(k * 5 + 3) } * (0.6 + 0.4 * tall);
-        let c = blend(ink(0xF09CB4), ink(0xF7D3D2), r(k * 5 + 4));
+        let c = blend(ink(0xEA82A8), ink(0xF5BFC8), r(k * 5 + 4));
         crystal(&mut s, out * far, Vec3::Y + out * (0.12 + far * 1.1), high, thick, c);
     }
     s

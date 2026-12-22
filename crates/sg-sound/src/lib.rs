@@ -22,12 +22,12 @@ use bevy::{
     audio::{AudioPlugin, SpatialScale, Volume},
     prelude::*,
 };
-use choose::{Ear, Play, Rank};
+use choose::{Ear, Play, Rank, chime};
 use dsp::Chance;
 use sg_contract::UnitId;
 use sg_view::{Chosen, Eye, Game, Mode, Options, Rig, Ring, Screen, Show, place, pos_at};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
     sync::{Mutex, mpsc},
 };
 
@@ -90,6 +90,8 @@ const MOST: usize = 24;
 const ROOM: [usize; 4] = [12, 18, 22, MOST];
 /// Nobody hears two of the same as two when they are nearer together; it only gets loud.
 const APART: f64 = 0.04;
+/// Between two chimes of a chapter: a goal, the next step and somebody who speaks often come in one tick.
+const CHIME: f64 = 0.65;
 
 #[derive(Resource)]
 struct Mind {
@@ -102,6 +104,9 @@ struct Mind {
     played: usize,
     next_answer: f64,
     next_work: f64,
+    /// Chimes of the chapter that still wait, with how loud they are.
+    chimes: VecDeque<(Cue, f32)>,
+    next_chime: f64,
 }
 impl Default for Mind {
     fn default() -> Self {
@@ -113,6 +118,8 @@ impl Default for Mind {
             played: 0,
             next_answer: 0.0,
             next_work: 0.0,
+            chimes: VecDeque::new(),
+            next_chime: 0.0,
         }
     }
 }
@@ -150,6 +157,7 @@ fn listen(
         mind.round = game.round;
         mind.chosen.clear();
         mind.played = 0;
+        mind.chimes.clear();
     }
     let mut dice = mind.dice.clone();
     let mut ear = Ear { world: &game.sim, rules: &game.rules, me: game.me, dice: &mut dice, out: Vec::new() };
@@ -163,8 +171,23 @@ fn listen(
         };
         ear.play(cue, None, loud, 1.0, Rank::Signal);
     }
-    if *mode != Mode::Title {
+    if *mode == Mode::Title {
+        mind.chimes.clear();
+    } else {
         game.events.iter().for_each(|e| ear.hear(e));
+        for (cue, loud) in game.says.iter().filter_map(|s| chime(s, game.sim.over.is_some())) {
+            // Several lines at once are shown one after the other; one chime is enough for them.
+            let sort = std::mem::discriminant(&cue);
+            if mind.chimes.iter().all(|c| std::mem::discriminant(&c.0) != sort) {
+                mind.chimes.push_back((cue, loud));
+            }
+        }
+        if now >= mind.next_chime
+            && let Some((cue, loud)) = mind.chimes.pop_front()
+        {
+            mind.next_chime = now + CHIME;
+            ear.play(cue, None, loud, 1.0, Rank::Signal);
+        }
     }
     if *mode == Mode::Play {
         answer(mind, &game, &chosen, &mut ear, now);

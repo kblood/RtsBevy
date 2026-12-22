@@ -10,6 +10,7 @@ use crate::{
 use sg_contract::{
     Ability, Event, Focus, Good, Kind, KindId, ONE, Order, People, PlayerId, Pos, Rules, ShotKind, Target, UnitId, What, World,
 };
+use sg_story::Say;
 
 /// Who gives way when too many sound at once.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -88,6 +89,18 @@ fn own_pitch(k: &Kind) -> f32 {
         "lookout" => 1.0,
         "bosun" => 0.74,
         key => 0.92 + 0.02 * (key.bytes().map(u32::from).sum::<u32>() % 9) as f32,
+    }
+}
+
+/// What a chapter tells, as a chime and how loud. `over`: the game has ended with it, and its fanfare is enough.
+pub fn chime(say: &Say, over: bool) -> Option<(Cue, f32)> {
+    match say {
+        Say::Line { who, .. } => Some((Cue::Speaks(who.people().map(side_of)), 0.2)),
+        Say::Reached(_) => Some((Cue::Reached, 0.28)),
+        Say::Step(_) => Some((Cue::NextStep, 0.24)),
+        Say::Won if !over => Some((Cue::ChapterWon, 0.36)),
+        Say::Lost if !over => Some((Cue::ChapterLost, 0.36)),
+        Say::Won | Say::Lost | Say::Order(_) => None,
     }
 }
 
@@ -204,6 +217,12 @@ impl Ear<'_> {
             Event::Empty { at, .. } => self.here(Cue::Empty, at, 0.36, Rank::Deed),
             Event::Bailed { at, .. } => self.here(Cue::Bail, at, 0.42, Rank::Deed),
             Event::Restarted { at, .. } => self.here(Cue::Restart, at, 0.62, Rank::Deed),
+            Event::Wrecked { wreck, at } => {
+                let kind = self.world.wrecks.get(wreck).and_then(|w| self.kind(w.kind));
+                let size = kind.map_or(1, |k| if k.size.is_some() { 2 } else { size_of(k) });
+                let (loud, pitch) = [(0.3, 1.2), (0.38, 1.0), (0.5, 0.8)][usize::from(size)];
+                self.play(Cue::Wrecked, Some(at), loud, pitch, Rank::Deed);
+            }
             Event::Packed { unit, open } => self.at_unit(if open { Cue::Unpack } else { Cue::Pack }, unit, 0.5),
             Event::Tide { high, called_by } => {
                 if called_by.is_some() {

@@ -148,6 +148,7 @@ impl Tale {
                     _ => {}
                 }
             }
+            let let_go: Vec<bool> = c.goals.iter().map(|g| !g.extra && g.step == self.step && self.hopeless(w, rules, c, &g.want)).collect();
             for (nr, g) in c.goals.iter().enumerate() {
                 let s = &mut self.scores[nr];
                 let open = g.step == self.step || (g.extra && g.step < self.step);
@@ -155,7 +156,7 @@ impl Tale {
                     continue;
                 }
                 s.n = count(w, rules, events, &self.cast, &g.want, s.n, open);
-                if open && s.n >= need(&g.want) {
+                if open && (s.n >= need(&g.want) || let_go[nr]) {
                     s.done = true;
                     out.push(Say::Reached(nr));
                 }
@@ -167,6 +168,23 @@ impl Tale {
             self.send(w, rules, c, &mut out);
         }
         out
+    }
+
+    /// What a goal asks for has run out and nothing brings more: it is let go, or the story would stand still for ever.
+    fn hopeless(&self, w: &World, rules: &Rules, c: &Chapter, want: &Want) -> bool {
+        match want {
+            // Mules took the wrecks apart, or they rusted away.
+            Want::Restart(_) => !w.wrecks.iter().any(|(_, x)| x.hp > 0),
+            // All waves are felled, but too few of them where they should have been.
+            Want::Slay { .. } => {
+                let comes = |x: &crate::Wave| matches!(x.when, When::Step(n) | When::Still(n, _) if n == self.step);
+                let more = c.waves.iter().zip(&self.sent).any(|(x, sent)| !sent && comes(x));
+                let foe = |u: &Unit| w.enemies(ME, u.player) && (armed(rules, u) || !u.base.queue.is_empty() || !u.brine.eggs.is_empty());
+                let awake = w.player_ids().any(|p| w.enemies(ME, p) && w.player(p).computer.is_some());
+                !more && !awake && !w.units.iter().any(|(_, u)| foe(u))
+            }
+            _ => false,
+        }
     }
 
     /// Who starts a wreck, or climbs out of one, is still the same person. True when the hero is really gone.

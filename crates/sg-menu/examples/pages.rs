@@ -7,6 +7,8 @@ mod book;
 mod chapters;
 #[path = "../src/codex.rs"]
 mod codex;
+#[path = "../src/guests.rs"]
+mod guests;
 #[path = "../src/logo.rs"]
 mod logo;
 #[path = "../src/look.rs"]

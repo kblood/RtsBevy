@@ -11,6 +11,7 @@ publish = false
 bevy.workspace = true
 sg-contract.workspace = true
 sg-rules.workspace = true
+sg-story.workspace = true
 sg-view.workspace = true
 
 [lints]

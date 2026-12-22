@@ -130,8 +130,8 @@ jobs:
           # Giving up, the page after the game, and back to the start.
           - name: result
             args: >-
-              --level twinbay --skip 400 --seconds 40 --hands
-              "wait 2; key esc; wait 1; shot pause; click 640 471; wait 0.5; shot sure; click 640 471; wait 4; shot result; at 640 100; wait 1; shot result-2"
+              --level twinbay --seconds 45 --hands
+              "wait 22; key esc; wait 1; shot pause; click 640 471; wait 0.5; shot sure; click 640 471; wait 4; shot result; at 640 100; wait 1; shot result-2"
           - { name: vit-600, args: "--level saltflats --skip 600 --every 4 --seconds 41 --peoples vit,rig" }
           # A person at the mouse, from the first second.
           - name: hands
@@ -162,6 +162,19 @@ jobs:
               until salt 50; click base; key G; until salt 100; click worker; key B; key L; click free heliostat; wait 2; tell; until kiln; click building kiln; key F; key F; wait 1; shot 05-kiln; tell;
               until salt 75; click worker; key B; key T; click vent; until salt 150; click worker; key B; key C; click free crucible; wait 1; tell; until flint 2; key F2; key Y; wait 0.5; shot 06-too-soon; tell; until crucible; key F2; wait 0.5; shot 07-may-fuse; key Y; wait 1; shot 08-fusing; wait 4; tell; shot 09-fused;
               go tile 40 40; key A; click tile 40 40; wait 8; tell; shot 10-out; key F2; key A; click 170 660; wait 12; go mine; tell; shot 11-attack; go base; wait 20; tell; shot 12-home"
+          # Every board of the HUD on a base that a computer has built, on a larger screen: house with a queue, eggs, one, many, tips.
+          - name: hud-brine
+            size: 1920x1080
+            args: >-
+              --level twinbay --skip 330 --peoples brine,rig --seconds 60 --hands
+              "wait 1; go building broodpool; wait 0.5; click building broodpool; key N; key N; key S; wait 0.5; shot eggs; tell; at 1706 922; wait 1; shot tip; go base; click base; key S; wait 0.5; shot base; tell;
+              click worker; wait 0.5; shot worker; key B; wait 0.5; at 1762 922; wait 1; shot houses; key esc; key F2; wait 0.5; shot army; tell; go mine; wait 0.5; click mine; wait 0.5; shot one; at 700 1000; wait 1; shot fact; at 960 40; wait 1; shot tide; tell"
+          - name: hud-vit
+            size: 1920x1080
+            args: >-
+              --level twinbay --skip 420 --peoples vit,brine --seconds 60 --hands
+              "wait 1; go building kiln; wait 0.5; click building kiln; key F; key G; wait 0.5; shot kiln; tell; at 1706 922; wait 1; shot tip; at 1866 854; wait 1; shot focus; click; wait 1; shot changing; tell;
+              go base; click base; wait 0.5; shot base; click worker; key B; wait 0.5; shot houses; key esc; key F2; wait 0.5; shot army; tell; go mine; wait 0.5; click mine; wait 0.5; shot one; key A; wait 0.5; shot attack; tell"
     steps:
       - uses: actions/checkout@v4
       - name: Libraries
@@ -175,7 +188,7 @@ jobs:
           out=test-results/${{ matrix.name }}
           mkdir -p $out
           code=0
-          timeout 540 ./target/release/RtsBevy --smoke --coarse --size 1280x720 --out $out ${{ matrix.args }} > $out/log.txt 2>&1 || code=$?
+          timeout 540 ./target/release/RtsBevy --smoke --coarse --size ${{ matrix.size || '1280x720' }} --out $out ${{ matrix.args }} > $out/log.txt 2>&1 || code=$?
           grep -aE "panicked|^error" -A3 $out/log.txt | head -40 | cut -c1-600 || true
           tail -60 $out/log.txt | cut -c1-800
           exit $code
