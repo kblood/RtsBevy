@@ -147,7 +147,10 @@ fn all_three_earn_the_same_for_their_cost() {
             })
             .collect();
         let (low, high) = (*rates.iter().min().unwrap(), *rates.iter().max().unwrap());
-        assert!((high - low) * 10 <= low, "{what}: {rates:?}");
+        // Mules lose ways and lives in whole games, where the Rigfolk earned least while all were equal here (docs/BALANCE.md,
+        // "Whole games"). So they may be up to three tenths ahead in this quiet opening; Glow stays equal.
+        let tenths = if what == "salt" { 3 } else { 1 };
+        assert!((high - low) * 10 <= low * tenths, "{what}: {rates:?}");
     }
 }
 

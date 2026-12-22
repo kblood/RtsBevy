@@ -40,7 +40,7 @@ pub(crate) enum Do {
 pub(crate) struct Input<'w> {
     mouse: Res<'w, Mouse>,
     buttons: Res<'w, ButtonInput<MouseButton>>,
-    keys: Res<'w, ButtonInput<KeyCode>>,
+    keys: ResMut<'w, ButtonInput<KeyCode>>,
     mode: Res<'w, Mode>,
     time: Res<'w, Time>,
 }
@@ -55,7 +55,7 @@ pub(crate) struct Reach<'w> {
 }
 
 pub(crate) fn hands(
-    input: Input,
+    mut input: Input,
     mut reach: Reach,
     mut letters: MessageReader<CardKey>,
     mut desk: ResMut<Desk>,
@@ -73,6 +73,12 @@ pub(crate) fn hands(
     let shift = input.keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
     for CardKey(letter) in letters.read() {
         press(*letter, panes, desk, &mut reach, shift, input.time.elapsed_secs());
+    }
+    // One step back: from the buildings to the orders. `sg-control` comes later and would open the menu.
+    if desk.page && *reach.tool == Tool::Select && pointer.from.is_none() && input.keys.just_pressed(KeyCode::Escape) {
+        input.keys.clear_just_pressed(KeyCode::Escape);
+        carry_out(Do::Page(false), desk, &mut reach, shift);
+        desk.stale = true;
     }
 
     let left = input.buttons.just_pressed(MouseButton::Left);
