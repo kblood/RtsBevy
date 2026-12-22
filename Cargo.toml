@@ -96,6 +96,10 @@ sg-story.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
+# As Bevy has it; only for the icon of the window.
+[target.'cfg(windows)'.dependencies]
+winit = { version = "0.30", default-features = false }
+
 [profile.dev]
 opt-level = 1
 [profile.dev.package."*"]

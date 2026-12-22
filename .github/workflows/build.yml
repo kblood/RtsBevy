@@ -208,7 +208,7 @@ jobs:
       - name: Pack
         shell: bash
         run: |
-          mkdir -p out/SaltAndGlow && cp target/release/RtsBevy.exe out/SaltAndGlow/ && cp -r assets out/SaltAndGlow/ && cp LICENSE-* README.md out/SaltAndGlow/
+          mkdir -p out/SaltAndGlow && cp target/release/RtsBevy.exe out/SaltAndGlow/ && cp -r assets out/SaltAndGlow/ && cp LICENSE-* README.md out/SaltAndGlow/ && cp art/icon/icon.ico out/SaltAndGlow/SaltAndGlow.ico
       - uses: actions/upload-artifact@v4
         with: { name: SaltAndGlow-windows, path: out }
       # The packed program on a machine without a graphics card: once by itself, once as a player starts it.

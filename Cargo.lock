@@ -3871,6 +3871,7 @@ dependencies = [
  "sg-story",
  "sg-terrain",
  "sg-view",
+ "winit",
 ]
 
 [[package]]

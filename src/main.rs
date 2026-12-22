@@ -9,6 +9,9 @@ use rts_bevy::{TITLE, add_game, engine, find_assets, play};
 use sg_view::{Folder, PlayReplay, Screen, StartChapter, StartGame};
 use std::{path::PathBuf, process::ExitCode, time::Duration};
 
+#[cfg(windows)]
+mod face;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let value = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1));
@@ -47,6 +50,8 @@ fn main() -> ExitCode {
             Window { title: TITLE.into(), resolution: WindowResolution::new(size.x, size.y).with_scale_factor_override(1.0), ..default() };
         app.add_plugins(engine(&assets).set(WindowPlugin { primary_window: Some(window), ..default() }));
         let home = std::env::var_os("LOCALAPPDATA").or(std::env::var_os("XDG_DATA_HOME")).or(std::env::var_os("HOME"));
+        #[cfg(windows)]
+        app.add_systems(Update, face::face);
         app.insert_resource(Folder(home.map(|h| PathBuf::from(h).join("SaltAndGlow"))));
     }
     add_game(&mut app, &assets);
