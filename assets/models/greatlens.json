@@ -1,0 +1,26 @@
+{
+ "id": "greatlens",
+ "name": "Great Lens",
+ "side": "vit",
+ "height": 7.6,
+ "about": "A lens that floats between two horns and melts sand and salt into glass.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

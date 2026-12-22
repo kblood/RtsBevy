@@ -1,0 +1,74 @@
+{
+ "id": "gloss",
+ "name": "Gloss",
+ "side": "vit",
+ "height": 2.0,
+ "about": "Carries a pane larger than itself and is very careful with it. Nobody else should be careful with it.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.84,
+   "loop": true,
+   "speed": 1.23
+  },
+  "attack_a": {
+   "seconds": 0.95,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Shove",
+   "kind": "melee",
+   "hit_at": [
+    0.45
+   ],
+   "reach": 1.6,
+   "radius": 0.0,
+   "color": "#86c4ff",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "pane",
+   "at": [
+    0,
+    -0.65,
+    0.9
+   ],
+   "about": "Runs its pane into them and pushes them back."
+  },
+  "special": {
+   "label": "Guard",
+   "kind": "self",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 0,
+   "radius": 3.0,
+   "color": "#3f8cff",
+   "damage": "physical",
+   "effect": "shield",
+   "bone": "pane",
+   "at": [
+    0,
+    -0.65,
+    0.9
+   ],
+   "about": "Sets the pane down: two more of light spring up beside it."
+  }
+ }
+}

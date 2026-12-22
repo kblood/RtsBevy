@@ -1,0 +1,51 @@
+{
+ "id": "snapper",
+ "name": "Snapper",
+ "side": "brine",
+ "height": 1.5,
+ "about": "Pistol shrimp that stands upright and shoots pressure bubbles by snapping.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.62,
+   "loop": true,
+   "speed": 1.237
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Bubble shot",
+   "kind": "projectile",
+   "hit_at": [
+    0.36
+   ],
+   "reach": 6.0,
+   "radius": 0.0,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "claw",
+   "at": [
+    -0.326,
+    -0.941,
+    0.744
+   ],
+   "about": "Snaps its claw shut so fast that a pressure bubble flies out."
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "id": "bulwark",
+ "name": "Bulwark",
+ "side": "brine",
+ "height": 2.4,
+ "about": "A hermit crab in the hull of an old lifeboat. Pulls everything in and lets them shoot.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.15,
+   "loop": true,
+   "speed": 0.899
+  },
+  "attack_a": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "set_idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "set_attack": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Gate slam",
+   "kind": "melee",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 2.4,
+   "radius": 0.8,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "claw_l",
+   "at": [
+    0.6,
+    -2.0,
+    0.6
+   ],
+   "about": ""
+  },
+  "set_attack": {
+   "label": "Shut the door",
+   "kind": "melee",
+   "hit_at": [
+    0.38
+   ],
+   "reach": 1.8,
+   "radius": 0.0,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": null,
+   "bone": "claw_l",
+   "at": [
+    0.6,
+    -2.0,
+    0.6
+   ],
+   "about": ""
+  }
+ }
+}

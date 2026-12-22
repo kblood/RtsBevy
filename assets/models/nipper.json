@@ -1,0 +1,51 @@
+{
+ "id": "nipper",
+ "name": "Nipper",
+ "side": "brine",
+ "height": 0.8,
+ "about": "Small crab with one huge claw. Two in each egg.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.36,
+   "loop": true,
+   "speed": 2.222
+  },
+  "attack_a": {
+   "seconds": 0.7,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 0.9,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Big nip",
+   "kind": "melee",
+   "hit_at": [
+    0.33
+   ],
+   "reach": 0.9,
+   "radius": 0.0,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": null,
+   "bone": "claw",
+   "at": [
+    0.31,
+    -1.028,
+    0.918
+   ],
+   "about": "Swings the claw and snaps it shut."
+  }
+ }
+}

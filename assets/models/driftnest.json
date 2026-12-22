@@ -1,0 +1,26 @@
+{
+ "id": "driftnest",
+ "name": "Drift Nest",
+ "side": "brine",
+ "height": 6.6,
+ "about": "Bubbles on tall stalks. Puffers, Mantas and Lanterns ripen in them.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

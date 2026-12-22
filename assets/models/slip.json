@@ -1,0 +1,31 @@
+{
+ "id": "slip",
+ "name": "Slipway",
+ "side": "rig",
+ "height": 6.8,
+ "about": "Open heavy frame with a travelling crane: makes Piledrivers, Kettles and Old Bertha.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "walk": {
+   "seconds": 1.8,
+   "loop": true,
+   "speed": 1.745
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

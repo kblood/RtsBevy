@@ -1,0 +1,26 @@
+{
+ "id": "wellspring",
+ "name": "Wellspring",
+ "side": "brine",
+ "height": 6.4,
+ "about": "A giant clam round a spring. Lays Siphons and makes the ground wet.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

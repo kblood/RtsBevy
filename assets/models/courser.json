@@ -1,0 +1,74 @@
+{
+ "id": "courser",
+ "name": "Courser",
+ "side": "brine",
+ "height": 2.2,
+ "about": "A proud seahorse on a spring of its own tail. Leaps over the front into the rear.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.74,
+   "loop": true,
+   "speed": 3.453
+  },
+  "attack_a": {
+   "seconds": 0.95,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.25,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Spring kick",
+   "kind": "melee",
+   "hit_at": [
+    0.43
+   ],
+   "reach": 1.6,
+   "radius": 0.0,
+   "color": "#f0d9ae",
+   "damage": "physical",
+   "effect": null,
+   "bone": "t9",
+   "at": [
+    -0.0839468315243721,
+    -0.42006468772888184,
+    0.16899999976158142
+   ],
+   "about": "Leans back and kicks with the whole coil."
+  },
+  "special": {
+   "label": "Leap",
+   "kind": "leap",
+   "hit_at": [
+    1.0
+   ],
+   "reach": 8.0,
+   "radius": 1.2,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": null,
+   "bone": "root",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "about": "Somersaults over the front line into the rear."
+  }
+ }
+}

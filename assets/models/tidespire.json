@@ -1,0 +1,26 @@
+{
+ "id": "tidespire",
+ "name": "Tidespire",
+ "side": "brine",
+ "height": 3.1,
+ "about": "Tall coral with a waterfall. Spreads wet ground.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 2.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

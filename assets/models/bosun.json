@@ -1,0 +1,97 @@
+{
+ "id": "bosun",
+ "name": "Bosun",
+ "side": "rig",
+ "height": 1.9,
+ "about": "Bellows at everybody until they work twice as fast. Her megaphone also fires flares.",
+ "clips": {
+  "idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "speed": 1.336
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "attack_b": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Dressing-down",
+   "kind": "cone",
+   "hit_at": [
+    0.4
+   ],
+   "reach": 5.0,
+   "radius": 0.0,
+   "color": "#ffd27a",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "mega",
+   "at": [
+    0.0,
+    -1.2200000286102295,
+    1.5
+   ],
+   "about": "One word through the megaphone, and everything in front of it staggers."
+  },
+  "attack_b": {
+   "label": "Flare",
+   "kind": "area",
+   "hit_at": [
+    0.62
+   ],
+   "reach": 20.0,
+   "radius": 9.0,
+   "color": "#ff5a3a",
+   "damage": "physical",
+   "effect": null,
+   "bone": "mega",
+   "at": [
+    0.0,
+    -1.25,
+    1.5
+   ],
+   "about": "Fires a flare out of the megaphone: everything under it is seen."
+  },
+  "special": {
+   "label": "Overtime",
+   "kind": "self",
+   "hit_at": [
+    0.55
+   ],
+   "reach": 0.0,
+   "radius": 7.0,
+   "color": "#ffd27a",
+   "damage": "physical",
+   "effect": "rally",
+   "bone": "mega",
+   "at": [
+    0.0,
+    -1.2200000286102295,
+    1.5
+   ],
+   "about": "Flag, boots and megaphone: everybody around works and shoots faster."
+  }
+ }
+}

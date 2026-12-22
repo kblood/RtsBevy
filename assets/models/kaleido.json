@@ -1,0 +1,74 @@
+{
+ "id": "kaleido",
+ "name": "Kaleido",
+ "side": "vit",
+ "height": 2.4,
+ "about": "A spinning top of a conjurer: whatever its three mirrors catch walks out of them twice.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "speed": 2.2
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Prism ray",
+   "kind": "beam",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 8,
+   "radius": 0.0,
+   "color": "#fff6e0",
+   "damage": "light",
+   "effect": null,
+   "bone": "star",
+   "at": [
+    0,
+    0,
+    2.05
+   ],
+   "about": ""
+  },
+  "special": {
+   "label": "False images",
+   "kind": "self",
+   "hit_at": [
+    0.75
+   ],
+   "reach": 9,
+   "radius": 1.8,
+   "color": "#cfe6ff",
+   "damage": "light",
+   "effect": null,
+   "bone": "body",
+   "at": [
+    0,
+    0,
+    1.3
+   ],
+   "about": "Three false ones step out of the mirrors."
+  }
+ }
+}

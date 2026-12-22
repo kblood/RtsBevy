@@ -1,0 +1,101 @@
+{
+ "id": "bastion",
+ "name": "Bastion",
+ "side": "vit",
+ "height": 3.0,
+ "about": "A church window that went for a walk and took the bell along. Opens into a dome with room for everybody.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "speed": 0.686
+  },
+  "attack_a": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "set_idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "set_attack": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Chime",
+   "kind": "area",
+   "hit_at": [
+    0.56
+   ],
+   "reach": 2.5,
+   "radius": 2.8,
+   "color": "#86c4ff",
+   "damage": "magic",
+   "effect": "push",
+   "bone": "bell",
+   "at": [
+    0,
+    -0.36,
+    2.76
+   ],
+   "about": "Throws itself forward so that the bell strikes; the sound pushes them back."
+  },
+  "special": {
+   "label": "Open the wings",
+   "kind": "self",
+   "hit_at": [
+    1.25
+   ],
+   "reach": 0,
+   "radius": 2.7,
+   "color": "#3f8cff",
+   "damage": "physical",
+   "effect": "shield",
+   "bone": "crown",
+   "at": [
+    0,
+    0,
+    3.3
+   ],
+   "about": "The apse opens into a dome that shields all inside."
+  },
+  "set_attack": {
+   "label": "Great chime",
+   "kind": "area",
+   "hit_at": [
+    0.54
+   ],
+   "reach": 3.5,
+   "radius": 3.8,
+   "color": "#86c4ff",
+   "damage": "magic",
+   "effect": "push",
+   "bone": "bell",
+   "at": [
+    0,
+    -0.36,
+    2.76
+   ],
+   "about": "The bell strikes under the dome."
+  }
+ }
+}

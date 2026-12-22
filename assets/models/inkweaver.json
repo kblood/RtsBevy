@@ -1,0 +1,97 @@
+{
+ "id": "inkweaver",
+ "name": "Inkweaver",
+ "side": "brine",
+ "height": 2.2,
+ "about": "A sly old octopus. Hides its friends in ink and does not let go of what it has caught.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "speed": 1.417
+  },
+  "attack_a": {
+   "seconds": 0.95,
+   "loop": false
+  },
+  "attack_b": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Twin lash",
+   "kind": "melee",
+   "hit_at": [
+    0.48
+   ],
+   "reach": 2.8,
+   "radius": 0.0,
+   "color": "#ff7d6b",
+   "damage": "physical",
+   "effect": null,
+   "bone": null,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "about": "Both raised arms crack like whips."
+  },
+  "attack_b": {
+   "label": "Embrace",
+   "kind": "melee",
+   "hit_at": [
+    0.58
+   ],
+   "reach": 3.2,
+   "radius": 0.0,
+   "color": "#ffa58f",
+   "damage": "physical",
+   "effect": "root",
+   "bone": "f4_l",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "about": "Holds one enemy tight."
+  },
+  "special": {
+   "label": "Ink cloud",
+   "kind": "area",
+   "hit_at": [
+    0.7
+   ],
+   "reach": 6.0,
+   "radius": 4.5,
+   "color": "#4b2f7a",
+   "damage": "physical",
+   "effect": "blind",
+   "bone": "siphon",
+   "at": [
+    -0.44,
+    -0.52,
+    1.0
+   ],
+   "about": "A cloud in which enemies cannot see far."
+  }
+ }
+}

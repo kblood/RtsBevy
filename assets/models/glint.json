@@ -1,0 +1,51 @@
+{
+ "id": "glint",
+ "name": "Glint",
+ "side": "vit",
+ "height": 1.7,
+ "about": "An archer whose bow is a hoop of light. Shoots straight through it and is never impressed by the result.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.4,
+   "loop": true,
+   "speed": 2.6
+  },
+  "attack_a": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Ray",
+   "kind": "projectile",
+   "hit_at": [
+    0.56
+   ],
+   "reach": 6,
+   "radius": 0.0,
+   "color": "#ffd23e",
+   "damage": "light",
+   "effect": null,
+   "bone": "root",
+   "at": [
+    -0.06,
+    -0.6,
+    1.2
+   ],
+   "about": "A ray of light through the hoop."
+  }
+ }
+}

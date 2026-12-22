@@ -1,0 +1,26 @@
+{
+ "id": "atelier",
+ "name": "Atelier",
+ "side": "vit",
+ "height": 6.0,
+ "about": "Glass is cut, ground and hung up to dry in the light. Facets and Kaleidos are made at its table.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

@@ -1,0 +1,76 @@
+{
+ "id": "viridian",
+ "name": "Viridian",
+ "side": "vit",
+ "height": 2.2,
+ "about": "An old gardener who carries the tree on its back. It waters friends and the light of its leaves makes enemies slow.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "speed": 1.9
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Heavy light",
+   "kind": "projectile",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 6.0,
+   "radius": 0.8,
+   "color": "#3fe07a",
+   "damage": "magic",
+   "effect": "slow",
+   "bone": "can",
+   "at": [
+    -0.36,
+    -1.12,
+    1.06
+   ],
+   "about": "A gush of green light that sticks to enemies and makes them slow."
+  },
+  "special": {
+   "label": "Watering",
+   "kind": "area",
+   "hit_at": [
+    0.68,
+    0.9,
+    1.12
+   ],
+   "reach": 5.0,
+   "radius": 4.0,
+   "color": "#3fe07a",
+   "damage": "magic",
+   "effect": "heal",
+   "bone": "crown",
+   "at": [
+    0.0,
+    0.27000001072883606,
+    1.7999999523162842
+   ],
+   "about": "The tree opens and its light mends all friends around."
+  }
+ }
+}

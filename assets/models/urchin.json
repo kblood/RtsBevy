@@ -1,0 +1,51 @@
+{
+ "id": "urchin",
+ "name": "Urchin",
+ "side": "brine",
+ "height": 1.0,
+ "about": "A rolling ball of spines with a worried face. Rolls into the enemy and bursts.",
+ "clips": {
+  "idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.85,
+   "loop": true,
+   "speed": 3.696
+  },
+  "attack_a": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Burst",
+   "kind": "area",
+   "hit_at": [
+    0.47
+   ],
+   "reach": 1.0,
+   "radius": 2.0,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": null,
+   "bone": "ball",
+   "at": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "about": "Swells and throws all its spines around."
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "id": "rosewindow",
+ "name": "Rose Window",
+ "side": "vit",
+ "height": 2.0,
+ "about": "A cathedral window that has left its wall. Sends out swarms of shards; the gargoyle at the front believes it is steering.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.6,
+   "loop": true,
+   "speed": 2.2
+  },
+  "attack_a": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Swarm of shards",
+   "kind": "projectile",
+   "hit_at": [
+    0.52
+   ],
+   "reach": 7,
+   "radius": 0.0,
+   "color": "#fff0c8",
+   "damage": "light",
+   "effect": null,
+   "bone": "hull",
+   "at": [
+    0,
+    -1.9,
+    2.05
+   ],
+   "about": "Twelve shards leave the rim and fly at one enemy."
+  }
+ }
+}

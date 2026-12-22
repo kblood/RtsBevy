@@ -1,0 +1,20 @@
+[package]
+name = "sg-control"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+bevy.workspace = true
+sg-contract.workspace = true
+sg-rules.workspace = true
+sg-view.workspace = true
+sg-shape.workspace = true
+sg-base.workspace = true
+sg-canvas.workspace = true
+
+[lints]
+workspace = true

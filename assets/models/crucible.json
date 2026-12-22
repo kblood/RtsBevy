@@ -1,0 +1,26 @@
+{
+ "id": "crucible",
+ "name": "Crucible",
+ "side": "vit",
+ "height": 4.8,
+ "about": "Three streams of coloured glass meet in one bowl: shards may fuse in pairs.",
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

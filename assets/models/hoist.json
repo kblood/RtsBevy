@@ -1,0 +1,78 @@
+{
+ "id": "hoist",
+ "name": "Hoist",
+ "side": "rig",
+ "height": 3.2,
+ "about": "Crane truck. Throws its hook and drags one enemy near; tows wrecks home and mends.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "speed": 2.702
+  },
+  "attack_a": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.7,
+   "loop": false
+  },
+  "work": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Hook swing",
+   "kind": "melee",
+   "hit_at": [
+    0.52
+   ],
+   "reach": 3.4,
+   "radius": 1.2,
+   "color": "#9aa7b5",
+   "damage": "physical",
+   "effect": null,
+   "bone": "hook",
+   "at": [
+    0.0,
+    -2.3399999141693115,
+    1.3600000143051147
+   ],
+   "about": ""
+  },
+  "special": {
+   "label": "Hook throw",
+   "kind": "projectile",
+   "hit_at": [
+    0.61
+   ],
+   "reach": 8.0,
+   "radius": 0.0,
+   "color": "#9aa7b5",
+   "damage": "physical",
+   "effect": "pull",
+   "bone": "hook",
+   "at": [
+    0.0,
+    -2.3399999141693115,
+    1.3600000143051147
+   ],
+   "about": "Throws the hook and drags one enemy to it."
+  }
+ }
+}

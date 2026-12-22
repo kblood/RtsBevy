@@ -1,0 +1,26 @@
+{
+ "id": "mirror",
+ "name": "Mirror",
+ "side": "vit",
+ "height": 2.9,
+ "about": "Salt light goes home through it, and the Vitrine step from mirror to mirror.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 2.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

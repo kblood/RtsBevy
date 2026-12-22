@@ -1,0 +1,76 @@
+{
+ "id": "torcher",
+ "name": "Torcher",
+ "side": "rig",
+ "height": 1.8,
+ "about": "Burns what is near, welds what is broken.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.6,
+   "loop": true,
+   "speed": 1.607
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "special": {
+   "seconds": 2.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Torch",
+   "kind": "cone",
+   "hit_at": [
+    0.3,
+    0.45,
+    0.6
+   ],
+   "reach": 2.0,
+   "radius": 1.0,
+   "color": "#ff8a2a",
+   "damage": "fire",
+   "effect": "burn",
+   "bone": "pilot",
+   "at": [
+    -0.30000001192092896,
+    -1.0199999809265137,
+    0.7400000095367432
+   ],
+   "about": ""
+  },
+  "special": {
+   "label": "Mend",
+   "kind": "self",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 1.6,
+   "radius": 0.0,
+   "color": "#9fe0ff",
+   "damage": "physical",
+   "effect": "heal",
+   "bone": "pilot",
+   "at": [
+    -0.30000001192092896,
+    -1.0199999809265137,
+    0.7400000095367432
+   ],
+   "about": "Welds a machine or a building."
+  }
+ }
+}

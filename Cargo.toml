@@ -1,0 +1,104 @@
+[workspace]
+members = ["crates/*"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/kblood/RtsBevy"
+
+[workspace.dependencies]
+# No UI and no font features: HUD and menus are drawn with our own bitmap letters (sg-canvas).
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "std", "async_executor", "multi_threaded", "bevy_asset", "bevy_log", "bevy_winit", "bevy_window",
+    "bevy_render", "bevy_core_pipeline", "bevy_pbr", "bevy_sprite", "bevy_sprite_render", "bevy_mesh", "bevy_shader",
+    "bevy_image", "bevy_camera", "bevy_light", "bevy_color", "png", "keyboard", "mouse",
+    # Creatures: skinned GLBs with clips. Glow.
+    "bevy_gltf", "bevy_animation", "gltf_animation", "bevy_post_process", "bevy_anti_alias",
+    # Without it no model can be placed: its parts are copied by reflection.
+    "reflect_auto_register",
+    # Sound through lewton and hound, not Symphonia. X11 only matters on Linux.
+    "bevy_audio", "vorbis", "wav", "x11",
+] }
+glam = { version = "0.33", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sg-contract = { path = "crates/sg-contract" }
+sg-rules = { path = "crates/sg-rules" }
+sg-maps = { path = "crates/sg-maps" }
+sg-walk = { path = "crates/sg-walk" }
+sg-fight = { path = "crates/sg-fight" }
+sg-base = { path = "crates/sg-base" }
+sg-harvest = { path = "crates/sg-harvest" }
+sg-rig = { path = "crates/sg-rig" }
+sg-brine = { path = "crates/sg-brine" }
+sg-vit = { path = "crates/sg-vit" }
+sg-sight = { path = "crates/sg-sight" }
+sg-mind = { path = "crates/sg-mind" }
+sg-sim = { path = "crates/sg-sim" }
+sg-shape = { path = "crates/sg-shape" }
+sg-canvas = { path = "crates/sg-canvas" }
+sg-view = { path = "crates/sg-view" }
+sg-terrain = { path = "crates/sg-terrain" }
+sg-figures = { path = "crates/sg-figures" }
+sg-effects = { path = "crates/sg-effects" }
+sg-control = { path = "crates/sg-control" }
+sg-hud = { path = "crates/sg-hud" }
+sg-menu = { path = "crates/sg-menu" }
+sg-sound = { path = "crates/sg-sound" }
+
+[workspace.lints.clippy]
+# Bevy systems take what they need as arguments, and `chunks_exact(4)` reads better than `as_chunks::<4>().0`.
+too_many_arguments = "allow"
+type_complexity = "allow"
+chunks_exact_to_as_chunks = "allow"
+
+[package]
+name = "rts-bevy"
+description = "Salt & Glow: a strategy game with three very different peoples"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+default-run = "RtsBevy"
+
+[lib]
+name = "rts_bevy"
+path = "src/lib.rs"
+
+[[bin]]
+name = "RtsBevy"
+path = "src/main.rs"
+
+[dependencies]
+bevy.workspace = true
+sg-contract.workspace = true
+sg-rules.workspace = true
+sg-maps.workspace = true
+sg-sim.workspace = true
+sg-view.workspace = true
+sg-terrain.workspace = true
+sg-figures.workspace = true
+sg-effects.workspace = true
+sg-control.workspace = true
+sg-hud.workspace = true
+sg-menu.workspace = true
+sg-sound.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+debug = false
+strip = true
+
+[lints]
+workspace = true

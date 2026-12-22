@@ -1,0 +1,26 @@
+{
+ "id": "heliostat",
+ "name": "Heliostat",
+ "side": "vit",
+ "height": 4.2,
+ "about": "A flower of mirrors that turns with the sun and gathers its light.",
+ "clips": {
+  "idle": {
+   "seconds": 5.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

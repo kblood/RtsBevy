@@ -1,0 +1,55 @@
+{
+ "id": "skipjack",
+ "name": "Skipjack",
+ "side": "rig",
+ "height": 1.6,
+ "about": "Three wheels, two nail guns, one grin. Never stands quite still.",
+ "clips": {
+  "idle": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "speed": 5.341
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Nail guns",
+   "kind": "projectile",
+   "hit_at": [
+    0.12,
+    0.24,
+    0.36,
+    0.48,
+    0.6
+   ],
+   "reach": 5.0,
+   "radius": 0.0,
+   "color": "#ffd27a",
+   "damage": "physical",
+   "effect": null,
+   "bone": "body",
+   "at": [
+    0,
+    -1.12,
+    0.86
+   ],
+   "about": "Left, right, left, right, left: a handful of nails."
+  }
+ }
+}

@@ -1,0 +1,51 @@
+{
+ "id": "rivet",
+ "name": "Rivet",
+ "side": "rig",
+ "height": 1.7,
+ "about": "Nails things down. The gun is heavier than she is.",
+ "clips": {
+  "idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.48,
+   "loop": true,
+   "speed": 2.484
+  },
+  "attack_a": {
+   "seconds": 0.7,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.3,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 0.9,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Rivet",
+   "kind": "projectile",
+   "hit_at": [
+    0.19
+   ],
+   "reach": 5.0,
+   "radius": 0.0,
+   "color": "#d9a441",
+   "damage": "physical",
+   "effect": null,
+   "bone": "slide",
+   "at": [
+    -0.35,
+    -1.0,
+    0.72
+   ],
+   "about": ""
+  }
+ }
+}

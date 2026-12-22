@@ -1,0 +1,26 @@
+{
+ "id": "still",
+ "name": "Still",
+ "side": "vit",
+ "height": 4.4,
+ "about": "A glass coil over a vent: Glow rises, cools and drips into the flask.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 1.8,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

@@ -1,0 +1,12 @@
+target/
+__pycache__/
+*.npz
+art/previews/*/look.png
+/test-results/
+/dist/
+
+# Made by viewer/build.mjs
+/viewer/dist/
+
+# Sheets of the models, drawn again by art/build.sh
+/art/previews/

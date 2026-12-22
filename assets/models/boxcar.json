@@ -1,0 +1,76 @@
+{
+ "id": "boxcar",
+ "name": "Boxcar",
+ "side": "rig",
+ "height": 2.6,
+ "about": "A shipping container on six wheels. Eight sit inside and shoot out of every hole.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "speed": 3.613
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Hatch salvo",
+   "kind": "projectile",
+   "hit_at": [
+    0.22,
+    0.44,
+    0.66
+   ],
+   "reach": 7,
+   "radius": 0.0,
+   "color": "#ffb43a",
+   "damage": "physical",
+   "effect": null,
+   "bone": "gun0",
+   "at": [
+    0.36,
+    -1.25,
+    2.72
+   ],
+   "about": "Everybody inside shoots at once"
+  },
+  "special": {
+   "label": "Everybody out",
+   "kind": "self",
+   "hit_at": [
+    0.55
+   ],
+   "reach": 0,
+   "radius": 0.0,
+   "color": "#ffd27a",
+   "damage": "physical",
+   "effect": null,
+   "bone": null,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "about": "The ramp falls and all climb out"
+  }
+ }
+}

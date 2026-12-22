@@ -1,0 +1,75 @@
+{
+ "id": "amaranth",
+ "name": "Amaranth",
+ "side": "vit",
+ "height": 2.0,
+ "about": "A veiled dagger dancer. Steps through a slit in space, and is only seen when it is too late.",
+ "clips": {
+  "idle": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.56,
+   "loop": true,
+   "speed": 3.413
+  },
+  "attack_a": {
+   "seconds": 0.8,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Pirouette",
+   "kind": "melee",
+   "hit_at": [
+    0.3,
+    0.44
+   ],
+   "reach": 1.4,
+   "radius": 1.2,
+   "color": "#b05cff",
+   "damage": "glass",
+   "effect": null,
+   "bone": "dag_l",
+   "at": [
+    0.75,
+    -0.04,
+    1.65
+   ],
+   "about": ""
+  },
+  "special": {
+   "label": "Step through space",
+   "kind": "leap",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 9,
+   "radius": 0.0,
+   "color": "#dcb4ff",
+   "damage": "glass",
+   "effect": null,
+   "bone": "rift",
+   "at": [
+    0,
+    0,
+    1.05
+   ],
+   "about": "Gone at the hit, there again right after it."
+  }
+ }
+}

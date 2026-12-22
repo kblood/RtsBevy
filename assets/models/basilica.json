@@ -1,0 +1,26 @@
+{
+ "id": "basilica",
+ "name": "Basilica",
+ "side": "vit",
+ "height": 8.6,
+ "about": "A cathedral of light. Here the Rose Window is made, and here all colours become white.",
+ "clips": {
+  "idle": {
+   "seconds": 6.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

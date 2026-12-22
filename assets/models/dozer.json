@@ -1,0 +1,74 @@
+{
+ "id": "dozer",
+ "name": "Dozer",
+ "side": "rig",
+ "height": 2.4,
+ "about": "Armoured bulldozer. Its shovel stops shots from the front, and it rams.",
+ "clips": {
+  "idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "speed": 2.318
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Jaw slam",
+   "kind": "melee",
+   "hit_at": [
+    0.52
+   ],
+   "reach": 2.6,
+   "radius": 1.4,
+   "color": "#ffc42e",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "blade",
+   "at": [
+    0,
+    -1.9,
+    0.3
+   ],
+   "about": ""
+  },
+  "special": {
+   "label": "Ram",
+   "kind": "leap",
+   "hit_at": [
+    0.75
+   ],
+   "reach": 4.0,
+   "radius": 1.8,
+   "color": "#ffc42e",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "blade",
+   "at": [
+    0,
+    -1.9,
+    0.5
+   ],
+   "about": "Charges and shoves everybody before the shovel aside."
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "id": "piledriver",
+ "name": "Piledriver",
+ "side": "rig",
+ "height": 3.0,
+ "about": "Siege truck. On its four legs it raises the tower and drives iron piles very far.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.9,
+   "loop": true,
+   "speed": 1.641
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "set_idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "special": {
+   "seconds": 1.8,
+   "loop": false
+  },
+  "set_attack": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Horn jab",
+   "kind": "melee",
+   "hit_at": [
+    0.5
+   ],
+   "reach": 3.6,
+   "radius": 0.8,
+   "color": "#9aa7b5",
+   "damage": "physical",
+   "effect": "push",
+   "bone": "pile",
+   "at": [
+    0,
+    -3.0,
+    1.78
+   ],
+   "about": "When somebody comes too close for the tower."
+  },
+  "set_attack": {
+   "label": "Iron pile",
+   "kind": "projectile",
+   "hit_at": [
+    0.64
+   ],
+   "reach": 14.0,
+   "radius": 1.4,
+   "color": "#ffd27a",
+   "damage": "siege",
+   "effect": null,
+   "bone": "flash",
+   "at": [
+    0,
+    -1.9,
+    1.78
+   ],
+   "about": "Drives an iron pile very far; only while standing on its legs."
+  }
+ }
+}

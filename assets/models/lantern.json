@@ -1,0 +1,74 @@
+{
+ "id": "lantern",
+ "name": "Lantern",
+ "side": "brine",
+ "height": 2.6,
+ "about": "A motherly jellyfish. Heals whoever is in her light, finds what hides, and carries four in her arms.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.2,
+   "loop": true,
+   "speed": 2.2
+  },
+  "attack_a": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Kind light",
+   "kind": "area",
+   "hit_at": [
+    0.6
+   ],
+   "reach": 0.0,
+   "radius": 4.5,
+   "color": "#7dfff0",
+   "damage": "heal",
+   "effect": "heal",
+   "bone": "core",
+   "at": [
+    0,
+    0,
+    1.2
+   ],
+   "about": "Heals whoever is in her light."
+  },
+  "special": {
+   "label": "Gather",
+   "kind": "self",
+   "hit_at": [
+    0.9
+   ],
+   "reach": 2.0,
+   "radius": 2.0,
+   "color": "#5fd8cc",
+   "damage": "physical",
+   "effect": null,
+   "bone": "core",
+   "at": [
+    0,
+    0,
+    1.0
+   ],
+   "about": "Takes up to four friends into her arms (bones seat1_l, seat1_r, seat2_l, seat2_r)."
+  }
+ }
+}

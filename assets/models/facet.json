@@ -1,0 +1,74 @@
+{
+ "id": "facet",
+ "name": "Facet",
+ "side": "vit",
+ "height": 0.7,
+ "about": "A curious little mirror. It sees what hides, and shots that pass it bounce on.",
+ "clips": {
+  "idle": {
+   "seconds": 2.8,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.7,
+   "loop": true,
+   "speed": 4.2
+  },
+  "attack_a": {
+   "seconds": 0.7,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 0.8,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Glint",
+   "kind": "beam",
+   "hit_at": [
+    0.32
+   ],
+   "reach": 5,
+   "radius": 0.0,
+   "color": "#fff3c0",
+   "damage": "light",
+   "effect": null,
+   "bone": "eye",
+   "at": [
+    0,
+    -0.16,
+    0.4
+   ],
+   "about": ""
+  },
+  "special": {
+   "label": "Reveal",
+   "kind": "self",
+   "hit_at": [
+    0.58
+   ],
+   "reach": 9,
+   "radius": 9,
+   "color": "#fff3c0",
+   "damage": "light",
+   "effect": null,
+   "bone": "star",
+   "at": [
+    0,
+    -0.16,
+    0.4
+   ],
+   "about": "A glint that shows hidden things."
+  }
+ }
+}

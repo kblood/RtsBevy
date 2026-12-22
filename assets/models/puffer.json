@@ -1,0 +1,74 @@
+{
+ "id": "puffer",
+ "name": "Puffer",
+ "side": "brine",
+ "height": 1.5,
+ "about": "An anxious balloon with spines. Takes one deep breath and nobody wants to be near when it lets go.",
+ "clips": {
+  "idle": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "speed": 3.2
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.9,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Spit",
+   "kind": "projectile",
+   "hit_at": [
+    0.44
+   ],
+   "reach": 5.0,
+   "radius": 0.0,
+   "color": "#c4ec62",
+   "damage": "poison",
+   "effect": "poison",
+   "bone": "mouth",
+   "at": [
+    0,
+    -0.72,
+    0.7
+   ],
+   "about": "Fills its cheeks and spits a bubble of poison."
+  },
+  "special": {
+   "label": "Deep breath",
+   "kind": "area",
+   "hit_at": [
+    1.33
+   ],
+   "reach": 0.0,
+   "radius": 3.5,
+   "color": "#c4ec62",
+   "damage": "poison",
+   "effect": "poison",
+   "bone": "body",
+   "at": [
+    0.0,
+    0.0,
+    0.7200000286102295
+   ],
+   "about": "Blows itself up into a ball and lets go: a cloud of poison stays behind."
+  }
+ }
+}

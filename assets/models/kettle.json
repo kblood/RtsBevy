@@ -1,0 +1,54 @@
+{
+ "id": "kettle",
+ "name": "Kettle",
+ "side": "rig",
+ "height": 3.4,
+ "about": "A walking tea kettle with a temper. Four pipes pop flak at whatever flies.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.0,
+   "loop": true,
+   "speed": 1.833
+  },
+  "attack_a": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.1,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Flak pipes",
+   "kind": "projectile",
+   "hit_at": [
+    0.26,
+    0.42,
+    0.57,
+    0.73
+   ],
+   "reach": 9,
+   "radius": 1.5,
+   "color": "#ffb43a",
+   "damage": "physical",
+   "effect": null,
+   "bone": "pot",
+   "at": [
+    1.2,
+    -0.65,
+    3.1
+   ],
+   "about": "Pops shrapnel at flyers"
+  }
+ }
+}

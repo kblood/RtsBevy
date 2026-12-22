@@ -1,0 +1,55 @@
+{
+ "id": "mule",
+ "name": "Mule",
+ "side": "rig",
+ "height": 1.5,
+ "about": "Hauls salt home. Kicks if it must.",
+ "clips": {
+  "idle": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.64,
+   "loop": true,
+   "speed": 2.847
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "work": {
+   "seconds": 1.8,
+   "loop": true
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 0.9,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Claw",
+   "kind": "melee",
+   "hit_at": [
+    0.4
+   ],
+   "reach": 1.2,
+   "radius": 0.0,
+   "color": "#d9a441",
+   "damage": "physical",
+   "effect": null,
+   "bone": "claw",
+   "at": [
+    -0.4300000071525574,
+    -0.5199999809265137,
+    0.9600000381469727
+   ],
+   "about": ""
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "abyss",
+ "name": "Abyss",
+ "side": "brine",
+ "height": 4.6,
+ "about": "A dark hole with lights deep down. Inkweavers, Nautili and the Leviathan climb out of it.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

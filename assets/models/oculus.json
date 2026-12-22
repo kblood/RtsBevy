@@ -1,0 +1,50 @@
+{
+ "id": "oculus",
+ "name": "Oculus",
+ "side": "vit",
+ "height": 3.1,
+ "about": "A glass eye on a column. What it looks at for long begins to burn.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Burning look",
+   "kind": "beam",
+   "hit_at": [
+    0.42
+   ],
+   "reach": 9.0,
+   "radius": 0.0,
+   "color": "#ff2a1c",
+   "damage": "fire",
+   "effect": null,
+   "bone": "eye",
+   "at": [
+    0.0,
+    -0.6064515113830566,
+    2.478905200958252
+   ],
+   "about": "A red beam that is hotter the longer it holds."
+  }
+ }
+}

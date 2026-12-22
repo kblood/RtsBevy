@@ -1,0 +1,89 @@
+//! The computer players. They read what their player sees or remembers ([`eyes`]) and speak only through `Command`s for the next tick
+//! ([`hand`]). What is remembered (`Mind`) always has a time limit or is worked out anew, so a lost worker or a refused order needs no care.
+//!
+//! Owner: lane `mind`. Rules in docs/PLAN.md.
+
+#![forbid(unsafe_code)]
+
+mod army;
+mod build;
+mod eyes;
+mod hand;
+mod land;
+mod make;
+mod plans;
+mod raid;
+mod skirmish;
+mod tricks;
+mod work;
+
+use eyes::Eyes;
+use hand::Hand;
+use sg_contract::*;
+
+/// Ticks from one thought to the next.
+fn beat(skill: Skill) -> u32 {
+    match skill {
+        Skill::Calm => secs(3),
+        Skill::Even => HZ,
+        Skill::Sharp => HZ / 2,
+    }
+}
+
+pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
+    if w.minds.len() < w.players.len() {
+        w.minds.resize_with(w.players.len(), Mind::default);
+    }
+    for me in w.player_ids() {
+        let Some(skill) = w.player(me).computer else { continue };
+        if w.player(me).lost {
+            continue;
+        }
+        // A thought has four parts, each in a tick of its own; two players seldom think in the same one.
+        let part = (w.tick + 3 * u32::from(me.0)) % beat(skill);
+        if !matches!(part, 0 | 2 | 5 | 7) {
+            continue;
+        }
+        let mut mind = std::mem::take(&mut w.minds[usize::from(me.0)]);
+        let mut hand = Hand::default();
+        if let Some(eyes) = Eyes::look(w, rules, me, skill) {
+            hand.purse = eyes.purse;
+            begin(&eyes, &mut mind);
+            match part {
+                0 => {
+                    eyes.remember(&mut mind);
+                    work::step(&eyes, &mut mind, &mut hand);
+                }
+                2 => build::step(&eyes, &mut mind, &mut hand),
+                5 => {
+                    eyes.remember(&mut mind);
+                    army::step(&eyes, &mut mind, &mut hand);
+                    raid::step(&eyes, &mut mind, &mut hand);
+                    skirmish::step(&eyes, &mind, &mut hand);
+                }
+                _ => tricks::step(&eyes, &mut mind, &mut hand),
+            }
+        }
+        w.minds[usize::from(me.0)] = mind;
+        hand.speak(w, me);
+    }
+}
+
+fn begin(e: &Eyes, mind: &mut Mind) {
+    if mind.begun {
+        return;
+    }
+    mind.begun = true;
+    let mut dice = e.w.dice(Stream::Mind, u32::from(e.me.0));
+    mind.plan = dice.below(plans::of(e.people).len() as u32) as u8;
+    // A few seconds more or less, so that no two games go the same way.
+    let late = |s: u32, dice: &mut Dice| e.now + secs(s) + dice.below(secs(25));
+    (mind.next, mind.harass_next, mind.scout_next) = match e.skill {
+        Skill::Calm => (late(480, &mut dice), u32::MAX, late(100, &mut dice)),
+        Skill::Even => (late(255, &mut dice), late(330, &mut dice), late(45, &mut dice)),
+        Skill::Sharp => (late(180, &mut dice), late(225, &mut dice), late(25, &mut dice)),
+    };
+}
+
+#[cfg(test)]
+mod tests;

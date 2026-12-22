@@ -1,0 +1,24 @@
+# Errors of every crate, as fast as possible.
+name: check
+on:
+  push:
+    branches: [main, "try/**"]
+    paths-ignore: ["art/**", "docs/**", "viewer/**", "assets/**", "**.md"]
+  workflow_dispatch:
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev libudev-dev libx11-dev libxkbcommon-dev
+      - uses: Swatinem/rust-cache@v2
+        with: { shared-key: check, save-if: "true", cache-on-failure: "true" }
+      - run: cargo check --workspace --locked --keep-going --message-format=short

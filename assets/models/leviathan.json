@@ -1,0 +1,74 @@
+{
+ "id": "leviathan",
+ "name": "Leviathan",
+ "side": "brine",
+ "height": 6.0,
+ "about": "The sea came along with it. Slams the ground, and swallows one enemy whole.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.9,
+   "loop": true,
+   "speed": 2.018
+  },
+  "attack_a": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "special": {
+   "seconds": 2.2,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.6,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.2,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Ground swell",
+   "kind": "area",
+   "hit_at": [
+    0.69
+   ],
+   "reach": 4.5,
+   "radius": 3.6,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": "push",
+   "bone": null,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "about": "Rears up and lets everything fall: belly, flippers and reef."
+  },
+  "special": {
+   "label": "Swallow",
+   "kind": "melee",
+   "hit_at": [
+    0.84
+   ],
+   "reach": 5.0,
+   "radius": 0.0,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": "pull",
+   "bone": "jaw",
+   "at": [
+    0,
+    -4.8,
+    3.0
+   ],
+   "about": "One enemy goes in whole and is not in a hurry to come out."
+  }
+ }
+}

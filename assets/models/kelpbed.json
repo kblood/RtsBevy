@@ -1,0 +1,26 @@
+{
+ "id": "kelpbed",
+ "name": "Kelp Bed",
+ "side": "brine",
+ "height": 4.0,
+ "about": "Swaying kelp with ripe fruit: food.",
+ "clips": {
+  "idle": {
+   "seconds": 4.5,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

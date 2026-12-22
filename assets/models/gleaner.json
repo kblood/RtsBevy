@@ -1,0 +1,55 @@
+{
+ "id": "gleaner",
+ "name": "Gleaner",
+ "side": "vit",
+ "height": 1.6,
+ "about": "A magnifying glass on stilts that carries its salt on a tray, like a waiter.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.9,
+   "loop": true,
+   "speed": 1.076
+  },
+  "attack_a": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "work": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Burning glass",
+   "kind": "beam",
+   "hit_at": [
+    0.44
+   ],
+   "reach": 4,
+   "radius": 0.0,
+   "color": "#ffd980",
+   "damage": "fire",
+   "effect": null,
+   "bone": "lens",
+   "at": [
+    0.0,
+    -0.4725046157836914,
+    1.1638094186782837
+   ],
+   "about": "A thin hot ray, meant for salt."
+  }
+ }
+}

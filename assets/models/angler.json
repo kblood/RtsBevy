@@ -1,0 +1,82 @@
+{
+ "id": "angler",
+ "name": "Angler",
+ "side": "brine",
+ "height": 1.8,
+ "about": "Buries itself, shows only its lure and rises for one enormous bite.",
+ "clips": {
+  "idle": {
+   "seconds": 2.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "speed": 1.027
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "special": {
+   "seconds": 1.1,
+   "loop": false
+  },
+  "set_idle": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "set_attack": {
+   "seconds": 1.2,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Snap",
+   "kind": "melee",
+   "hit_at": [
+    0.45
+   ],
+   "reach": 1.6,
+   "radius": 0.0,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": null,
+   "bone": "body",
+   "at": [
+    0,
+    -0.8,
+    0.9
+   ],
+   "about": ""
+  },
+  "set_attack": {
+   "label": "The enormous bite",
+   "kind": "melee",
+   "hit_at": [
+    0.6
+   ],
+   "reach": 2.0,
+   "radius": 1.2,
+   "color": "#7dfff0",
+   "damage": "physical",
+   "effect": null,
+   "bone": "body",
+   "at": [
+    0,
+    -0.8,
+    0.9
+   ],
+   "about": ""
+  }
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "id": "reef",
+ "name": "Reef",
+ "side": "brine",
+ "height": 1.7,
+ "about": "What a Siphon becomes beside salt: sucks salt out of the ground and brings income.",
+ "clips": {
+  "idle": {
+   "seconds": 3.2,
+   "loop": true
+  },
+  "work": {
+   "seconds": 1.4,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

@@ -1,0 +1,31 @@
+{
+ "id": "yard",
+ "name": "Yard",
+ "side": "rig",
+ "height": 7.4,
+ "about": "Main building of the Rigfolk: a crawler with a workshop, a crane, scales and a hopper for salt. Makes Mules.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 2.8,
+   "loop": true,
+   "speed": 1.346
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

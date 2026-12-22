@@ -1,0 +1,26 @@
+{
+ "id": "kiln",
+ "name": "Kiln",
+ "side": "vit",
+ "height": 4.8,
+ "about": "Glass oven with three coloured doors: Flint, Glint and Gloss step out of the fire.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

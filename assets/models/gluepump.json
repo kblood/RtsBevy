@@ -1,0 +1,31 @@
+{
+ "id": "gluepump",
+ "name": "Glow Pump",
+ "side": "rig",
+ "height": 4.6,
+ "about": "Nodding pump that sits down over a vent and draws the Glow into a glass tank.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 1.6,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.6,
+   "loop": true,
+   "speed": 1.414
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

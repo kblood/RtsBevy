@@ -1,0 +1,21 @@
+[package]
+name = "sg-menu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+bevy.workspace = true
+sg-contract.workspace = true
+sg-rules.workspace = true
+sg-maps.workspace = true
+sg-view.workspace = true
+sg-canvas.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

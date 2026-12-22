@@ -1,0 +1,51 @@
+{
+ "id": "flint",
+ "name": "Flint",
+ "side": "vit",
+ "height": 1.8,
+ "about": "A duellist of red glass on one skate. Salutes before every fight, wanted or not.",
+ "clips": {
+  "idle": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.1,
+   "loop": true,
+   "speed": 3.0
+  },
+  "attack_a": {
+   "seconds": 0.9,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.4,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Pirouette",
+   "kind": "melee",
+   "hit_at": [
+    0.42
+   ],
+   "reach": 1.5,
+   "radius": 0.0,
+   "color": "#ff3020",
+   "damage": "physical",
+   "effect": null,
+   "bone": null,
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "about": "One whole turn with both blades out."
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "id": "bunkhouse",
+ "name": "Bunkhouse",
+ "side": "rig",
+ "height": 5.0,
+ "about": "Double-decker sleeping wagon: its bunks make room for more crew.",
+ "clips": {
+  "idle": {
+   "seconds": 4.0,
+   "loop": true
+  },
+  "work": {
+   "seconds": 3.0,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 1.8,
+   "loop": true,
+   "speed": 1.466
+  },
+  "build": {
+   "seconds": 3.0,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.5,
+   "loop": false
+  }
+ },
+ "attacks": {}
+}

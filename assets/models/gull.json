@@ -1,0 +1,53 @@
+{
+ "id": "gull",
+ "name": "Gull",
+ "side": "rig",
+ "height": 1.6,
+ "about": "A gyrocopter of pipes and canvas, painted like the bird its pilot would rather be.",
+ "clips": {
+  "idle": {
+   "seconds": 2.4,
+   "loop": true
+  },
+  "walk": {
+   "seconds": 0.8,
+   "loop": true,
+   "speed": 5.0
+  },
+  "attack_a": {
+   "seconds": 0.8,
+   "loop": false
+  },
+  "death": {
+   "seconds": 1.3,
+   "loop": false
+  },
+  "spawn": {
+   "seconds": 1.0,
+   "loop": false
+  }
+ },
+ "attacks": {
+  "attack_a": {
+   "label": "Nail guns",
+   "kind": "projectile",
+   "hit_at": [
+    0.18,
+    0.32,
+    0.46
+   ],
+   "reach": 5,
+   "radius": 0.0,
+   "color": "#ffb43a",
+   "damage": "physical",
+   "effect": null,
+   "bone": "body",
+   "at": [
+    0,
+    -0.6,
+    0.55
+   ],
+   "about": "Two light guns under the wings"
+  }
+ }
+}
