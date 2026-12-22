@@ -202,9 +202,25 @@ fn salt_in(k: &Kind) -> i32 {
 }
 
 pub fn fallen(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
+    workers_out(w, rules);
     let machines = w.units.iter().filter(|(_, u)| matches!(u.gone, Some(Gone::Killed(_))) && rules.kind(u.kind).people == People::Rig);
     for id in machines.map(|r| r.0).collect::<Vec<_>>() {
         fall(w, rules, out, id);
+    }
+}
+/// Whoever was at work in a pump that is gone, however it went, stands beside it.
+fn workers_out(w: &mut World, rules: &Rules) {
+    let lost = |u: &Unit| {
+        let host = w.units.get(u.inside.filter(|_| u.gone.is_none() && rules.kind(u.kind).worker)?)?;
+        let pump = host.gone.is_some() && rules.kind(host.kind).people == People::Rig && rules.kind(host.kind).size.is_some();
+        pump.then_some((host.at, host.radius + u.radius))
+    };
+    let all: Vec<_> = w.units.iter().filter_map(|(id, u)| Some((id, lost(u)?))).collect();
+    for (i, (id, (at, far))) in all.into_iter().enumerate() {
+        let p = spot(&w.map, at, i, far, Moves::Foot).unwrap_or(at);
+        if let Some(u) = w.units.get_mut(id) {
+            (u.inside, u.at, u.was, u.go) = (None, p, p, Go::Stay);
+        }
     }
 }
 fn fall(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId) {

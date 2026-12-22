@@ -155,3 +155,23 @@ fn attacks_in_waves() {
     let far = said.iter().any(|c| matches!(c.what, What::Order { order: Order::AttackMove(p), .. } if p.x > 26 * ONE));
     assert!(far && w.minds[1].attacking.is_some(), "{:?} {said:?}", w.minds[1]);
 }
+
+#[test]
+fn probe() {
+    let rules = sg_rules::rules();
+    let seat = |people, team| Seat { people, team, computer: Some(Skill::Sharp) };
+    let setup = Setup { level: "twinbay".into(), seed: 5, seats: vec![seat(People::Vit, 0), seat(People::Rig, 1)] };
+    let mut w = sg_maps::start(&setup, &rules);
+    while w.tick < secs(300) {
+        sg_sim::step(&mut w, &rules);
+        if w.tick % secs(30) == 0 && w.tick > secs(90) {
+            let e = Eyes::look(&w, &rules, PlayerId(0), Skill::Sharp).unwrap();
+            let main = rules.main_of(People::Vit);
+            let m = &w.minds[0];
+            let salt = e.fields().filter(|f| f.1.good == Good::Salt).count();
+            let far = e.fields().filter(|f| f.1.good == Good::Salt && !crate::land::settled(&e, f.1.middle())).count();
+            let sc: Vec<_> = e.mine.iter().filter(|x| x.1.mind.group == 3).map(|x| (x.1.at.tile(), x.1.orders.first().cloned())).collect();
+            println!("P {} salt {} purse {:?} fields {salt} open {far} new {:?} half {:?} coming {} scouts {sc:?} avoid {}", w.tick / HZ, w.player(PlayerId(0)).salt, e.purse, crate::land::new_home(&e, m, main), crate::land::half_seen(&e, m).map(|p| p.tile()), e.coming(main), m.avoid.len());
+        }
+    }
+}

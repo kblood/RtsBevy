@@ -127,7 +127,9 @@ fn main() -> std::process::ExitCode {
     let mut b = Book { bad: 0 };
     if std::env::args().any(|a| a == "--look") {
         let mut l = Lab::new();
-        let v = l.put("leviathan", ME, 24, 22);
+        let v = l.put("siphon", ME, 20, 20);
+        let foe = l.doll("bunkhouse", 24, 20);
+        l.order(v, Order::Attack(foe));
         for _ in 0..12 {
             l.run(HZ);
             let u = l.u(v);
@@ -225,7 +227,7 @@ fn ways(b: &mut Book) {
     };
     for key in ["nipper", "snapper"] {
         let v = [speed(false, false, false, key), speed(true, false, false, key), speed(false, true, true, key), speed(true, true, false, key)];
-        b.is(&format!("{key}: quicker on wet ground and at high tide"), v[1] > v[0] && v[3] > v[0] && v[2] > v[0], format!("dry {}, wet {}, basin at high tide {}, wet at high tide {}", v[0], v[1], v[2], v[3]));
+        b.is(&format!("{key}: quicker on wet ground and at high tide"), v[1] > v[0] && v[3] > v[0] && (v[2] > v[0]) == (key == "nipper"), format!("dry {}, wet {}, basin at high tide {}, wet at high tide {}", v[0], v[1], v[2], v[3]));
     }
     let rivet = [false, true].map(|high| {
         let mut l = Lab::new();
@@ -308,7 +310,9 @@ fn buildings(b: &mut Book) {
     let vent = l.w.fields.add(Field { good: Good::Glow, at: Tile::new(50, 30), left: 5000, full: 5000, used_by: None });
     let salt = l.w.fields.add(Field { good: Good::Salt, at: Tile::new(12, 30), left: 200, full: 200, used_by: None });
     l.w.map[Tile::new(12, 30)].blocked = true;
-    l.run(5);
+    // Room for everything.
+    l.high();
+    l.run(secs(5));
     let list = [("kelpbed", 24, 18), ("broodpool", 30, 26), ("grotto", 30, 18), ("abyss", 26, 26), ("driftnest", 34, 22), ("moonaltar", 22, 28), ("tidespire", 16, 20), ("stinger", 16, 24), ("ventbloom", 50, 30), ("wellspring", 44, 12)];
     for (key, x, y) in list {
         let s = l.put("siphon", ME, 26, 22);
@@ -500,6 +504,8 @@ fn arms(b: &mut Book) {
     // Nautilus.
     let mut l = Lab::new();
     let n = l.put("nautilus", ME, 20, 20);
+    // It throws further than it sees.
+    l.put("lantern", ME, 29, 20);
     let foes = [(33, 20), (33, 21)].map(|(x, y)| l.doll("rivet", x, y));
     let full = l.hp(foes[0]);
     l.order(n, Order::Attack(foes[0]));

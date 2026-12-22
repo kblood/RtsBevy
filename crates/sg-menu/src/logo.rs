@@ -30,7 +30,8 @@ fn bow(mid: (f32, f32), size: (f32, f32), turn: (f32, f32), thick: (f32, f32, f3
         .map(|i| {
             let part = i as f32 / 24.0;
             let a = (turn.0 + (turn.1 - turn.0) * part).to_radians();
-            let t = if part < 0.5 { thick.0 + (thick.1 - thick.0) * 2.0 * part } else { thick.1 + (thick.2 - thick.1) * (2.0 * part - 1.0) };
+            let t =
+                if part < 0.5 { thick.0 + (thick.1 - thick.0) * 2.0 * part } else { thick.1 + (thick.2 - thick.1) * (2.0 * part - 1.0) };
             (mid.0 + size.0 * a.cos(), mid.1 + size.1 * a.sin(), t)
         })
         .collect()

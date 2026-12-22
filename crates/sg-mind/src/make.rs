@@ -93,7 +93,8 @@ fn laid_by(e: &Eyes, hand: &Hand, mix: &[(KindId, i32)], have: &[i32]) -> Option
     if e.skill == Skill::Calm || hand.purse.salt < 400 {
         return None;
     }
-    let dear = |k: KindId| e.rules.kind(k).glow >= GREAT && have.get(usize::from(k.0)) == Some(&0) && matches!(next_for(e, k, 2), Next::Make(_));
+    let dear =
+        |k: KindId| e.rules.kind(k).glow >= GREAT && have.get(usize::from(k.0)) == Some(&0) && matches!(next_for(e, k, 2), Next::Make(_));
     mix.iter().filter(|m| dear(m.0)).max_by_key(|m| (m.1, m.0)).map(|m| m.0)
 }
 /// The most wanted that this building makes and that can be paid.
@@ -127,7 +128,16 @@ fn choose(e: &Eyes, hand: &mut Hand, mix: &[(KindId, i32)], have: &[i32], at: Ki
             return None;
         }
     }
-    None
+    plain(e, hand, at)
+}
+/// Without Glow a heap of salt still makes plain people; an army of those is better than none.
+fn plain(e: &Eyes, hand: &Hand, at: KindId) -> Option<KindId> {
+    let good = |k: &KindId| {
+        let kind = e.rules.kind(*k);
+        let fits = hand.purse.room >= kind.room * i32::from(kind.brood.max(1)) && in_time(e, hand, kind);
+        kind.glow == 0 && fits && e.fights(*k) && hand.purse.can(kind.salt + 350, 0) && matches!(next_for(e, *k, 2), Next::Make(_))
+    };
+    e.rules.made_by(at).filter(good).max_by_key(|k| (e.rules.kind(*k).salt, *k))
 }
 fn missing(k: &Kind, have: &[i32]) -> Option<KindId> {
     let short = |p: &KindId| have[usize::from(p.0)] - k.fused_of.iter().filter(|q| *q == p).count() as i32;
@@ -182,7 +192,9 @@ pub fn study(e: &Eyes, mind: &Mind, hand: &mut Hand) {
     for (i, up) in e.rules.upgrades.iter().enumerate().filter(|(_, up)| up.people == e.people) {
         let id = UpgradeId(i as u16);
         let idle = |u: &Unit| u.kind == up.at && u.finished() && !u.rig.packed && u.base.queue.is_empty();
-        if !e.buildings().any(|(_, u)| idle(u)) || matches!(sg_base::may_learn(e.w, e.rules, e.me, id), Err(Refusal::Needs | Refusal::Queue | Refusal::Target)) {
+        if !e.buildings().any(|(_, u)| idle(u))
+            || matches!(sg_base::may_learn(e.w, e.rules, e.me, id), Err(Refusal::Needs | Refusal::Queue | Refusal::Target))
+        {
             continue;
         }
         let of = |k: KindId| if mix.iter().any(|m| m.0 == k) { 6 + 3 * e.done(k) } else { 3 * e.done(k) };

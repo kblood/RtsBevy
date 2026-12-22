@@ -44,7 +44,7 @@ pub fn siphon(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: 
     let Some(spot) = spot.or_else(|| free_side(w, board, id, field.at, u.at)) else {
         return elsewhere(w, board, id, f, AT_CRYSTAL);
     };
-    if u.walk.stuck > GIVE_UP {
+    if lost(u, Go::To(spot, ONE / 4)) {
         return elsewhere(w, board, id, f, AT_CRYSTAL);
     }
     let (there, player) = (u.at.dist(spot) <= ONE / 2, u.player);

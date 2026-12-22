@@ -21,6 +21,8 @@ pub struct HarvestPart {
     pub brought_at: Option<Pos>,
     /// Could not get there; not again before this tick.
     pub avoid: Option<(FieldId, u32)>,
+    /// Fields in a row that it could not get to; after three it rests until `until` before it looks again.
+    pub fails: u8,
     /// Told to stand somewhere: doesn't look for work by itself.
     pub stays: bool,
 }

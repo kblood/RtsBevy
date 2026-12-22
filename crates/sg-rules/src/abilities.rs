@@ -1,5 +1,5 @@
 //! What abilities cost and how they aim. Energy comes back at 0.7 a second and a new unit has half of its own, so most can do their trick once at
-//! once and then every one to two minutes. Hotkeys: see `keys.rs`.
+//! once and then every one to two minutes; only the Sweep of a new Aurora has to wait. Hotkeys: see `keys.rs`.
 
 use crate::row::len;
 use sg_contract::{Ability::*, *};
@@ -46,7 +46,7 @@ pub fn abilities() -> Vec<AbilityRule> {
         a(Images, 'I', 75, 3, 600, Aim::Unit, ["False images", "Falske billeder"],
             ["Two false ones for 20 seconds. They cannot hurt a fly, but look as if they could.",
              "To falske i 20 sekunder. De kan ikke gøre en flue fortræd, men ser ud, som om de kan."]),
-        a(Sweep, 'W', 75, 10, 700, Aim::Place, ["Sweep", "Fejesving"],
+        a(Sweep, 'W', 110, 20, 600, Aim::Place, ["Sweep", "Fejesving"],
             ["The beam sweeps a quarter circle and everybody in it.", "Strålen fejer en kvart cirkel og alle i den."]),
     ]
 }

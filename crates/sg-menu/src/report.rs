@@ -1,6 +1,6 @@
 //! What the page after the game shows. No engine in here.
 
-use sg_contract::{HZ, People, PlayerId, World};
+use sg_contract::{HZ, People, PlayerId, Words, World};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum End {
@@ -29,7 +29,10 @@ pub struct Report {
     pub end: End,
     /// Key of the sentence below the heading.
     pub note: &'static str,
+    /// Key of the level, or of the chapter.
     pub level: String,
+    /// How the chapter ends, when it was won.
+    pub ending: Option<Words>,
     pub seconds: u32,
     pub rows: Vec<Row>,
 }
@@ -83,6 +86,6 @@ impl Report {
             },
             _ => "watched.note",
         };
-        Report { end, note, level: w.level.clone(), seconds, rows }
+        Report { end, note, level: w.level.clone(), ending: None, seconds, rows }
     }
 }

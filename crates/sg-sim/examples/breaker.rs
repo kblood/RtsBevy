@@ -186,7 +186,10 @@ impl<'a> Game<'a> {
             sg_sim::step(&mut self.w, self.rules);
         }
         if self.w.over.is_none() && self.w.level != "showcase" && self.w.level != "arena" && self.w.players.len() > 1 {
-            found.add(self.w.tick, format!("no end: all is torn down, lost {:?}", self.w.players.iter().map(|p| p.lost).collect::<Vec<_>>()));
+            found.add(
+                self.w.tick,
+                format!("no end: all is torn down, lost {:?}", self.w.players.iter().map(|p| p.lost).collect::<Vec<_>>()),
+            );
         }
     }
 
@@ -459,7 +462,8 @@ impl<'a> Game<'a> {
             return;
         }
         let rules = self.rules;
-        let ids: Vec<UnitId> = self.w.units.iter().filter(|(_, u)| u.inside.is_none() && like(u, rules.kind(u.kind))).map(|r| r.0).collect();
+        let ids: Vec<UnitId> =
+            self.w.units.iter().filter(|(_, u)| u.inside.is_none() && like(u, rules.kind(u.kind))).map(|r| r.0).collect();
         let by = self.person();
         if let Some(who) = self.dice.pick(&ids).copied() {
             let damage = if self.dice.chance(700) { 99_999 } else { 200 };
@@ -493,6 +497,8 @@ impl<'a> Game<'a> {
             if self.w.player(by).lost {
                 continue;
             }
+            // Nobody is put where there is no way out.
+            let open = sg_maps::on_foot(&self.w.map, self.w.map.starts.get(usize::from(by.0)).copied());
             let p = self.w.player_mut(by);
             (p.salt, p.glow) = (p.salt.max(1500), p.glow.max(800));
             let people = p.people;
@@ -502,7 +508,8 @@ impl<'a> Game<'a> {
                 if self.rules.kind(kind).size.is_some() {
                     if self.w.level != "arena" && !self.w.has(by, kind) && self.rules.kind(kind).made_by.is_some() {
                         for _ in 0..60 {
-                            let near = Pos { x: at.x + self.dice.between(-14 * ONE, 14 * ONE), y: at.y + self.dice.between(-14 * ONE, 14 * ONE) };
+                            let near =
+                                Pos { x: at.x + self.dice.between(-14 * ONE, 14 * ONE), y: at.y + self.dice.between(-14 * ONE, 14 * ONE) };
                             let t = sg_base::snap(&self.w, self.rules, kind, near.tile());
                             if sg_base::may_build(&self.w, self.rules, by, kind, t).is_ok() {
                                 let middle = middle_of(t, self.rules.kind(kind).size.unwrap_or((1, 1)));
@@ -513,7 +520,8 @@ impl<'a> Game<'a> {
                     }
                 } else if have < CROWD {
                     let near = Pos { x: at.x + self.dice.between(-9 * ONE, 9 * ONE), y: at.y + self.dice.between(-9 * ONE, 9 * ONE) };
-                    if self.w.map.walkable(near.tile()) {
+                    let t = near.tile();
+                    if self.w.map.walkable(t) && open.get(self.w.map.nr(t)) == Some(&true) {
                         self.w.put(self.rules, NewUnit::of(kind, by, near));
                     }
                 }
@@ -531,9 +539,8 @@ impl<'a> Game<'a> {
             if p.room_used < 0 || p.room < 0 {
                 found.add(now, format!("room below 0: player {nr} {} of {}", p.room_used, p.room));
             }
-            let stands = w.units.iter().any(|(_, u)| {
-                usize::from(u.player.0) == nr && self.rules.kind(u.kind).size.is_some_and(|s| s.0 * s.1 >= 4)
-            });
+            let stands =
+                w.units.iter().any(|(_, u)| usize::from(u.player.0) == nr && self.rules.kind(u.kind).size.is_some_and(|s| s.0 * s.1 >= 4));
             if !p.lost && !stands && !matches!(w.level.as_str(), "arena" | "showcase") {
                 found.add(now, format!("lives on: player {nr} has no house"));
             }
@@ -550,6 +557,8 @@ impl<'a> Game<'a> {
             }
             let ends = match u.order() {
                 None | Some(Order::Hold | Order::Patrol(..) | Order::Follow(_) | Order::Harvest(_)) => None,
+                // Goes on shooting at the ground until something is queued behind it.
+                Some(Order::AttackGround(_)) if u.orders.len() == 1 => None,
                 Some(o) => Some(*o),
             };
             let Some(order) = ends.filter(|_| u.inside.is_none()) else {
@@ -666,7 +675,12 @@ impl Ledger {
             if salt > came(nr, 0) + back[nr].0 || glow > came(nr, 1) + back[nr].1 {
                 found.add(
                     w.tick,
-                    format!("goods: player {nr} has {salt} salt and {glow} glow more, came {} and {}, back {:?}", came(nr, 0), came(nr, 1), back[nr]),
+                    format!(
+                        "goods: player {nr} has {salt} salt and {glow} glow more, came {} and {}, back {:?}",
+                        came(nr, 0),
+                        came(nr, 1),
+                        back[nr]
+                    ),
                 );
             }
         }

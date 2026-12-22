@@ -30,6 +30,7 @@ struct Keys {
     viridian: Option<KindId>,
     amaranth: Option<KindId>,
     flare: Option<KindId>,
+    gloss: Option<KindId>,
 }
 fn find(rules: &Rules, key: &str) -> Option<KindId> {
     rules.kinds.iter().position(|k| k.key == key).map(|i| KindId(i as u16))
@@ -41,6 +42,7 @@ impl Keys {
             viridian: find(rules, "viridian"),
             amaranth: find(rules, "amaranth"),
             flare: find(rules, "flare"),
+            gloss: find(rules, "gloss"),
         }
     }
 }

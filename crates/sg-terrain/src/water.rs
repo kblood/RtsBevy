@@ -68,7 +68,7 @@ fn colour(land: &Land, p: Vec3) -> Ink {
     let shore = land.far(p.x, p.z, 2, |l| l.cell.ground != Ground::Deep);
     let dry = land.far(p.x, p.z, 1, |l| !l.water());
     let spot = cloud(p.x, p.z, 0.13, 61);
-    let shallow = alpha(blend(ink(0x7FDCCB), ink(0x319C9E), smooth(0.0, 1.8, dry)), 0.30 + 0.12 * smooth(0.0, 1.5, dry) + 0.14 * spot);
+    let shallow = alpha(blend(ink(0x7FDCCB), ink(0x319C9E), smooth(0.0, 1.8, dry)), 0.36 + 0.12 * smooth(0.0, 1.5, dry) + 0.14 * spot);
     let deep = alpha(blend(ink(0x0F5570), ink(0x0A3D5C), spot), 0.93);
     let c = blend(shallow, deep, smooth(0.0, 3.4, shore + 0.6 * (spot - 0.5)));
     outside(c, land.outside(p))

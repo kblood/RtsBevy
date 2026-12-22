@@ -7,6 +7,7 @@
 mod arena;
 mod battle;
 pub mod decor;
+mod duel;
 mod home;
 mod missions;
 mod out;
@@ -33,7 +34,7 @@ pub struct Level {
     pub seats: u8,
 }
 #[rustfmt::skip]
-const LEVELS: [Level; 8] = [
+const LEVELS: [Level; 11] = [
     Level { key: "twinbay", seats: 2, name: ["Twin Bay", "Tvillingebugten"], about: [
         "Two plateaus, two bays. The sea leads to the back door of the enemy, and the pans between you flood at high tide.",
         "To plateauer, to bugter. Havet fører til fjendens bagdør, og sandbankerne imellem jer oversvømmes ved højvande."] },
@@ -43,6 +44,15 @@ const LEVELS: [Level; 8] = [
     Level { key: "fourtides", seats: 4, name: ["Four Tides", "Fire Tidevand"], about: [
         "Four channels meet in one lake. Everybody has a bridge to one neighbour and a ford to the other.",
         "Fire løb mødes i én sø. Alle har en bro til den ene nabo og et vadested til den anden."] },
+    Level { key: "visiting", seats: 2, name: ["Visiting Hours", "Besøgstid"], about: [
+        "The bay between you opens at low tide and closes at high tide. Guests who stay too long go home wet.",
+        "Bugten imellem jer åbner ved lavvande og lukker ved højvande. Gæster, der bliver for længe, går hjem med våde sokker."] },
+    Level { key: "elbow", seats: 2, name: ["Elbow Room", "Albueplads"], about: [
+        "There is none. You can hear your neighbour snore, and it is three steps down to the street. For short evenings.",
+        "Den er der ikke. Man kan høre naboen snorke, og der er tre trin ned til gaden. Til korte aftener."] },
+    Level { key: "hightable", seats: 2, name: ["High Table", "Højbordet"], about: [
+        "The best salt is served on the hill in the middle. Four ways up, a moat around it, and nobody has booked.",
+        "Det bedste salt serveres på bakken i midten. Fire veje op, en voldgrav omkring, og ingen har bestilt bord."] },
     Level { key: "m1rig", seats: 1, name: ["Nothing Is Thrown Away", "Intet smides ud"], about: [
         "Rigfolk. The salt here is nearly gone, but machines lie rusting beyond the gate: crew can start them again. Then pack up and drive to better ground.",
         "Rigfolk. Saltet her er næsten brugt op, men bag porten ligger maskiner og ruster: mandskab kan starte dem igen. Pak så sammen, og kør til et bedre sted."] },
@@ -100,6 +110,9 @@ pub fn start(setup: &Setup, rules: &Rules) -> World {
             let (mut w, homes) = match key {
                 "saltflats" => battle::saltflats(),
                 "fourtides" => battle::fourtides(),
+                "visiting" => duel::visiting(),
+                "elbow" => duel::elbow(),
+                "hightable" => duel::hightable(),
                 _ => battle::twinbay(),
             };
             // Free starts are bases like any other: nobody looks for an opponent there.

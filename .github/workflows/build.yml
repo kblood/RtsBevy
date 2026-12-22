@@ -111,9 +111,8 @@ jobs:
         include:
           # Every model close to. A run ends after the last stretch there is.
           - { name: showcase-1, args: "--level showcase --shots whole,row:0-9 --every 2 --seconds 23" }
-          - { name: showcase-2, args: "--level showcase --shots row:10-20 --every 2 --seconds 23" }
-          - { name: showcase-3, args: "--level showcase --shots row:21-31 --every 2 --seconds 23" }
-          - { name: showcase-4, args: "--level showcase --shots row:32-42 --every 2 --seconds 23" }
+          - { name: showcase-2, args: "--level showcase --shots row:10-19 --every 2 --seconds 21" }
+          - { name: showcase-3, args: "--level showcase --shots row:20-39 --every 2 --seconds 41" }
           - { name: arena, args: "--level arena --every 3 --seconds 34" }
           - { name: twinbay-start, args: "--level twinbay --every 5 --seconds 41 --shots base,base,work,work,tide,building:yard,unit:mule,whole" }
           - { name: twinbay-300, args: "--level twinbay --skip 300 --every 4 --seconds 41" }
@@ -128,7 +127,7 @@ jobs:
           - name: hands
             args: >-
               --level twinbay --seconds 60 --hands
-              "wait 1; tell; shot start; click worker; tell; shot chosen; right salt; wait 1; tell; click base; wait 1; tell; shot base; box 200 100 1100 560; tell; shot box; key S; wait 1; key esc; wait 1; shot menu; tell; key esc; go tile 48 48; wait 1; shot middle; go base; wait 8; tell; shot later"
+              "wait 1; tell; shot start; click worker; tell; shot chosen; right salt; wait 1; click base; key M; wait 1; tell; shot base; box 200 100 860 480; tell; shot box; key S; wait 0.5; tell; right salt; wait 1; key esc; wait 1; shot menu; tell; key esc; go tile 48 48; wait 1; shot middle; go base; wait 12; box 200 100 860 480; key B; wait 0.5; shot card; key K; at tile 23 22; wait 0.5; shot place; click tile 23 22; wait 6; tell; shot later"
     steps:
       - uses: actions/checkout@v4
       - name: Libraries

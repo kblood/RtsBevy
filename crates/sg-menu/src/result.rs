@@ -8,14 +8,18 @@ use crate::{
     table::people_name,
     words::word,
 };
-use sg_canvas::{Area, Canvas, Ink, cut, width};
+use sg_canvas::{Area, Canvas, Ink, cut, width, wrap};
 
 pub fn draw(s: &mut Paper, b: &Book) {
     let da = b.da();
     let whole = s.canvas.whole();
     let r = &b.report;
     let rows = r.rows.len().clamp(1, 4) as i32;
-    let (w, h) = (604.min(whole.w - 12), (250 + 18 * rows).min(whole.h - 8));
+    let w = 604.min(whole.w - 12);
+    // A chapter ends with more words than a battle.
+    let story = r.ending.map(|e| wrap(e[da], w - 24 - 52));
+    let more = story.as_ref().map_or(0, |s| (s.len() as i32 * 10 - 12).max(0));
+    let h = (250 + 18 * rows + more).min(whole.h - 8);
     let a = Area::new((whole.w - w) / 2, (whole.h - h) / 2, w, h);
     let c = &mut s.canvas;
     c.rect(Area::new(a.x + 3, a.y + a.h, a.w - 2, 4), [0, 0, 0, 90]);
@@ -41,10 +45,16 @@ pub fn draw(s: &mut Paper, b: &Book) {
     let room = a.x + a.w - x;
     let scale = if width(head) * 3 <= room - width(&place) - 10 { 3 } else { 2 };
     look::carved(c, x, a.y + 2, head, scale, ink);
-    paragraph(c, x, a.y + 8 + 8 * scale, word(da, r.note), room, look::CREAM);
+    let y = a.y + 8 + 8 * scale;
+    match story {
+        Some(lines) => lines.iter().enumerate().for_each(|(i, line)| c.text(x, y + 10 * i as i32, line, 1, look::CREAM)),
+        None => {
+            paragraph(c, x, y, word(da, r.note), room, look::CREAM);
+        }
+    }
 
     // Who did what.
-    let top = a.y + 50;
+    let top = a.y + 50 + more;
     let step = if a.h > 260 { 18 } else { 14 };
     let names = (a.w * 34 / 100).min(190);
     let column = (a.w - names) / 7;
@@ -81,7 +91,10 @@ pub fn draw(s: &mut Paper, b: &Book) {
     plot(c, Area::new(plots.x, plots.y, half, plots.h), word(da, "army"), word(da, "no-curve"), &r.rows, |r| &r.army);
     plot(c, Area::new(plots.x + half + 10, plots.y, half, plots.h), word(da, "income"), word(da, "no-curve"), &r.rows, |r| &r.income);
 
-    let list = [(Act::Again, "again", "again"), (Act::Go(Page::New), "new", "flag"), (Act::Go(Page::Aside), "look", "eye"), (Act::Leave, "leave", "door")];
+    // After a chapter the next one, after a battle another battle.
+    let on =
+        if sg_story::chapter(&r.level).is_some() { (Act::Go(Page::Story), "story", "stars") } else { (Act::Go(Page::New), "new", "flag") };
+    let list = [(Act::Again, "again", "again"), on, (Act::Go(Page::Aside), "look", "eye"), (Act::Leave, "leave", "door")];
     // Each as wide as its words, and all together as wide as the board.
     let spare = (a.w - 18 - list.iter().map(|b| width(word(da, b.1))).sum::<i32>()) / 4;
     let mut x = a.x;
@@ -135,7 +148,10 @@ fn plot(c: &mut Canvas, a: Area, heading: &str, short: &str, rows: &[Row], of: i
         look::text_mid(c, x, field.y + field.h + 5, &format!("{minute}:00"), 1, look::QUIET);
     }
     let place = |i: usize, v: u32| {
-        (field.x as f32 + field.w as f32 * i as f32 / (long - 1) as f32, field.y as f32 + field.h as f32 * (1.0 - v as f32 / most.max(1) as f32))
+        (
+            field.x as f32 + field.w as f32 * i as f32 / (long - 1) as f32,
+            field.y as f32 + field.h as f32 * (1.0 - v as f32 / most.max(1) as f32),
+        )
     };
     // First a dark edge for all, so that crossing lines stay apart.
     for (thick, dark) in [(4, true), (2, false)] {

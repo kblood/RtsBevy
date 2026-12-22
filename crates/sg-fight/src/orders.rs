@@ -216,6 +216,11 @@ fn ground(w: &World, rules: &Rules, u: &Unit, p: Pos, m: &mut Mind) -> bool {
         return false;
     }
     m.on_wreck |= wreck;
+    // Bare ground is never done; when something is queued behind it, one blow has to do.
+    if !wreck && u.orders.len() > 1 && u.fight.blow.is_none() && u.fight.last_blow + 1 >= w.tick {
+        m.next = Next::Done;
+        return false;
+    }
     let far = (u.at.dist(p) - u.radius).max(0);
     if kit.reaches(false, far) {
         return true;

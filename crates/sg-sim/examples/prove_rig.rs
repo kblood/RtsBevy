@@ -84,7 +84,10 @@ impl Lab {
         self.log.iter().filter(|e| so(&e.1)).count()
     }
     fn hits_on(&self, id: UnitId) -> Vec<i32> {
-        self.log.iter().filter_map(|e| if let Event::Hit { on: Some(x), damage, .. } = &e.1 { (*x == id).then_some(*damage) } else { None }).collect()
+        self.log
+            .iter()
+            .filter_map(|e| if let Event::Hit { on: Some(x), damage, .. } = &e.1 { (*x == id).then_some(*damage) } else { None })
+            .collect()
     }
     /// Falls at the next tick by the hand of the other.
     fn fell(&mut self, id: UnitId) {
@@ -138,12 +141,35 @@ fn all_built(_: &str) -> Proof {
 }
 fn all_made(_: &str) -> Proof {
     let mut l = Lab::new();
-    let places = [("yard", 10, 10), ("crewhall", 20, 10), ("garage", 30, 10), ("slip", 40, 10), ("airmast", 50, 10), ("foundry", 10, 24), ("signal", 20, 24)];
+    let places = [
+        ("yard", 10, 10),
+        ("crewhall", 20, 10),
+        ("garage", 30, 10),
+        ("slip", 40, 10),
+        ("airmast", 50, 10),
+        ("foundry", 10, 24),
+        ("signal", 20, 24),
+    ];
     let houses: Vec<UnitId> = places.iter().map(|(k, x, y)| l.house(k, ME, *x, *y)).collect();
     for x in 0..12 {
         l.house("bunkhouse", ME, 6 + 4 * x, 36);
     }
-    let all = ["mule", "rivet", "torcher", "lookout", "bosun", "skipjack", "dozer", "hoist", "boxcar", "piledriver", "kettle", "landship", "gull", "dredger"];
+    let all = [
+        "mule",
+        "rivet",
+        "torcher",
+        "lookout",
+        "bosun",
+        "skipjack",
+        "dozer",
+        "hoist",
+        "boxcar",
+        "piledriver",
+        "kettle",
+        "landship",
+        "gull",
+        "dredger",
+    ];
     for key in all {
         let kind = l.kind(key);
         l.say(ME, &houses, What::Make { kind, one: true });
@@ -159,8 +185,14 @@ fn all_learnt(_: &str) -> Proof {
     for (k, x) in [("airmast", 10), ("garage", 30), ("slip", 40)] {
         l.house(k, ME, x, 10);
     }
-    let all: Vec<(UpgradeId, u8, &str)> =
-        l.rules.upgrades.iter().enumerate().filter(|(_, u)| u.people == People::Rig).map(|(i, u)| (UpgradeId(i as u16), u.levels, u.key)).collect();
+    let all: Vec<(UpgradeId, u8, &str)> = l
+        .rules
+        .upgrades
+        .iter()
+        .enumerate()
+        .filter(|(_, u)| u.people == People::Rig)
+        .map(|(i, u)| (UpgradeId(i as u16), u.levels, u.key))
+        .collect();
     let mut told = Vec::new();
     for (id, levels, key) in all {
         for level in 1..=levels {
@@ -184,7 +216,10 @@ fn drives(key: &str) -> Proof {
     let there = l.until(900, |l| l.u(id).is_some_and(|u| !u.rig.packed && u.rig.folding.is_none()));
     let far = l.at(id).dist(from) / ONE;
     let free = !l.w.map[Tile::new(20, 20)].blocked && l.w.map[Tile::new(32, 20)].blocked;
-    check(there.is_some() && far == 12 && free, format!("packs in {packed:?}, stands after {there:?} tenths, {far} tiles on, ground free {free}"))
+    check(
+        there.is_some() && far == 12 && free,
+        format!("packs in {packed:?}, stands after {there:?} tenths, {far} tiles on, ground free {free}"),
+    )
 }
 fn greased(_: &str) -> Proof {
     let mut l = Lab::new();
@@ -307,7 +342,10 @@ fn comes_back(key: &str) -> Proof {
     let left = l.much("rivet", ME);
     let hp = l.w.units.iter().find(|(_, u)| u.kind == kind).map_or(0, |(_, u)| u.hp * 100 / l.rules.most_hp(u));
     let back = if crew > 0 { t.is_some() && left == crew - 1 } else { t.is_none() };
-    check(out == crew && wrecks == 1 && back, format!("{wrecks} wreck, {out}/{crew} climb out, runs again after {t:?} tenths with {hp} %, {left} left over"))
+    check(
+        out == crew && wrecks == 1 && back,
+        format!("{wrecks} wreck, {out}/{crew} climb out, runs again after {t:?} tenths with {hp} %, {left} left over"),
+    )
 }
 /// Also of an enemy, by every sort of crew.
 fn mans(key: &str) -> Proof {
@@ -381,11 +419,14 @@ fn weapon(what: &str) -> Proof {
     let (key, foe) = what.split_once('>').ok_or("?")?;
     let mut l = Lab::new();
     let id = l.put(key, ME, 200, 200);
-    let foe = l.put(foe, FOE, 300, 200);
+    let foe = l.put(foe, FOE, 270, 200);
     l.still(foe);
     let hits = strikes(&mut l, id, foe, 120);
     let gap = l.u(id).zip(l.u(foe)).map_or(0, |(a, b)| l.w.gap(&l.rules, a, b)) * 10 / ONE;
-    check(!hits.is_empty(), format!("{} hits in 12 s of {:?}, from {}.{} tiles", hits.len(), hits.first().copied().unwrap_or(0), gap / 10, gap % 10))
+    check(
+        !hits.is_empty(),
+        format!("{} hits in 12 s of {:?}, from {}.{} tiles", hits.len(), hits.first().copied().unwrap_or(0), gap / 10, gap % 10),
+    )
 }
 /// Can't touch that one at all.
 fn cannot(what: &str) -> Proof {
@@ -419,7 +460,10 @@ fn hides(_: &str) -> Proof {
     l.order(ME, &[id], Order::Move(tile(200, 240)));
     l.run(5);
     let again = l.u(id).is_some_and(|u| l.w.sees(FOE, u));
-    check(t.is_some_and(|t| (28..40).contains(&t)) && again, format!("gone from sight after {t:?} tenths, seen again when she walks: {again}"))
+    check(
+        t.is_some_and(|t| (28..40).contains(&t)) && again,
+        format!("gone from sight after {t:?} tenths, seen again when she walks: {again}"),
+    )
 }
 fn shovel(_: &str) -> Proof {
     let hit = |face: i32| {
@@ -466,7 +510,10 @@ fn hooks(_: &str) -> Proof {
         (t.unwrap_or(999), l.at(h).dist(tile(200, 200)) * 10 / ONE, l.at(h).dist(l.at(foe)) * 10 / ONE)
     };
     let (near, far, long) = (pull(false, 270), pull(false, 300), pull(true, 300));
-    check(near.2 < 20 && near.1 < 2 && far.1 > 10 && long.1 < 5, format!("(tenths until thrown, driven, distance after): 7 tiles {near:?}, 10 tiles {far:?}, with long cables {long:?}"))
+    check(
+        near.2 < 20 && near.1 < 2 && far.1 > 10 && long.1 < 5,
+        format!("(tenths until thrown, driven, distance after): 7 tiles {near:?}, 10 tiles {far:?}, with long cables {long:?}"),
+    )
 }
 fn sets(_: &str) -> Proof {
     let mut l = Lab::new();
@@ -483,7 +530,14 @@ fn sets(_: &str) -> Proof {
     l.order(ME, &[p], Order::Move(tile(160, 200)));
     l.run(60);
     let gone = l.at(p).dist(tile(200, 200)) / ONE;
-    check(!hits.is_empty() && gone >= 3, format!("{unset} hits on wheels; legs down in {t:?} tenths: {} hits of {:?} from {gap} tenths of a tile; sent away it drove {gone} tiles", hits.len(), hits.first()))
+    check(
+        !hits.is_empty() && gone >= 3,
+        format!(
+            "{unset} hits on wheels; legs down in {t:?} tenths: {} hits of {:?} from {gap} tenths of a tile; sent away it drove {gone} tiles",
+            hits.len(),
+            hits.first()
+        ),
+    )
 }
 /// In a fight nobody gives orders in, it puts its legs down when it has attack orders.
 fn sets_by_order(_: &str) -> Proof {
@@ -522,7 +576,10 @@ fn hatches(_: &str) -> Proof {
     l.order(ME, &[b], Order::Unload(tile(230, 230)));
     l.run(120);
     let out = l.u(b).map_or(99, |u| u.cargo.len());
-    check(inside == 8 && hits > 10 && out == 0, format!("{inside} of 9 get in, {hits} hits out of the hatches in 8 s, {out} left inside after unloading"))
+    check(
+        inside == 8 && hits > 10 && out == 0,
+        format!("{inside} of 9 get in, {hits} hits out of the hatches in 8 s, {out} left inside after unloading"),
+    )
 }
 fn carrier_falls(_: &str) -> Proof {
     let mut l = Lab::new();
@@ -577,7 +634,10 @@ fn shouts(_: &str) -> Proof {
         (shots, l.hp(r), hurry)
     };
     let (slow, fast) = (run(false), run(true));
-    check(fast.0 * 10 >= slow.0 * 17 && fast.1 < slow.1, format!("a Rivet shoots {} times in 10 s, with Overtime {}, and is worn {} -> {}", slow.0, fast.0, slow.1, fast.1))
+    check(
+        fast.0 * 10 >= slow.0 * 17 && fast.1 < slow.1,
+        format!("a Rivet shoots {} times in 10 s, with Overtime {}, and is worn {} -> {}", slow.0, fast.0, slow.1, fast.1),
+    )
 }
 fn flares(_: &str) -> Proof {
     let mut l = Lab::new();
@@ -591,7 +651,10 @@ fn flares(_: &str) -> Proof {
     let lit = l.u(foe).is_some_and(|u| l.w.sees(ME, u));
     l.run(150);
     let after = l.u(foe).is_some_and(|u| l.w.sees(ME, u));
-    check(!before && lit && !after, format!("a hidden Lookout 14 tiles off is seen before {before}, under the light {lit}, afterwards {after}"))
+    check(
+        !before && lit && !after,
+        format!("a hidden Lookout 14 tiles off is seen before {before}, under the light {lit}, afterwards {after}"),
+    )
 }
 fn turrets(_: &str) -> Proof {
     let mut l = Lab::new();

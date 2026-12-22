@@ -105,6 +105,11 @@ pub fn choose(u: &Unit, k: &Kind, now: f32, pace: f32, gait: &Gait, part: Option
             return Want::at(clip, u.clip_from, if opens { t } else { 1.0 - t } * gait.long(clip));
         }
         Clip::Death => return Want::at(gait.or(Clip::Death), 0, since),
+        // The arms stay closed as long as they hold somebody.
+        Clip::AttackB if u.brine.grab.is_some() => {
+            let clip = gait.or(Clip::AttackB);
+            return Want::at(clip, u.clip_from, since.min(gait.hit[clip as usize]));
+        }
         Clip::AttackA | Clip::AttackB | Clip::SetAttack | Clip::Special | Clip::Spawn => {
             let clip = gait.or(u.clip);
             let t = if clip == Clip::Idle { f32::MAX } else { blow(u, k, clip, since * hurry, gait) };
@@ -122,6 +127,9 @@ pub fn choose(u: &Unit, k: &Kind, now: f32, pace: f32, gait: &Gait, part: Option
     let busy = u.clip == Clip::Work || !u.base.queue.is_empty() || !u.brine.eggs.is_empty();
     let rest = match () {
         _ if busy && gait.has[Clip::Work as usize] => Clip::Work,
+        // Mending and starting wrecks: the Torcher has her torch for it, the others knock on it with what they have.
+        _ if busy && k.size.is_none() && gait.has[Clip::Special as usize] => Clip::Special,
+        _ if busy && k.size.is_none() && gait.has[Clip::AttackA as usize] => Clip::AttackA,
         _ if (u.set || u.clip == Clip::SetIdle) && gait.has[Clip::SetIdle as usize] => Clip::SetIdle,
         _ => Clip::Idle,
     };

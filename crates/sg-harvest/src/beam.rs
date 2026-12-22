@@ -90,7 +90,7 @@ fn burn(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, out: &mut Vec<
     look_at(u, crystal);
     u.play(Clip::Work, tick);
     if !u.harvest.working {
-        (u.harvest.working, u.harvest.until) = (true, tick + burns);
+        (u.harvest.working, u.harvest.until, u.harvest.fails) = (true, tick + burns, 0);
         return board.starts(id, f);
     }
     if u.harvest.until <= tick {
@@ -116,7 +116,7 @@ fn home_from(board: &Board, player: PlayerId, at: Pos, old: Option<UnitId>) -> O
 fn find_place(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, crystal: Pos) {
     let tick = w.tick;
     let Some(u) = w.units.get(id) else { return };
-    if u.walk.stuck > GIVE_UP {
+    if u.harvest.spot.is_some_and(|s| lost(u, Go::To(s, ONE / 4))) {
         return elsewhere(w, board, id, f, AT_CRYSTAL + 1);
     }
     // The way there is known; only look again now and then whether it still makes sense.

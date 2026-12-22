@@ -196,7 +196,7 @@ pub fn new_home(e: &Eyes, mind: &Mind, main: KindId) -> Option<Tile> {
         groups.push((i32::from(way) * 2 - p.dist(foe) / ONE - round.len().min(8) as i32 * 2, round));
     }
     groups.sort_by_key(|g| g.0);
-    for (_, salt) in groups.into_iter().take(2) {
+    for (_, salt) in groups.into_iter().take(4) {
         let n = salt.len() as i32;
         let mid = Pos { x: salt.iter().map(|p| p.x / n).sum(), y: salt.iter().map(|p| p.y / n).sum() };
         let c = mid.tile();
@@ -222,6 +222,20 @@ pub fn new_home(e: &Eyes, mind: &Mind, main: KindId) -> Option<Tile> {
         }
     }
     None
+}
+
+/// Salt that nobody has and that was only seen from afar: the ground round it is still dark.
+pub fn half_seen(e: &Eyes, mind: &Mind) -> Option<Pos> {
+    let map = &e.w.map;
+    let foes = e.foe_buildings();
+    let dark = |p: Pos| {
+        let t = p.tile();
+        let round = (-7..=7i32).step_by(2).flat_map(|y| (-7..=7i32).step_by(2).map(move |x| (x, y)));
+        round.filter_map(|(x, y)| map.at(i32::from(t.x) + x, i32::from(t.y) + y)).filter(|t| !e.knows(*t)).count() > 3
+    };
+    let shut = |p: Pos| mind.avoid.iter().any(|a| near(a.0.middle(), p, 4) && a.1 > e.now);
+    let salt = e.fields().filter(|(_, f)| f.good == Good::Salt).map(|(_, f)| f.middle());
+    salt.filter(|p| !settled(e, *p) && !shut(*p) && !foes.iter().any(|f| near(f.0, *p, 12)) && dark(*p)).min_by_key(|p| p.dist2(e.home))
 }
 
 /// A vent it has found, near a main building of its own, that nobody uses.

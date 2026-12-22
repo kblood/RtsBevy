@@ -268,3 +268,16 @@ fn a_hoist_tows_a_wreck_home_and_comes_back() {
     y.run(200);
     assert!(y.u(hoist).at.x == 34 * ONE && y.u(hoist).rig.tows.is_none());
 }
+
+#[test]
+fn a_mule_gets_out_of_a_pump_that_falls() {
+    let mut y = Yard::new();
+    let pump = y.put("gluepump", 0, 20, 20);
+    let mule = y.put("mule", 0, 20, 20);
+    y.w.units.get_mut(mule).unwrap().inside = Some(pump);
+    y.hurt(pump, 9999);
+    y.run(1);
+    let m = y.u(mule);
+    assert!(m.inside.is_none() && m.gone.is_none());
+    assert!(m.at.dist(Pos { x: 20 * ONE, y: 20 * ONE }) >= ONE);
+}

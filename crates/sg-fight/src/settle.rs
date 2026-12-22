@@ -153,7 +153,10 @@ fn push(w: &mut World, rules: &Rules, id: UnitId, from: Pos) {
         return;
     }
     let to = Pos { x: u.at.x + (u.at.x - from.x) * PUSH / far, y: u.at.y + (u.at.y - from.y) * PUSH / far };
-    let open = w.map.at(to.x.div_euclid(ONE), to.y.div_euclid(ONE)).is_some_and(|t| w.map.open_to(t, k.moves) && (t == u.at.tile() || w.map.joined_for(u.at.tile(), t, k.moves)));
+    let open = w
+        .map
+        .at(to.x.div_euclid(ONE), to.y.div_euclid(ONE))
+        .is_some_and(|t| w.map.open_to(t, k.moves) && (t == u.at.tile() || w.map.joined_for(u.at.tile(), t, k.moves)));
     if open && let Some(u) = w.units.get_mut(id) {
         u.go = Go::Flung(to, PUSH_PACE);
     }

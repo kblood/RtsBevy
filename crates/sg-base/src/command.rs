@@ -31,6 +31,7 @@ pub(crate) fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
                 w.own(c).into_iter().any(|id| cancel(w, rules, id, usize::from(*place)));
             }
             What::Rally(to) => {
+                let to = &on_map(&w.map, *to);
                 for id in buildings(w, rules, c) {
                     let itself = *to == Target::None || *to == Target::Unit(id);
                     if let Some(u) = w.units.get_mut(id) {
@@ -54,6 +55,14 @@ pub(crate) fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
         }
     }
     w.now = now;
+}
+/// Numbers from far outside would run over in every distance.
+fn on_map(map: &Map, to: Target) -> Target {
+    let most = |n: u8| (i32::from(n) * ONE - ONE / 2).max(ONE / 2);
+    match to {
+        Target::Place(p) => Target::Place(Pos { x: p.x.clamp(ONE / 2, most(map.wide)), y: p.y.clamp(ONE / 2, most(map.high)) }),
+        to => to,
+    }
 }
 fn buildings(w: &World, rules: &Rules, c: &Command) -> Vec<UnitId> {
     let mut ids = w.own(c);

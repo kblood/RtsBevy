@@ -42,6 +42,8 @@ fn clip(u: &mut Unit, fixed: bool, moving: bool, tick: u32) {
     let rest = if u.set { Clip::SetIdle } else { Clip::Idle };
     let next = if moving && !fixed { Clip::Walk } else { rest };
     let over = match u.clip {
+        // Also a gesture that lasts, as when an Inkweaver holds somebody.
+        Clip::AttackB if u.busy_until > tick => false,
         Clip::AttackA | Clip::AttackB | Clip::SetAttack => u.fight.blow.is_none() && (age >= ATTACK || (moving && !fixed)),
         Clip::Idle | Clip::Walk | Clip::SetIdle => true,
         Clip::Spawn => age >= SHOW || (moving && !fixed),

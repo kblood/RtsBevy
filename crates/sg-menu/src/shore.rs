@@ -106,7 +106,10 @@ impl Shore {
             .map(|x| {
                 let u = x as f32 / h as f32;
                 line + h as f32
-                    * (0.030 * hills(u * 2.2 + 3.0, 5) + 0.012 * hills(u * 7.0, 6) + 0.011 * (now * 0.9 + u * 3.0).sin() + 0.006 * (now * 1.7 - u * 9.0).sin())
+                    * (0.030 * hills(u * 2.2 + 3.0, 5)
+                        + 0.012 * hills(u * 7.0, 6)
+                        + 0.011 * (now * 0.9 + u * 3.0).sin()
+                        + 0.006 * (now * 1.7 - u * 9.0).sin())
             })
             .collect();
         for y in horizon..h {
@@ -282,7 +285,9 @@ impl Shore {
                 0 => self.stone(x, y, size * 0.5, i as i32),
                 1 => self.crystal(x, y, size * 0.7, i as i32),
                 _ => {
-                    for (k, (dx, dy, s)) in [(-1.0, -0.25, 1.1), (0.9, -0.2, 1.3), (0.0, 0.0, 1.9), (-0.7, 0.25, 0.9), (0.8, 0.3, 0.8)].into_iter().enumerate() {
+                    for (k, (dx, dy, s)) in
+                        [(-1.0, -0.25, 1.1), (0.9, -0.2, 1.3), (0.0, 0.0, 1.9), (-0.7, 0.25, 0.9), (0.8, 0.3, 0.8)].into_iter().enumerate()
+                    {
                         self.crystal(x + dx * size * 1.1, y + dy * size, size * s, (i * 9 + k) as i32);
                     }
                 }
@@ -297,7 +302,11 @@ impl Shore {
                     let d = (i as f32 / size / 1.4).hypot(j as f32 / size / 0.55);
                     if d < 1.0 {
                         let rough = grain(i / 2, j / 2, 41) as f32 / 9.0;
-                        let ink = if d < 0.5 { [12.0, 60.0, 66.0] } else { [84.0 + rough - 40.0 * d, 64.0 + rough - 30.0 * d, 84.0 + rough - 30.0 * d] };
+                        let ink = if d < 0.5 {
+                            [12.0, 60.0, 66.0]
+                        } else {
+                            [84.0 + rough - 40.0 * d, 64.0 + rough - 30.0 * d, 84.0 + rough - 30.0 * d]
+                        };
                         self.paint(x as i32 + i, y as i32 + j, ink, false);
                     }
                 }
@@ -417,7 +426,11 @@ fn ground(x: f32, y: f32, h: f32, horizon: f32) -> Rgb {
     let pool = clouds(u * 1.6 + 31.0, v * 2.6 + 7.0);
     if pool > 0.60 && far > 0.12 {
         let deep = ((pool - 0.60) * 14.0).min(1.0);
-        ink = if deep < 0.25 { lerp(ink, [120.0, 82.0, 100.0], 0.7) } else { lerp([232.0, 150.0, 136.0], [116.0, 128.0, 160.0], far + deep * 0.2) };
+        ink = if deep < 0.25 {
+            lerp(ink, [120.0, 82.0, 100.0], 0.7)
+        } else {
+            lerp([232.0, 150.0, 136.0], [116.0, 128.0, 160.0], far + deep * 0.2)
+        };
     }
     // Darker towards our feet, so that the light lies in the middle.
     ink.map(|c| c * (1.04 - 0.34 * far * far))

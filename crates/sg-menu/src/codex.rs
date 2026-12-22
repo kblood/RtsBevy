@@ -334,7 +334,11 @@ fn weapons(k: &Kind, da: usize) -> Vec<String> {
             let name = word(da, &format!("shot.{:?}", w.shot));
             let mut line = format!("{name}: {} {}", w.damage, word(da, "damage"));
             if let Some((body, more)) = w.bonus {
-                line += &format!(" (+{more} {} {})", word(da, "more-to"), word(da, ["to.0", "to.1", "to.2", "to.3"][body_nr(body)]).trim_start());
+                line += &format!(
+                    " (+{more} {} {})",
+                    word(da, "more-to"),
+                    word(da, ["to.0", "to.1", "to.2", "to.3"][body_nr(body)]).trim_start()
+                );
             }
             line += &format!(" {} {}", word(da, "every"), seconds(w.pause));
             if w.reach > ONE / 2 {

@@ -104,7 +104,10 @@ impl Make<'_> {
             }
         }
         // What the others in the group can do, as far as there is room.
-        let others = ids.iter().filter_map(|id| self.game.sim.units.get(*id)).filter(|u| u.kind != lead && self.kind(u.kind).is_some_and(|k| k.size.is_none()));
+        let others = ids
+            .iter()
+            .filter_map(|id| self.game.sim.units.get(*id))
+            .filter(|u| u.kind != lead && self.kind(u.kind).is_some_and(|k| k.size.is_none()));
         let mut others: Vec<&Unit> = others.collect();
         others.sort_by_key(|u| u.kind);
         let mut there = k.abilities.clone();

@@ -65,7 +65,12 @@ impl Watch {
         }
         if let Some((tick, rooms)) = self.room.take().filter(|r| r.0 == w.tick) {
             let after = self::rooms(w, rules);
-            for (nr, p) in w.players.iter().enumerate().filter(|(_, p)| !p.lost) {
+            // Ordered or taken back and hatched in the same tick: the two can't be told apart afterwards.
+            let asked = |nr: usize| {
+                let of_queues = |c: &Command| matches!(c.what, What::Make { .. } | What::Unmake { .. } | What::TearDown);
+                w.now.iter().any(|c| usize::from(c.by.0) == nr && of_queues(c))
+            };
+            for (nr, p) in w.players.iter().enumerate().filter(|(nr, p)| !p.lost && !asked(*nr)) {
                 let ((used, room, making), new) = (rooms[nr], after[nr].2);
                 // What was ordered, hatched or taken back in this very tick is already booked.
                 if p.room != room || p.room_used < used - making || p.room_used > used + new {
@@ -160,7 +165,9 @@ fn lasting(w: &World, rules: &Rules, id: UnitId, u: &Unit, now: &mut BTreeSet<(&
     say("dead fusing", u.vit.fusing.as_ref().is_some_and(|f| f.1.iter().any(|p| dead(*p))));
     say(
         "dead order",
-        matches!(u.order(), Some(Order::Attack(t) | Order::Follow(t) | Order::Board(t) | Order::Mend(t) | Order::Help(t)) if dead(*t)),
+        // Who sits inside something carries out its orders when it is out again.
+        u.inside.is_none()
+            && matches!(u.order(), Some(Order::Attack(t) | Order::Follow(t) | Order::Board(t) | Order::Mend(t) | Order::Help(t)) if dead(*t)),
     );
     say("dead swallowed", u.brine.swallowed.is_some_and(|s| dead(s.0)));
     if let Some(host) = u.inside {

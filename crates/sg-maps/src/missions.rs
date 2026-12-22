@@ -12,7 +12,7 @@ const FOE: PlayerId = PlayerId(1);
 /// The old wrecks count as fallen so late: time enough to find them before they rust away.
 const LIES: u32 = secs(10 * 60);
 
-/// "Nothing is thrown away": a poor hollow, a graveyard of machines, and rich salt further on, to which the whole base can drive.
+/// "Nothing is thrown away": a poor hollow (and an enemy no richer), a graveyard of machines, and rich salt further on, to which the whole base can drive.
 pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     let mut p = Painter::new(80, 64, Turns::None, 41);
     p.rim(3, Rock);
@@ -20,9 +20,9 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     p.blob((62, 14), (20, 13), Land(1));
     p.rim(3, Rock);
     p.start((14, 48), 0, Side::Sw);
-    p.salt(450);
+    p.salt(700);
     p.start((63, 15), 1, Side::Ne);
-    p.salt(600);
+    p.salt(500);
     p.ramp((52, 26), (57, 29), Side::N, 0);
     p.ramp((40, 11), (43, 16), Side::E, 0);
     // A ridge with a gate round the hollow; behind it the graveyard.
@@ -30,6 +30,7 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     p.band(&[(27, 52), (26, 63)], 2, Rock);
     p.base((60, 48), 0, Side::Se, 8);
     p.base((17, 14), 0, Side::Nw, 7);
+    p.salt(500);
     p.blob((44, 40), (3, 5), Rock);
     p.blob((30, 22), (6, 4), Basin);
     let (mut w, homes) = p.finish();
@@ -38,7 +39,7 @@ pub fn rig(seats: &[Seat], setup: &Setup, rules: &Rules) -> World {
     settle(&mut w, rules, ME, me);
     w.player_mut(ME).salt = 250;
     place(&mut w, rules, ME, &[("bunkhouse", 20, 42), ("crewhall", 10, 39)]);
-    troop(&mut w, rules, ME, &[("rivet", 6), ("torcher", 2)], (22, 47), (34, 47));
+    troop(&mut w, rules, ME, &[("rivet", 6), ("torcher", 3)], (22, 47), (34, 47));
     for (key, x, y) in
         [("dozer", 34, 45), ("dozer", 37, 49), ("skipjack", 33, 51), ("skipjack", 40, 47), ("kettle", 38, 44), ("piledriver", 36, 54)]
     {

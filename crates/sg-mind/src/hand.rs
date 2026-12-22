@@ -11,7 +11,8 @@ pub struct Purse {
 }
 impl Purse {
     pub fn can(&self, salt: i32, glow: i32) -> bool {
-        self.salt >= salt && self.glow >= glow
+        // What costs no Glow doesn't care that the Glow is promised to something else.
+        self.salt >= salt && (glow <= 0 || self.glow >= glow)
     }
     /// Also for laying something by: may go below nothing.
     pub fn take(&mut self, salt: i32, glow: i32) {

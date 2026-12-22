@@ -9,6 +9,8 @@ pub enum Page {
     None,
     Title,
     New,
+    /// Lessons and chapters.
+    Story,
     Missions,
     Codex,
     Load,
@@ -63,6 +65,9 @@ pub enum Act {
     Seed,
     Begin,
     Mission(usize),
+    /// Choose one of the story, and begin it.
+    Chapter(usize),
+    Tell,
     /// Of the opponent in missions.
     Skill(i8),
     Leaf(Leaf),
@@ -159,8 +164,7 @@ pub enum Who {
     Nobody,
 }
 impl Who {
-    const LINE: [Who; 5] =
-        [Who::Person, Who::Computer(Skill::Calm), Who::Computer(Skill::Even), Who::Computer(Skill::Sharp), Who::Nobody];
+    const LINE: [Who; 5] = [Who::Person, Who::Computer(Skill::Calm), Who::Computer(Skill::Even), Who::Computer(Skill::Sharp), Who::Nobody];
 }
 /// A place at the table. Only the first can be the person at the screen, and it is never empty.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -216,6 +220,10 @@ pub struct Book {
     pub level: usize,
     pub chairs: [Chair; 4],
     pub skill: Skill,
+    /// Index into `sg_story::chapters`.
+    pub chapter: usize,
+    /// Keys of the chapters that were won.
+    pub told: Vec<String>,
     pub seed: u64,
     pub sketch: Sketch,
     pub leaf: Leaf,
@@ -263,7 +271,7 @@ impl Book {
     /// Where Escape leads; `None` when the menu closes or nothing happens.
     pub fn back(&self) -> Option<Page> {
         match self.page {
-            Page::New | Page::Missions | Page::Load | Page::Save | Page::Options | Page::Codex => Some(self.from),
+            Page::New | Page::Story | Page::Missions | Page::Load | Page::Save | Page::Options | Page::Codex => Some(self.from),
             Page::Aside => Some(Page::Result),
             _ => None,
         }
@@ -292,6 +300,16 @@ impl Book {
         if self.seed < 100_000_000 {
             self.seed = self.seed * 10 + digit;
         }
+    }
+
+    // ---- the story ----
+    pub fn has_chapter(&self) -> bool {
+        self.chapter < sg_story::chapters().len()
+    }
+    /// The first that was not won yet lies open.
+    pub fn turn_page(&mut self) {
+        let all = sg_story::chapters();
+        self.chapter = all.iter().position(|c| !self.told.iter().any(|t| t == c.key)).unwrap_or(0);
     }
 
     // ---- the table ----

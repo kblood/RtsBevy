@@ -25,7 +25,10 @@ pub fn draw(s: &mut Paper, b: &Book) {
             _ => State::Idle,
         };
         look::plate(&mut s.canvas, row, state);
-        label_on(&mut s.canvas, row, c.name[da], look::people_sign(c.people), 1, state);
+        label_on(&mut s.canvas, Area { w: row.w - 14, ..row }, c.name[da], look::people_sign(c.people), 1, state);
+        if b.told.iter().any(|t| t == c.key) {
+            look::sign_small(&mut s.canvas, row.x + row.w - 15, row.y + (row.h - 10) / 2, "stars");
+        }
     }
 
     if let Some(c) = all.get(b.chapter) {
@@ -59,12 +62,25 @@ pub fn draw(s: &mut Paper, b: &Book) {
             }
             y += 7;
         }
+        // Then what there is to do, one line each. What is only extra may surprise.
+        for goal in c.goals.iter().filter(|g| !g.extra) {
+            let lines = wrap(goal.text[da], room - 14);
+            if y + 10 * lines.len() as i32 > card.y + card.h - 3 {
+                break;
+            }
+            look::sign_small(p, left, y - 2, "flag");
+            for line in lines {
+                p.text(left + 14, y, &line, 1, look::MIST);
+                y += 10;
+            }
+            y += 3;
+        }
     }
 
     back(s, b, a);
     let foot = a.y + a.h - 20;
     let label = word(da, "missions");
-    button(s, Area::new(a.x + 98, foot, width(label) + 30, 20), Some(Act::Go(Page::Missions)), label, "flag", 1);
-    let begin = Area::new(a.x + a.w - 160, foot, 160, 20);
-    button(s, begin, b.has_chapter().then_some(Act::Tell), word(da, "begin"), "play", 2);
+    button(s, Area::new(a.x + 98, foot, width(label) + 30, 20), Some(Act::Go(Page::Missions)), label, "shield", 1);
+    let begin = Area::new(a.x + a.w - 150, foot - 2, 150, 24);
+    button(s, begin, b.has_chapter().then_some(Act::Tell), word(da, "begin"), "flag", 2);
 }

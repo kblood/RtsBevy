@@ -17,6 +17,10 @@ const BOUNCED: i32 = 60;
 /// One Facet serves so many ticks apart: a whole choir of Glints needs more than one.
 const FACET_REST: u32 = 8;
 
+/// How far a Gloss pushes, and how long it gathers strength for the next one.
+const SHOVED: i32 = ONE * 3 / 4;
+const SHOVE_REST: u32 = secs(4);
+
 /// Fire where a Flare has struck: size, time, health for each half second.
 const FIRE: i32 = ONE;
 const BURNS: u32 = secs(3);
@@ -105,6 +109,9 @@ pub fn after(w: &mut World, rules: &Rules, keys: &Keys, out: &mut Vec<Event>) {
         if Some(*kind) == keys.amaranth {
             ambush(w, rules, *unit);
         }
+        if Some(*kind) == keys.gloss {
+            shove(w, rules, *unit);
+        }
         if Some(*kind) == keys.flare && !high {
             set_fire(w, *unit, *player, *to);
         }
@@ -163,6 +170,28 @@ fn bounce(w: &mut World, rules: &Rules, unit: UnitId, shot: ShotKind, (from, to)
     let by = u.player;
     w.asks.hurt.push(Hurt { who, by, by_unit: Some(unit), damage, pure: false });
     Some(Event::Jump { shot, from: at, to: there })
+}
+
+/// A Gloss pushes with its whole pane, but not with every blow, or nobody would ever get to strike back.
+fn shove(w: &mut World, rules: &Rules, unit: UnitId) {
+    let now = w.tick;
+    let Some(u) = w.units.get(unit).filter(|u| u.image_until.is_none() && u.vit.step_ready <= now) else { return };
+    let Some((id, o)) = u.fight.target.and_then(|t| Some((t, w.units.get(t)?))) else { return };
+    let k = rules.kind(o.kind);
+    let near = u.at.dist(o.at) <= u.radius + o.radius + ONE;
+    if !near || u.at == o.at || !o.here() || k.size.is_some() || k.body == Body::Huge || k.flies || o.set || matches!(o.go, Go::Flung(..)) {
+        return;
+    }
+    let to = o.at.toward(u.at, -SHOVED);
+    if !ground::clear(&w.map, o.at, to, k.moves) {
+        return;
+    }
+    if let Some(o) = w.units.get_mut(id) {
+        o.go = Go::Flung(to, SHOVED / 5);
+    }
+    if let Some(u) = w.units.get_mut(unit) {
+        u.vit.step_ready = now + SHOVE_REST;
+    }
 }
 
 /// The first strike out of the veil counts twice.

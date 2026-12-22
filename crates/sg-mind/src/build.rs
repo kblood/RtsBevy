@@ -310,9 +310,27 @@ impl Builder<'_, '_> {
     /// Another main building beside new salt.
     fn settle(&mut self) {
         let main = self.e.rules.main_of(self.e.people);
-        if self.e.coming(main) == 0 {
-            self.put(main);
+        if self.e.coming(main) > 0 {
+            return;
         }
+        if self.hand.purse.can(self.e.rules.kind(main).salt, 0) && land::new_home(self.e, self.mind, main).is_none() {
+            // The price is not laid by for a place nobody has found yet.
+            return self.look_for_home();
+        }
+        self.put(main);
+    }
+    /// Somebody has to see the ground before a base can stand on it.
+    fn look_for_home(&mut self) {
+        let e = self.e;
+        if e.workers().count() < 7 || e.workers().any(|(_, u)| u.mind.group == SCOUT && near(u.at, e.home, 40)) {
+            return;
+        }
+        let Some(to) = land::half_seen(e, self.mind).or_else(|| land::dark(e, self.mind, e.home, false)) else { return };
+        let Some(who) = self.builder(to) else { return };
+        self.hand.group(who, SCOUT);
+        self.hand.note(who);
+        self.hand.one(who, Order::Move(to));
+        self.mind.avoid.push((to.tile(), e.now + AVOID * 2));
     }
     /// When the salt runs low or the bases are full.
     fn expand(&mut self) {

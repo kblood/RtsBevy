@@ -58,7 +58,13 @@ pub fn new_game(s: &mut Paper, b: &Book) {
         let mid = plate.y + plate.h / 2;
         if plate.h >= 27 {
             look::carved(c, plate.x + 8, mid - 10, &cut(land.name[da], list - 16), 1, ink);
-            c.text(plate.x + 8, mid + 3, &format!("{} {}", land.seats, word(da, "players")), 1, if i == b.level { look::CREAM } else { look::MIST });
+            c.text(
+                plate.x + 8,
+                mid + 3,
+                &format!("{} {}", land.seats, word(da, "players")),
+                1,
+                if i == b.level { look::CREAM } else { look::MIST },
+            );
         } else {
             look::carved(c, plate.x + 8, mid - 3, &cut(land.name[da], list - 30), 1, ink);
             look::text_right(c, plate.x + plate.w - 7, mid - 3, &land.seats.to_string(), 1, ink);
@@ -198,7 +204,14 @@ pub fn missions(s: &mut Paper, b: &Book) {
         look::portrait(c, face, shown_by, *people, ink);
         look::sign(c, card.x + 6, card.y + 6, look::people_sign(*people));
         let mut y = face.y + face.h + 7;
-        look::text_mid(c, card.x + card.w / 2, y, &format!("{} {} · {}", word(da, "mission"), i + 1, people_name(Some(*people), da)), 1, ink);
+        look::text_mid(
+            c,
+            card.x + card.w / 2,
+            y,
+            &format!("{} {} · {}", word(da, "mission"), i + 1, people_name(Some(*people), da)),
+            1,
+            ink,
+        );
         y += 12;
         look::text_mid(c, card.x + card.w / 2, y, name, scale, look::GOLD);
         y += 10 * scale + 3;

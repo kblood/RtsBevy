@@ -46,6 +46,14 @@ pub fn write_table(folder: &Folder, setup: &Setup) {
     write(folder, "table.json", setup);
 }
 
+/// Chapters of the story that were won.
+pub fn read_told(folder: &Folder) -> Vec<String> {
+    read(folder, "story.json").unwrap_or_default()
+}
+pub fn write_told(folder: &Folder, told: &[String]) {
+    write(folder, "story.json", &told);
+}
+
 fn lines(folder: &Folder) -> BTreeMap<u8, Line> {
     read(folder, "saves.json").unwrap_or_default()
 }

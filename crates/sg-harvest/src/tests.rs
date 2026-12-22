@@ -229,7 +229,7 @@ fn mules_follow_their_yard() {
 }
 #[test]
 fn a_mule_in_a_pump_can_be_called_out_and_survives_its_end() {
-    for call in [true, false] {
+    for order in [Some(Order::Hold), None, Some(Order::Harvest(FieldId(1)))] {
         let mut lab = Lab::new(People::Rig);
         let (pump, vent) = lab.on_vent("gluepump");
         let id = lab.worker();
@@ -238,8 +238,8 @@ fn a_mule_in_a_pump_can_be_called_out_and_survives_its_end() {
             lab.tick();
         }
         assert_eq!(lab.w.units.get(id).unwrap().inside, Some(pump));
-        if call {
-            lab.order(id, Order::Hold);
+        if let Some(o) = order {
+            lab.order(id, o);
         } else {
             lab.w.units.get_mut(pump).unwrap().gone = Some(Gone::Killed(PlayerId(1)));
         }
@@ -248,7 +248,7 @@ fn a_mule_in_a_pump_can_be_called_out_and_survives_its_end() {
         assert!(u.inside.is_none() && lab.w.map.walkable(u.at.tile()));
         // Without a pump it takes salt.
         lab.run(15);
-        assert_eq!(lab.w.player(ME).salt > 0, !call);
+        assert_eq!(lab.w.player(ME).salt > 0, order != Some(Order::Hold));
     }
 }
 #[test]

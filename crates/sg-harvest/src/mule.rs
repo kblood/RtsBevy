@@ -134,7 +134,7 @@ fn crystal(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, out: &mut V
     let Some(at) = w.fields.get(f).map(Field::middle) else { return };
     let near = beside(u);
     if !is_beside(u, at) {
-        if u.walk.stuck > GIVE_UP {
+        if lost(u, Go::To(at, near)) {
             return elsewhere(w, board, id, f, AT_CRYSTAL + 1);
         }
         board.stops(id);
@@ -150,7 +150,7 @@ fn crystal(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, out: &mut V
     u.go = Go::Stay;
     if !u.harvest.working {
         if free {
-            (u.harvest.working, u.harvest.until) = (true, tick + if quick { LIFT / 2 } else { LIFT });
+            (u.harvest.working, u.harvest.until, u.harvest.fails) = (true, tick + if quick { LIFT / 2 } else { LIFT }, 0);
             board.starts(id, f);
             look_at(u, at);
             u.play(Clip::Work, tick);

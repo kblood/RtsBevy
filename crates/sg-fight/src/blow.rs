@@ -91,7 +91,8 @@ pub fn go_on(w: &mut World, rules: &Rules, id: UnitId, hits: &mut Vec<Strike>, o
         to = if rules.kind(b.kind).size.is_some() || weapon.speed == 0 { b.at.toward(stand.at, b.radius / 2) } else { b.at };
         missed = gap(rules, stand, b) > reach + if reach < ONE { SLACK_BLADE } else { SLACK_SHOT };
     }
-    let from = stand.at.toward(to, stand.radius);
+    let (middle, wide) = (stand.at, stand.radius);
+    let from = middle.toward(to, wide);
     if weapon.line {
         let (dx, dy) = (i64::from(to.x - stand.at.x), i64::from(to.y - stand.at.y));
         let (far, len) = (i64::from(stand.at.dist(to)).max(1), i64::from(reach + stand.radius));
@@ -123,6 +124,11 @@ pub fn go_on(w: &mut World, rules: &Rules, id: UnitId, hits: &mut Vec<Strike>, o
     if weapon.line {
         land::line(w, rules, &shot, hits);
     } else if !flies && !missed {
+        let mut shot = shot;
+        // A censer swung on its chain goes all the way round whoever swings it.
+        if weapon.shot == ShotKind::Fire && reach < ONE {
+            (shot.to, shot.splash) = (middle, weapon.splash + wide);
+        }
         land::land(w, rules, &shot, goal.filter(|_| place.is_none()).map(|_| target), hits, out);
     }
     if let Some(u) = w.units.get_mut(id) {

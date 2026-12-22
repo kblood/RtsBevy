@@ -3,7 +3,7 @@
 use crate::look::{Place, cloud, hash, pool, smooth};
 use bevy::math::{Vec2, Vec3};
 use sg_contract::{Cell, Ground, Map, ONE, Pos, Tile};
-use sg_view::{BASIN, LEVEL, STEP, TILE};
+use sg_view::{BASIN, STEP, TILE};
 
 /// Pieces of a tile along a side; points of a tile.
 pub const STEPS: i32 = 4;
@@ -251,7 +251,7 @@ impl Land {
         let (px, pz) = (p.x, p.z);
         let mut out = Place {
             level: mine.cell.level,
-            high: if mine.cell.ramp { p.y / LEVEL } else { f32::from(mine.cell.level) },
+            high: if mine.cell.ramp { p.y / STEP } else { f32::from(mine.cell.level) },
             ramp: if mine.cell.ramp { 0.8 } else { 0.0 },
             water: 9.0,
             wall: 9.0,

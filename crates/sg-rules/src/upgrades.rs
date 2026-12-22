@@ -83,7 +83,7 @@ const ROWS: &[Row] = &[
         about: ["Shots slide off flyers. So does everything else.", "Skud glider af flyvere. Det gør alt andet også."] },
     Row { key: "deep_tide", people: People::Brine, hotkey: 'E', at: "moonaltar", needs: &["grotto"], price: (150, 75, 60, 1), of: "", gain: Gain::Special,
         name: ["Deeper Tides", "Dybere tidevand"],
-        about: ["High tide stays ten seconds longer. The sea likes it here.", "Højvandet bliver ti sekunder længere. Havet kan lide at være her."] },
+        about: ["High tide stays ten seconds longer, for everybody. The sea likes it here.", "Højvandet bliver ti sekunder længere, for alle. Havet kan lide at være her."] },
     Row { key: "deep_springs", people: People::Brine, hotkey: 'M', at: "moonaltar", needs: &[], price: (100, 45, 45, 1), of: "", gain: Gain::Special,
         name: ["Deeper Springs", "Dybere kilder"],
         about: ["Wet ground reaches two tiles further round every spring and spire.", "Våd jord når to felter længere ud om hver kilde og hvert spir."] },

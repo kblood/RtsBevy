@@ -140,7 +140,6 @@ pub fn plate(c: &mut Canvas, a: Area, state: State) {
     });
 }
 
-
 /// The picture of a unit or building, `side` dots wide, with a thin edge; one without a picture shows its people's sign.
 pub fn portrait(c: &mut Canvas, a: Area, key: &str, people: People, edge: Ink) {
     c.rect(a, [9, 11, 19, 255]);

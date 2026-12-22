@@ -43,9 +43,13 @@ pub fn fallen(w: &mut World, rules: &Rules, atlas: &mut Atlas) {
             (u.inside, u.at, u.was, u.go) = (None, place, at, Go::Stay);
         }
     }
-    for (_, u) in w.units.iter_mut() {
-        if u.gone.is_some() {
-            u.cargo.clear();
+    // Who died or left inside without its carrier takes up no place any more.
+    let hosts: Vec<UnitId> = w.units.iter().filter(|(_, u)| !u.cargo.is_empty()).map(|r| r.0).collect();
+    for id in hosts {
+        let Some(mut cargo) = w.units.get_mut(id).map(|u| std::mem::take(&mut u.cargo)) else { continue };
+        cargo.retain(|c| w.units.get(*c).is_some_and(|c| c.inside == Some(id) && c.gone.is_none()));
+        if let Some(u) = w.units.get_mut(id).filter(|u| u.gone.is_none()) {
+            u.cargo = cargo;
         }
     }
 }

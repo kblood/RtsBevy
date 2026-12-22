@@ -35,8 +35,8 @@ pub fn units() -> Vec<Row> {
         u("lookout", 'L', ["Lookout", "Udkig"],
             ["Shoots harpoons through shells and steel from very far. Stand still for three seconds and nobody sees her.",
              "Skyder harpuner gennem skaller og stål på meget lang afstand. Står hun stille i tre sekunder, ser ingen hende."])
-            .body(Soft, 55, 0, 0).cost(75, 30, 2, 22).pace(225, 40, 11).from("crewhall", &["foundry"])
-            .arms([w(Harpoon, 30, 800, 230, 54).plus(Hard, 24).air().fly(3000)])
+            .body(Soft, 65, 0, 0).cost(75, 30, 2, 22).pace(225, 40, 11).from("crewhall", &["foundry"])
+            .arms([w(Harpoon, 32, 800, 210, 54).plus(Hard, 24).air().fly(3000)])
             .with(|k| (k.crew, k.hides) = (true, true)),
         u("skipjack", 'S', ["Skipjack", "Smutter"],
             ["Three wheels, two nail guns, no brakes. Hunts workers and soft folk; run from anything with a shovel.",

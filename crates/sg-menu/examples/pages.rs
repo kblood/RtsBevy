@@ -3,6 +3,8 @@
 
 #[path = "../src/book.rs"]
 mod book;
+#[path = "../src/chapters.rs"]
+mod chapters;
 #[path = "../src/codex.rs"]
 mod codex;
 #[path = "../src/logo.rs"]
@@ -52,7 +54,11 @@ fn main() {
     let lands: Vec<Land> =
         sg_maps::levels().iter().map(|l| Land { key: l.key.into(), name: l.name, about: l.about, seats: l.seats }).collect();
     let slot = |nr, level: &str, seconds, people, age| Slot { nr, level: level.into(), seconds, people: Some(people), age };
-    let slots = vec![slot(9, "twinbay", 1475, People::Vit, 3), slot(0, "fourtides", 4210, People::Brine, 200), slot(2, "saltflats", 61, People::Rig, 9000)];
+    let slots = vec![
+        slot(9, "twinbay", 1475, People::Vit, 3),
+        slot(0, "fourtides", 4210, People::Brine, 200),
+        slot(2, "saltflats", 61, People::Rig, 9000),
+    ];
     let kind = |key| Leaf::Kind(rules.named(key));
     let (big, small, wide) = ((640, 360), (480, 270), (960, 540));
     let shots: Vec<(&str, Page, bool, (i32, i32), Leaf, f32)> = vec![
@@ -64,6 +70,9 @@ fn main() {
         ("new-en", Page::New, false, big, Leaf::Basics, 3.0),
         ("new-da", Page::New, true, big, Leaf::Basics, 3.0),
         ("new-small", Page::New, true, small, Leaf::Basics, 3.0),
+        ("story-en", Page::Story, false, big, Leaf::Basics, 3.0),
+        ("story-da", Page::Story, true, big, Leaf::Basics, 3.0),
+        ("story-small", Page::Story, true, small, Leaf::Basics, 3.0),
         ("missions-en", Page::Missions, false, big, Leaf::Basics, 3.0),
         ("missions-da", Page::Missions, true, big, Leaf::Basics, 3.0),
         ("missions-small", Page::Missions, true, small, Leaf::Basics, 3.0),
@@ -88,6 +97,8 @@ fn main() {
         ("pause-small", Page::Pause, true, small, Leaf::Basics, 3.0),
         ("result-en", Page::Result, false, big, Leaf::Basics, 3.0),
         ("result-da", Page::Result, true, big, Leaf::Basics, 3.0),
+        ("result-told", Page::Result, false, big, Leaf::Basics, 3.0),
+        ("result-told-small", Page::Result, false, small, Leaf::Basics, 3.0),
         ("result-small", Page::Result, true, small, Leaf::Basics, 3.0),
     ];
     let (mut art, mut sheet) = (pages::Art::default(), Sheet::<Act>::default());
@@ -103,6 +114,8 @@ fn main() {
             b.choose(b.maps().count() - 1);
             b.chairs[2].team = 1;
         }
+        b.told = ["lesson-rig", "lesson-brine", "lesson-vit", "c1", "c2"].map(String::from).into();
+        b.turn_page();
         b.stand = slot(0, "fourtides", 4210, People::Brine, 0);
         if page == Page::New
             && let Some(setup) = b.setup()
@@ -123,7 +136,9 @@ fn main() {
             })
             .collect();
         let (end, note) = if danish { (End::Lost, "lost.brave") } else { (End::Won, "won.vit") };
-        b.report = Report { end, note, level: "twinbay".into(), seconds: 1297, rows };
+        let told = sg_story::chapter("c6").filter(|_| name.starts_with("result-told"));
+        let level = told.map_or("twinbay", |c| c.key).into();
+        b.report = Report { end, note, level, ending: told.map(|c| c.ending), seconds: 1297, rows };
         pages::draw(&mut sheet, &mut art, &b, &rules, w, h);
         // As if the mouse were on the first button.
         sheet.lit = sheet.hits.iter().position(|h| h.act.is_some());

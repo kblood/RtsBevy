@@ -52,7 +52,7 @@ pub fn units() -> Vec<Row> {
         u("bastion", 'O', ["Bastion", "Bastion"],
             ["Blue and blue. A church window that walks. Opens its wings, and no shot reaches those inside.",
              "Blå og blå. Et kirkevindue på gåben. Folder vingerne ud, og intet skud når dem indenfor."])
-            .body(Hard, 190, 140, 3).cost(0, 0, 4, 0).pace(205, 80, 8).fused(&["gloss", "gloss"], &["crucible"])
+            .body(Hard, 190, 140, 2).cost(0, 0, 4, 0).pace(205, 80, 8).fused(&["gloss", "gloss"], &["crucible"])
             .arms([
                 w(Blow, 13, 90, 150, 56).splash(120).when(When::NotSet),
                 w(Blow, 9, 120, 170, 54).splash(170).when(When::OnlySet),
@@ -61,13 +61,13 @@ pub fn units() -> Vec<Row> {
         flyer("flare", 'F', ["Flare", "Ildfugl"],
             ["Red and yellow. A bird of hot panes that dives and leaves the ground on fire. Workers hate it.",
              "Rød og gul. En fugl af varme ruder, der dykker og sætter ild til jorden. Arbejdere hader den."])
-            .body(Soft, 85, 45, 0).cost(0, 0, 4, 0).pace(450, 70, 10).fused(&["flint", "glint"], &["crucible", "atelier"])
-            .arms([w(Fire, 19, 120, 140, 56).plus(Soft, 9).splash(80).air().gives(Burning, 10)]),
+            .body(Soft, 60, 32, 0).cost(0, 0, 4, 0).pace(450, 70, 10).fused(&["flint", "glint"], &["crucible", "atelier"])
+            .arms([w(Fire, 11, 120, 140, 56).plus(Soft, 6).splash(50).air().gives(Burning, 10)]),
         u("viridian", 'V', ["Viridian", "Viridian"],
             ["Yellow and blue. Waters friends with light until they are whole. Enemies in the same light walk as if in honey.",
              "Gul og blå. Vander venner med lys, til de er hele igen. Fjender i samme lys går som i honning."])
-            .body(Soft, 110, 65, 0).cost(0, 0, 4, 0).pace(270, 50, 9).fused(&["glint", "gloss"], &["crucible"])
-            .arms([w(Ray, 10, 450, 110, 50).gives(Slowed, 15)]).bulk(2),
+            .body(Soft, 120, 65, 0).cost(0, 0, 4, 0).pace(270, 50, 9).fused(&["glint", "gloss"], &["crucible"])
+            .arms([w(Ray, 12, 450, 110, 50).gives(Slowed, 15)]).bulk(2),
         u("amaranth", 'T', ["Amaranth", "Amarant"],
             ["Red and blue. You do not see her until you do. Steps through space and visits those in the back.",
              "Rød og blå. Du ser hende ikke, før du gør. Træder gennem rummet og besøger dem bagest."])
@@ -77,8 +77,8 @@ pub fn units() -> Vec<Row> {
         u("aurora", 'R', ["Aurora", "Aurora"],
             ["All three make white. Six wings, one beam, and a sweep that tidies half a battlefield.",
              "Alle tre bliver til hvid. Seks vinger, én stråle og et fejende sving, der rydder op på den halve slagmark."])
-            .body(Huge, 235, 130, 2).cost(0, 0, 6, 0).pace(220, 130, 10).fused(&["flint", "glint", "gloss"], &["crucible", "basilica"])
-            .arms([w(Beam, 20, 600, 130, 50).line().air()])
+            .body(Huge, 200, 110, 2).cost(0, 0, 6, 0).pace(220, 130, 10).fused(&["flint", "glint", "gloss"], &["crucible", "basilica"])
+            .arms([w(Beam, 15, 500, 130, 50).line().air()])
             .can(150, [Sweep]).too_big(),
         u("facet", 'F', ["Facet", "Facet"],
             ["A mirror the size of a plate. Climbs, spies, finds hidden ones, and your rays bounce off it on to a second enemy.",
@@ -89,14 +89,14 @@ pub fn units() -> Vec<Row> {
         u("kaleido", 'K', ["Kaleido", "Kalejdo"],
             ["Look into it and count your friends again. Two of them are not there, but the enemy does not know that.",
              "Kig ind i det og tæl dine venner igen. To af dem er der ikke, men det ved fjenden ikke."])
-            .body(Soft, 70, 60, 0).cost(75, 55, 2, 28).pace(255, 50, 10).from("atelier", &[])
-            .arms([w(Ray, 11, 550, 120, 50)])
+            .body(Soft, 70, 60, 0).cost(75, 45, 2, 28).pace(255, 50, 10).from("atelier", &[])
+            .arms([w(Ray, 13, 550, 120, 50)])
             .can(150, [Images]).bulk(2),
         flyer("rosewindow", 'R', ["Rose Window", "Rosevindue"],
             ["A church window that left the church. Turns slowly and rains shards on everything, near and high.",
              "Et kirkevindue, der gik ud af kirken. Drejer langsomt og lader det regne med skår på alt, lavt og højt."])
-            .body(Huge, 370, 220, 2).cost(375, 230, 8, 110).pace(170, 200, 10).from("basilica", &[])
-            .arms([w(Shard, 28, 550, 120, 52).air().fly(2000).splash(60).jumps(1)]),
+            .body(Huge, 310, 180, 2).cost(375, 230, 8, 110).pace(170, 200, 10).from("basilica", &[])
+            .arms([w(Shard, 18, 550, 120, 52).air().fly(2000).splash(60).jumps(1)]),
     ]
 }
 
@@ -118,7 +118,7 @@ pub fn buildings() -> Vec<Row> {
         b("mirror", 'R', 1, ["Mirror", "Spejl"],
             ["Sends salt home from far away. And whoever steps in here comes out of another one.",
              "Sender salt hjem langvejsfra. Og den, der går ind her, kommer ud af et andet."])
-            .walls(160, 140, 0).cost(75, 0, 0, 14).from("gleaner", &[]).with(|k| k.relay = true),
+            .walls(160, 140, 0).cost(75, 0, 0, 14).from("gleaner", &[]).can(0, [MirrorStep]).with(|k| k.relay = true),
         b("still", 'T', 2, ["Still", "Destillator"],
             ["Glass coils over a vent. What drips out at the end is Glow. Do not drink it.",
              "Glasspiraler over en kilde. Det, der drypper ud til sidst, er Glød. Drik det ikke."])

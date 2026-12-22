@@ -1,10 +1,10 @@
 //! The running game and its clock.
 
 use bevy::prelude::*;
-use std::path::PathBuf;
 use sg_contract::{Command, Event, HZ, KindId, Known, Map, Player, PlayerId, Rules, Setup, Tile, Unit, UnitId, What};
 use sg_rules::Sheet;
 use sg_story::{Say, Tale};
+use std::path::PathBuf;
 
 /// Everybody reads it. Written only here and through [`Game::order`].
 #[derive(Resource)]

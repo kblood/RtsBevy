@@ -124,7 +124,7 @@ fn cast(w: &mut World, rules: &Rules, id: UnitId, a: Ability, target: Target, ou
     u.brine.resting.retain(|r| r.0 != a && r.1 > now);
     u.brine.resting.push((a, now + rest));
     u.go = Go::Stay;
-    u.play_again(Clip::Special, now);
+    u.play_again(if a == Ability::Grab { Clip::AttackB } else { Clip::Special }, now);
     if to != from {
         u.face = way(from, to);
         u.aim = u.face;
@@ -188,7 +188,7 @@ fn hold(w: &mut World, rules: &Rules, id: UnitId) {
     }
     u.busy_until = now + 2;
     u.go = Go::Stay;
-    u.play(Clip::Special, now);
+    u.play(Clip::AttackB, now);
     if now.is_multiple_of(4) || until == now + GRAB_LASTS {
         for what in [Affliction::Held, Affliction::Stunned] {
             w.asks.ail.push((whom, Ailment { what, until: now + 7, by }));

@@ -153,7 +153,8 @@ fn cast(w: &mut World, rules: &Rules, out: &mut Vec<Event>, id: UnitId, a: Abili
         u.face = Pos { x: to.x - at.x, y: to.y - at.y };
         u.aim = u.face;
     }
-    u.play_again(Clip::Special, now);
+    // The Bosun has a gesture for each of her two.
+    u.play_again(if a == Ability::Flare { Clip::AttackB } else { Clip::Special }, now);
     out.push(Event::Cast { ability: a, unit: id, player, at, to });
 }
 fn nearer(w: &mut World, id: UnitId, stuck: u32, go: Go, out: &mut Vec<Event>) {

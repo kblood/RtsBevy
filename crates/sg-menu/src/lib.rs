@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 mod book;
+mod chapters;
 mod codex;
 mod files;
 mod logo;
@@ -33,7 +34,9 @@ use bevy::{
 use book::{Act, Book, Choices, Land, Opt, Page, Slot};
 use report::Report;
 use sg_contract::{HZ, Setup, What};
-use sg_view::{Folder, Game, LoadGame, Mode, Mouse, Notice, Options, Pointer, QuitToTitle, Ring, SaveGame, Screen, Show, StartGame};
+use sg_view::{
+    Folder, Game, LoadGame, Mode, Mouse, Notice, Options, Pointer, QuitToTitle, Ring, SaveGame, Screen, Show, StartChapter, StartGame,
+};
 use sketch::Sketch;
 
 pub struct MenuPlugin;
@@ -49,6 +52,8 @@ impl Plugin for MenuPlugin {
         if let Some(setup) = files::read_table(&folder) {
             book.sit_as(&setup);
         }
+        book.told = files::read_told(&folder);
+        book.turn_page();
         app.insert_resource(Menu {
             book,
             sheet: pages::Paper::default(),
@@ -117,9 +122,13 @@ fn choices(o: &Options) -> Choices {
         calm: o.calm,
     }
 }
+/// Key of the level, or of the chapter that is told on it.
+fn played(game: &Game) -> String {
+    game.tale.as_ref().and_then(|t| t.chapter()).map_or_else(|| game.level.clone(), |c| c.key.to_owned())
+}
 fn stand(game: &Game) -> Slot {
     let people = (!game.all_seeing).then(|| game.mine().people);
-    Slot { level: game.level.clone(), seconds: game.sim.tick / HZ, people, ..Slot::default() }
+    Slot { level: played(game), seconds: game.sim.tick / HZ, people, ..Slot::default() }
 }
 
 /// Keeps the book in step with the game, the options and the disk.
@@ -167,7 +176,19 @@ fn follow(
             Mode::Over => Page::Result,
         });
         match *mode {
-            Mode::Over => menu.book.report = Report::of(&game.sim, game.me, game.all_seeing),
+            Mode::Over => {
+                let book = &mut menu.book;
+                book.report = Report::of(&game.sim, game.me, game.all_seeing);
+                book.report.level = played(&game);
+                if let Some(chapter) = game.tale.as_ref().filter(|t| t.won()).and_then(|t| t.chapter()) {
+                    book.report.ending = Some(chapter.ending);
+                    if !book.told.iter().any(|t| t == chapter.key) {
+                        book.told.push(chapter.key.to_owned());
+                        files::write_told(&folder, &book.told);
+                    }
+                    book.turn_page();
+                }
+            }
             Mode::Paused => menu.book.stand = stand(&game),
             _ => {}
         }
@@ -215,6 +236,7 @@ struct Hands<'w, 's> {
 #[derive(SystemParam)]
 struct Wishes<'w> {
     start: MessageWriter<'w, StartGame>,
+    chapter: MessageWriter<'w, StartChapter>,
     save: MessageWriter<'w, SaveGame>,
     load: MessageWriter<'w, LoadGame>,
     quit: MessageWriter<'w, QuitToTitle>,
@@ -374,12 +396,24 @@ fn carry_out(act: Act, menu: &mut Menu, wishes: &mut Wishes, game: &mut Game, mo
             }
             None => ring = Ring::Refused,
         },
+        Act::Chapter(nr) => book.chapter = nr,
+        Act::Tell => match sg_story::chapters().get(book.chapter) {
+            Some(chapter) => {
+                wishes.chapter.write(StartChapter(chapter.key, book.seed));
+            }
+            None => ring = Ring::Refused,
+        },
         Act::Parade => {
             wishes.start.write(StartGame(sg_maps::usual("showcase", 1)));
         }
-        Act::Again => {
-            wishes.start.write(StartGame(book::setup_of(&game.sim)));
-        }
+        Act::Again => match game.tale.as_ref().and_then(|t| t.chapter()) {
+            Some(chapter) => {
+                wishes.chapter.write(StartChapter(chapter.key, game.sim.seed));
+            }
+            None => {
+                wishes.start.write(StartGame(book::setup_of(&game.sim)));
+            }
+        },
         Act::Turn(_) | Act::Nudge(..) | Act::Set(..) | Act::Language => {
             let mut c = book.choices;
             match act {

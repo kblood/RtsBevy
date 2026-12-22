@@ -45,7 +45,7 @@ pub fn units() -> Vec<Row> {
         u("courser", 'C', ["Courser", "Søganger"],
             ["Bounds over the front row and kicks the archers in the back row. Quite rude, very quick.",
              "Springer over forreste række og sparker skytterne bagest. Temmelig uhøflig og meget hurtig."])
-            .body(Hard, 135, 0, 1).cost(100, 15, 2, 22).pace(420, 60, 9).from("grotto", &[])
+            .body(Hard, 150, 0, 1).cost(100, 15, 2, 22).pace(420, 60, 9).from("grotto", &[])
             .arms([w(Blow, 14, 35, 110, 43).plus(Soft, 9)])
             .moves(Swims).bulk(2),
         u("bulwark", 'B', ["Bulwark", "Bolværk"],

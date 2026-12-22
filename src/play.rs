@@ -264,7 +264,7 @@ fn run(
             run.names.extend(hands.shots.iter().cloned());
         }
         let notes = hands.as_ref().map(|h| h.notes.clone()).unwrap_or_default();
-        let fine = report(run, &game, &screen, adapter.as_deref(), &notes) && (run.taken > 0 || run.done);
+        let fine = report(run, &game, &screen, adapter.as_deref(), &notes) && run.taken > 0;
         exit.write(if fine { AppExit::Success } else { AppExit::error() });
     }
 }
@@ -330,7 +330,7 @@ fn report(run: &mut Run, game: &Game, screen: &Screen, adapter: Option<&RenderAd
     let (errors, warnings) = (listen::heard(Level::ERROR), listen::heard(Level::WARN));
     let broken: Vec<String> = run.broken.values().map(|(times, tick, what)| format!("{times}x, first at tick {tick}: {what}")).collect();
     let report = serde_json::json!({
-        "schema": "rts-bevy.smoke.v1", "pass": (run.taken > 0 || run.done) && errors.is_empty() && run.broken.is_empty(), "pictures": run.names, "notes": notes,
+        "schema": "rts-bevy.smoke.v1", "pass": run.taken > 0 && errors.is_empty() && run.broken.is_empty(), "pictures": run.names, "notes": notes,
         "errors": errors, "warnings": warnings, "broken": broken,
         "level": game.level, "seed": sim.seed, "tick": sim.tick, "print": format!("{:016x}", sg_sim::print_of(sim)), "over": sim.over,
         "units": sim.units.len(), "wrecks": sim.wrecks.len(), "shots": sim.shots.len(), "players": players,

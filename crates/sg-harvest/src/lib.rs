@@ -34,6 +34,7 @@ const NEXT: i32 = 8 * ONE;
 /// Ticks without getting on after which a worker tries another field, and how long it keeps away from the first.
 const GIVE_UP: u32 = secs(4);
 const AVOID: u32 = secs(20);
+const FAILS: u8 = 3;
 /// A beam and a Mule's crane begin a little before the exact distance: `walk` stops where it likes.
 const SLACK: i32 = ONE / 4;
 
@@ -86,6 +87,11 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     }
 }
 
+/// It doesn't get on, or `walk` says that this is as near as it can get.
+fn lost(u: &Unit, go: Go) -> bool {
+    let far = matches!(go, Go::To(to, near) if u.at.dist(to) > near + ONE);
+    u.walk.stuck > GIVE_UP || (far && u.go == go && u.walk.there)
+}
 /// Puts down the tools; what it carries, it keeps.
 fn rest(w: &mut World, id: UnitId) {
     let Some(u) = w.units.get_mut(id) else { return };
@@ -143,7 +149,14 @@ fn elsewhere(w: &mut World, board: &mut Board, id: UnitId, f: FieldId, most: i32
     let tick = w.tick;
     if let Some(u) = w.units.get_mut(id) {
         u.harvest.avoid = Some((f, tick + AVOID));
+        u.harvest.fails += 1;
         u.walk.stuck = 0;
+        if u.harvest.fails >= FAILS {
+            // Walled in, or all the salt is behind walls.
+            u.harvest.fails = 0;
+            u.harvest.until = tick + AVOID;
+            return give_up(w, board, id);
+        }
     }
     match board.next(w, id, w.fields.get(f).map(Field::middle), NEXT, most) {
         Some(n) => go_to_field(w, board, id, n),

@@ -2,7 +2,7 @@
 
 use crate::{
     book::{Act, Book, Opt, Page, Slot, clock},
-    codex,
+    chapters, codex,
     logo::Logo,
     look::{self, State},
     result,
@@ -38,6 +38,7 @@ pub fn draw(s: &mut Paper, art: &mut Art, b: &Book, rules: &Rules, w: i32, h: i3
         Page::None => {}
         Page::Title => title(s, &mut art.logo, b),
         Page::New => table::new_game(s, b),
+        Page::Story => chapters::draw(s, b),
         Page::Missions => table::missions(s, b),
         Page::Codex => codex::draw(s, b, rules),
         Page::Load => saves(s, b, false),
@@ -138,7 +139,7 @@ fn title(s: &mut Paper, logo: &mut Logo, b: &Book) {
     if newest.is_some() {
         list.push((Act::Continue, "continue", "play"));
     }
-    list.extend([(Act::Go(Page::New), "new", "flag"), (Act::Go(Page::Missions), "missions", "stars"), (Act::Go(Page::Codex), "codex", "book")]);
+    list.extend([(Act::Go(Page::New), "new", "flag"), (Act::Go(Page::Story), "story", "stars"), (Act::Go(Page::Codex), "codex", "book")]);
     if newest.is_some() {
         list.push((Act::Go(Page::Load), "load", "chest"));
     }
@@ -166,8 +167,10 @@ fn title(s: &mut Paper, logo: &mut Logo, b: &Book) {
     }
 }
 
+/// Of a map, a mission or a chapter.
 pub fn level_name(b: &Book, key: &str) -> &'static str {
-    b.lands.iter().find(|l| l.key == key).map_or(word(b.da(), "load"), |l| l.name[b.da()])
+    let story = || sg_story::chapter(key).map(|c| c.name);
+    b.lands.iter().find(|l| l.key == key).map(|l| l.name).or_else(story).map_or(word(b.da(), "load"), |n| n[b.da()])
 }
 /// Whose game it is, how far it has come and how old the save is.
 fn story_of(da: usize, slot: &Slot) -> String {
