@@ -48,6 +48,8 @@ Then 405 wars were played on the code before and after: 15 maps × 3 sets of peo
 None of the 405 checksums changed, so in these wars no mended fault changed the outcome. The tests are what show each fault and its repair.
 Not done in step 0: the engine of `ug-net` is not lifted into its own crate, the two uneven tables (corners and peoples) are not counted again, the stuck units are not looked at, and the sixth item of the faults list below (single slow ticks) is open.
 
+*Checked again 2026-12-30 (a second reader, not the author):* the 16 test binaries of the engine-free crates pass and clippy is clean on them; GitHub run 52631326065 on `9b67036` is green (`cargo check --workspace`, `cargo sim-test`). Two of the 405 wars were played again with the release `match` of the lane: arena seed 1 and buffet seed 1 (a BROKEN one) give the checksums of the table. With the call of `intake` taken out of `step_with`, `who_is_out_gives_no_orders_at_all` fails ("Stop is not heard"). The other 403 wars were not played again. `rustfmt --check` is not clean on the lane's files, and not on `main` either (dozens of files, the same struct-variant style as the new `What::Computer` line), so that part of the rule is not met by this lane.
+
 ## What we learned from the others
 
 | From | We take | We leave |
@@ -181,7 +183,7 @@ Missions, chapters and lessons stay for one person. Their scripts put orders str
 ### Faults found on the way
 They do no harm to somebody who plays alone; with others they matter. Step 0 mends them.
 1. **The same building twice in one `TearDown` pays twice** (75 becomes 150 salt; *measured*). `World::own` shall drop doubles (`sg-contract/src/world.rs:149`). *Mended, `489d794`.*
-2. **Who is out can still give some orders**: `Focus` and `Fuse` (`sg-vit/src/lib.rs:117`), `Stop` for workers (`sg-harvest/src/idle.rs:22`). *Mended, `004acdc`.*
+2. **Who is out can still give some orders**: `Focus` and `Fuse` (`sg-vit/src/lib.rs:117`), `Stop` for workers (`sg-harvest/src/idle.rs:22`). *Mended, `004acdc`. `Focus` was already refused in `sg-vit`'s `turn()`; only `Fuse` and `Stop` were heard (the commit message says `Focus` was heard too, which is wrong).*
 3. **A rally point on a foe's unit follows it through the fog** (`sg-base/src/exit.rs:99`). *Mended, `68e0493`.*
 4. **All out in the same tick**: the team of the first player who still stood wins (`sg-maps/src/out.rs:42`). It shall be a draw, with a value of its own in `World::over` that the last page
    and `sg-menu/src/report.rs:55` know. *Mended, `1341ee6`: `DRAW` (`u8::MAX`) in `World::over`; old saves load.*
