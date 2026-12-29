@@ -60,10 +60,23 @@ pub fn step_with(w: &mut World, rules: &Rules, mut after: impl FnMut(&'static st
     after("end");
     out
 }
+/// Most units one order names; the rest is cut. Four hundred is what a player can see at once in a war.
+pub const MOST_UNITS: usize = 400;
+/// Orders for later than this are dropped when they come up, so that they cannot pile up for ever.
+pub const MOST_AHEAD: u32 = secs(60);
+
 /// The one place all orders of a tick go through before any lane reads them. Who is out gives no orders at all, whatever the lane.
+/// An order names each unit once, at most `MOST_UNITS` of them, and the queue keeps only what is due within `MOST_AHEAD`.
 fn intake(w: &mut World) {
     let players = &w.players;
     w.now.retain(|c| players.get(usize::from(c.by.0)).is_some_and(|p| !p.lost));
+    for c in &mut w.now {
+        let mut seen = std::collections::BTreeSet::new();
+        c.units.retain(|id| seen.insert(*id));
+        c.units.truncate(MOST_UNITS);
+    }
+    let most = w.tick.saturating_add(MOST_AHEAD);
+    w.queue.retain(|c| c.tick <= most);
 }
 /// A number that differs as soon as anything in the world differs. FNV-1a over the save.
 pub fn print_of(w: &World) -> u64 {

@@ -187,3 +187,20 @@ fn who_is_out_gives_no_orders_at_all() {
     assert_eq!((w.players[0].focus, w.players[0].focus_next), (focus, next), "Focus is not heard");
     assert!(!events.iter().any(|e| matches!(e, Event::Refused { player, .. } if *player == me)), "nothing is said back");
 }
+
+#[test]
+fn an_order_names_at_most_400_units_none_twice_and_waits_a_minute_at_most() {
+    let rules = sg_rules::rules();
+    let mut w = sg_maps::start(&setup([People::Vit, People::Rig], false), &rules);
+    let kind = rules.named("mule");
+    let many: Vec<UnitId> =
+        (0..450).map(|i| w.put(&rules, NewUnit::of(kind, PlayerId(0), Pos { x: 100 * ONE + i * ONE, y: 100 * ONE }))).collect();
+    let named: Vec<UnitId> = many.iter().chain(many.iter()).copied().collect();
+    let now = w.tick + 1;
+    w.queue.push(Command { tick: now + 10, by: PlayerId(0), units: vec![], what: What::Stop });
+    w.queue.push(Command { tick: w.tick + secs(120), by: PlayerId(0), units: vec![], what: What::Stop });
+    w.now = vec![Command { tick: now, by: PlayerId(0), units: named, what: What::Stop }];
+    crate::intake(&mut w);
+    assert_eq!(w.now[0].units, many[..400], "the first 400 distinct, in the order given");
+    assert_eq!(w.queue.len(), 1, "an order for two minutes on is dropped; one for ten ticks on is kept");
+}
