@@ -1,0 +1,241 @@
+# Multiplayer: the plan
+
+Status 2026-12-29: **a plan; nothing of it is built.** Numbers marked *measured* come from trials on that day (`trial/net`), the others are estimates
+and say so. Written after reading the shared games of our neighbours DungeonBevy, OpenCityBevy and Mare Nox.
+
+## In short
+- **Every machine plays the whole war; only orders travel.** The host puts the orders of all people in one row and sends the row to everybody. Machines that
+  carry out the same orders in the same ticks have the same war. *Measured*: Windows, Linux and WebAssembly agree to the last bit.
+- **We do not write the net ourselves.** DungeonBevy's crate `ug-net` does just this, is on its `main` and has passed its tests. We take its engine out
+  into a crate of its own that knows neither dungeon nor war.
+- **Two to four people, every mix of people and computers**: one against one, two against two computers, two against two, everybody for themselves. The rules know teams
+  already, so these are choices in the room and not different kinds of game.
+- **How to reach each other:** straight to the host (same house, an opened port, or a private network like Tailscale), and later through the small relay that Mare Nox
+  plans for our web server, so that nobody has to open anything.
+- Alone, nothing changes: no waiting, no port, the same clock.
+
+## What we know already
+
+| | *Measured* 2026-12-29 |
+|---|---|
+| Same war on every machine | 60 of 60 checksums over the whole save are equal, from 20 whole wars: Windows against Linux (12), Windows against WebAssembly (8) |
+| Only orders sent | 6 wars on two worlds with 100 to 250 ms between them: equal in every second |
+| Orders | 100 to 3200 in a war of 6 to 20 min, 4 to 14 bytes each, 321 bytes in the worst tick (`postcard`) |
+| The whole war, packed | 13 to 67 KB of JSON (as saved today), 5 to 35 KB as `postcard`. So somebody who comes back needs a moment, not a download |
+| Loading a war / full checksum / playing again from orders | 13 to 400 ms / 5 to 11 ms / 260 to 4900 ticks a second (on a busy PC) |
+| Nonsense as orders | 388 000 random orders in 3 maps of 10 min: no panic, no difference between two worlds, no difference after saving and loading |
+| The computer takes over a person's side in the middle | works: at once it builds, makes units and fights, and gives the side back |
+| Length of a war between equal computers | Rigfolk and Brine about 13 min, Vitrine about 20; 9 of 60 Vitrine wars were still open after 30 |
+
+## What we learned from the others
+
+| From | We take | We leave |
+|---|---|---|
+| **DungeonBevy** (`ug-net`, same way of playing as here) | nearly everything: the row of orders, the reserve, checksums, sending the world, the room, UDP of our own, its tests with bad lines | its rooms name dungeons; that part becomes ours |
+| **OpenCityBevy** (co-op, another kind of game) | the agreement in one commit before the lanes; hello and refusal in plain words; "port in use" said plainly; last words go out before the goodbye (a fault they had to mend); links inside one program for tests | Lightyear (about 230 more packages, for bytes that we can carry ourselves), puppets, things that change owners |
+| **Mare Nox** (`docs/MULTIPLAYER.md` there) | the relay with room codes; marks at once for orders that are still on their way; the list of what a stranger could send | its engine: it is C89 for old machines, waits for *every* player's word in every step and cannot send a world. Ours can |
+
+`ug-net` came out of its tests on GitHub like this (run 52565451644): eight shared games, among them 250 ms with 100 ms of unevenness and 10 % loss, one who
+falls out and returns, one who comes late, and one whose world was spoiled on purpose. All ended with equal checksums. It has not yet carried a game between two real
+machines with people at them; DungeonBevy does that first, and we begin after it.
+
+## How an order comes about
+1. A click makes a `Command`. In a shared war `Game::command` hands `units` and `what` to the table instead of the queue, and the picture answers at once (see below).
+2. A guest sends it to the host. **The host sets `by` from the line it came in on**, never from what the message says.
+3. Every **turn** (2 ticks, 100 ms) the host closes a bundle: the number of the turn and all orders that have arrived, in one order for everybody. An empty bundle is sent, too:
+   it says "go on".
+4. Everybody, the host too, runs the two ticks when the bundle is there and puts its orders into `World::queue` only then: the queue is part of the save and of the checksum,
+   and `World::begin` runs whatever is due in the sequence it was put in.
+5. Guests keep a small reserve of bundles, more when the line is uneven, and play a little slower or faster to hold it.
+
+A late order goes into a later bundle, so an uneven line does not hold up the others. Only when somebody stays more than 3 s behind does the host stop and wait, and the screen says
+for whom; after 20 s of that the computer takes their side over until they have caught up. (Times and numbers of this page are `ug-net`'s, unless they are marked *new*.)
+
+### How long an order waits
+
+*Worked out* from the way there and back, turns of 100 ms and the smallest reserve; to be measured in step 2.
+
+| | Straight | Through the relay |
+|---|---|---|
+| The host's own | 50 ms | 50 ms |
+| Guest in the same town | 130 ms | 150 ms |
+| Guest in the same country | 155 ms | 195 ms |
+| Guest elsewhere in Europe | 200 ms | 280 ms |
+| Uneven wireless line | 270 ms | 350 ms |
+| Across an ocean | 305 to 400 ms | 465 to 640 ms |
+
+DungeonBevy *measured* 96 to 165 ms in the middle on ordinary lines and 726 ms on the very bad one.
+
+**Fair between people:** the host would be 100 ms ahead of everybody else. So when people of different teams play against each other, the host's own orders are held back as long
+as the slowest guest's usually take, 200 ms at most (*new*). Against computers only, they are not.
+
+### The picture answers at once
+We expect that up to 300 ms can be borne in a war of this pace *if one sees that the click was heard*; people try it in step 2. Already at once today: the ring on the ground, the voice, refusals.
+Missing, all drawn from the table's list of orders on their way (`under_way`), without a change to the rules:
+
+| | Today | Then |
+|---|---|---|
+| A house is placed | its ghost is gone until the worker begins | a pale ghost stays; the same place cannot be chosen twice |
+| Orders put in a row with Shift | the way shows when the order runs | shows at once, paler |
+| Making and learning | the button stays as it was | the picture in the queue is there at once, paler, and the price is taken off the shown goods |
+| "The building with the shortest queue" | chosen when the order runs | chosen at the click, so that five quick clicks spread as one sees them |
+| An ability with an aim | the ring is gone | stays until the order runs |
+
+## The words between machines
+From `ug-net` as they are: `Hello` (protocol, program, checksum of the rules, name, pass), `Admit`, `Refuse` with a reason, `Room`, `Orders`, `Bundles`, `Print`, `Lost`,
+`World` in parts, `Wish`, `Bye`. `Hello` and `Refuse` never change their form, so that an old program can still read why it was refused.
+
+- **At the door**: the same protocol, the same source and the same checksum of the rules. For the source, `build.rs` shall put the git tree of `crates/`, the version of the compiler and the
+  profile into the program, together with the day of the build; DungeonBevy's does the first. Today ours only gives the icon, the version number is 0.1.0 in every build, and the
+  stamp of our replays covers the rules but not the code. "Unknown" and a tree with changes that are not committed are refused. The refusal says which day each of the two is from.
+- **Checksums**: a short one every 40 ticks (2 s; places, health, goods), the full one (`sg_sim::print_of`) every 400. If one differs, the host sends its world, the guest goes on with that,
+  a line on the screen says so, and both write a file with the first thing that differed. A difference is always a fault of ours.
+- **Traffic**: *estimate*, below 5 KB/s for each guest. Bundles repeat the last few, so that a lost packet is not noticed.
+
+### Three ways to the host, one `Link`
+| | For whom | State |
+|---|---|---|
+| **UDP** straight to the host, port **47811** (DungeonBevy has 47810) | same house, Tailscale, or a router with an opened port | built in `ug-net` |
+| **The relay** on our web server, a line of the kind browsers use, through Apache | everybody else: the host reads out a code of six letters and digits | to be built once for Mare Nox and us |
+| A link inside one program, with delay, unevenness and loss | tests | built in `ug-net` |
+
+Mare Nox's relay keeps a journal of orders and knows two seats. We need less: a second kind of room that hands bytes from the host to a guest and back, for one host
+and up to three guests, and keeps nothing. That is added to its plan. A TCP line has no loose packets; one that is lost holds up the next ones, and the reserve
+grows. What may be lost elsewhere is sent like everything else there, and the link cuts big things into parts of 16 KB. The program needs a WebSocket with TLS; `tungstenite` with `rustls` is the first choice, to be tried on the first day of that lane.
+
+A browser version is not planned, but nothing here stands against it: the rules already run the same as WebAssembly, and the relay's line is the one a browser can use.
+
+## The room
+A new page **Together** on the first page: *open a room*, *join* (address or code), your name.
+
+- The host chooses the map and what each chair is: open for a person, a computer (how good), or nobody. Everybody chooses their own people, or chance, and their team.
+- Everybody says *ready*; the host begins. What the chairs become is an ordinary `Setup`, with a seed that the host draws once, sent to all. So nothing in the start of a war is new.
+- **The corner is drawn by lot.** A player's number is their corner on nine of ten maps, so the host mixes who gets which number before it makes the `Setup`; allies stay next to each other. The
+  rules do not change for it. The colour comes with the number, so it is shown when the war begins and not before.
+- **After a war** everybody sees the last page and is back in the same room with the same chairs. *Ready* again is the return match, with a new lot.
+- A line for each person: name, colour, how long an order takes, ready.
+
+### Kinds of war
+| | Maps today | Missing in the rules |
+|---|---|---|
+| **One against one** | twinbay, saltflats, visiting, elbow, hightable, dice | nothing |
+| **Two people against two computers** | neighbours (made for two against two, one gate for both allies); fourtides, buffet and dice with teams | nothing to begin with. Allied computers would be better with some sense for allies |
+| **Two against two** | the same | nothing |
+| **Three or four, everybody for themselves** | chairs; fourtides, buffet, dice | nothing |
+| **Two people, one side** | all | nothing in the rules: both have the same `PlayerId`, and what is said last holds. But a chair of `ug-net` holds one person and shows the first one out when a second comes; it has to hold a list, and is empty only when all of them are gone (step 4) |
+
+What allies have *already*: shared sight, no harm from each other's blasts and clouds, mending, following, helping with sites, winning together. What they do not have: riding in each other's
+transports, giving goods. Giving salt and glow is a small new order (step 4); riding along stays as it is.
+
+Missions, chapters and lessons stay for one person. Their scripts put orders straight into the queue (`sg-view/src/game.rs:286`) and know player 0 by name (`ME`).
+
+## Clock, pause, saving, leaving
+| | In a shared war |
+|---|---|
+| Pause (F9) | anybody may, and anybody may go on. The host closes no more bundles but still says that it is there, so nobody counts as silent. The screen says who it was. After the third pause of one person only the host can pause again for them (*new*: the count goes into `Room`) |
+| Menu (Esc) | lies over the war, which goes on |
+| Speed (F5–F8: 50, 100, 200, 300 %) | the host's, only when all people are on one team (*new*); bundles come faster, nothing else changes. Else always 100 % |
+| Save | everybody may, it is their own file. Going on with it: the host opens a room from the save and says again for each side who has it: a person, a computer or nobody. A save in the middle of a turn is first run to its end by the host |
+| Load, start again, parade | off |
+| Surrender | an order as today (`What::Surrender`). The side leaves the map at once, allies fight on. Whoever is out keeps their picture and the sight of their allies; when none of the team is left, they see everything |
+| Leaving, closing the window | asks first; says goodbye, and the computer takes the side over |
+| Somebody is silent | after 5 s the screen says so; after 20 s the computer takes the side over; whoever comes back gets the world and their side again |
+| The host is gone | after 10 s of silence, or at once with a goodbye, the war stops for everybody else, and the relay's room ends. Everybody has the whole war: "Go on alone" puts it back on this machine's own clock with computers for the others, or one opens a new room with it. Handing over by itself comes later, if ever |
+| Replay | written from the row, with everybody's orders. Today `Game::command` notes only one's own, and `sg-story/src/replay.rs:74` refuses the orders of anybody but player 0 |
+
+## What stands in the way today
+| Where | What | Then |
+|---|---|---|
+| `sg-contract/src/orders.rs:64` | no order gives a side to the computer or back | `What::Computer { on }`; only the host makes it, and drops it when a guest sends it. Before the first thought the old `Mind` is emptied: `begun` stays true today |
+| `sg-view/src/game.rs:51` | `me` is always player 0 | from the table |
+| `sg-view/src/game.rs:67` | an order runs in the next tick, straight into the queue | `Alone` as today, or the table |
+| `sg-view/src/game.rs:271-274` | the clock of this machine makes ticks, and a stall is forgotten | `Table::frame` makes them |
+| `sg-view/src/game.rs:175-258` | loading, starting and replays at any time | not in a shared war |
+| `sg-control/src/keys.rs:95-104`, `153-166`; `sg-menu/src/lib.rs:432-449` | speed, pause, surrender and leaving set the clock directly | as wishes to the table |
+| `sg-menu/src/book.rs:398` (and the words in `table.rs:172`) | only the first chair can be a person | the room has chairs of its own |
+| `sg-menu` | no field for text, only the number of a map, and only under the mouse; `lib.rs` has 500 lines | a field with a cursor in `sg-canvas`; the room in files of its own |
+| `sg-sight/src/minimap.rs:9`, `sg-view/src/shared.rs:104` | colours by player only | stay so; the small map gets a mark for friends, as the rings on the ground have |
+| `sg-mind` | a computer counts each foe alone and does nothing for an ally | step 4 |
+
+### Faults found on the way
+They do no harm to somebody who plays alone; with others they matter. Step 0 mends them.
+1. **The same building twice in one `TearDown` pays twice** (75 becomes 150 salt; *measured*). `World::own` shall drop doubles (`sg-contract/src/world.rs:149`).
+2. **Who is out can still give some orders**: `Focus` and `Fuse` (`sg-vit/src/lib.rs:117`), `Stop` for workers (`sg-harvest/src/idle.rs:22`).
+3. **A rally point on a foe's unit follows it through the fog** (`sg-base/src/exit.rs:99`).
+4. **All out in the same tick**: the team of the first player who still stood wins (`sg-maps/src/out.rs:42`). It shall be a draw, with a value of its own in `World::over` that the last page
+   and `sg-menu/src/report.rs:55` know.
+5. **Nothing limits an order**: thousands of units in a list, orders for a far tick that lie in the queue for ever. The tick is the host's, `ug-net` takes 200 orders of a person
+   in a turn, and the game gets a word in it (*new*, in the trait): at most 400 units, none twice.
+6. **Single slow ticks** of 35 to 52 ms on this busy PC with hardly any orders. Two of them in a row are a visible jerk for everybody. To be found with
+   `match --times`, and mended or written down with a limit in the build.
+
+## Fair between corners and peoples
+*Measured*: two equal computers of the same people, wars won by player 1 and player 2.
+
+| | Five maps with fixed corners, 60 wars | `dice`, where a lot draws the corner |
+|---|---|---|
+| Rigfolk | **45 : 15** | 37 : 42 |
+| Brine | 24 : 36 (saltflats alone 1 : 11) | 38 : 22 |
+| Vitrine | 27 : 24, 9 open | 16 : 15, 9 open |
+
+- For the Rigfolk the first **corner** of the painted maps is clearly better, and not the number of the player: with the corner drawn by lot the advantage is gone. The maps are exact half turns of
+  each other, so the reason must lie in the rules or in the computer (something that looks north-west first); to be found in step 0.
+- Brine on saltflats and Brine on `dice` are uneven, too, but could still be chance among so many tables. They are counted again with 200 wars each.
+- Until then the lot makes it fair over many wars, though not in a single one.
+- **Between the peoples** the last count is of 22 December: Rigfolk against Vitrine 1 : 7, on one map, marked open in [BALANCE.md](BALANCE.md). Before people play against each other that is
+  counted anew on all maps for two, in both corners. Computers are not people, so it only shows the big things.
+
+## What a cheat can do
+Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,
+get goods or build what it may not: the host sets `by`, and the rules on every machine check the rest. No ranking and no prizes; friends play friends. Names are cut to 20
+letters that our font has. What comes in from the line has a size limit before it is unpacked.
+
+## Steps
+Each ends with something that works, on `main`. "Lane" as in [PLAN.md](PLAN.md): one agent, own files.
+
+**0. Clean up and agree** (one agent, who alone may touch the files of other lanes for this). Begins when DungeonBevy has carried a real game between two machines. The six faults above;
+`What::Computer`; what gives the better corner; the owners of the new files in [PLAN.md](PLAN.md); the engine of `ug-net` in a repository of its own, where the game is a trait: world,
+order, room, `start`, `step`, `save`, `load`, short and full checksum, "the computer takes over". Eight of its files name the dungeon today, most of them in a handful of lines. DungeonBevy may change over to it when it
+suits them; nobody touches their repository for this. *Done when* 400 wars between computers give the checksums of before,
+except where a mended fault shows, and the two uneven tables above are counted again.
+
+**1. Several wars in one program**, no net. Lanes: *table* (our side of the trait, `sg-net`; the holding back; `company`, the test program, after DungeonBevy's; the nonsense program into the build),
+*people* (`sg-view/src/game.rs`, keys, menu: pause, speed, saving, leaving, going on alone; the replay of all), *marks* (orders on their way: `sg-hud`, `sg-effects`).
+*Done when* `company` has played every kind of war but "two people, one side" with two to four scripted people over all its lines (0, 80 and 250 ms, uneven, with loss,
+falling out, coming late, going on from a save, spoiled world) with equal checksums, on Linux and Windows, and
+the host's orders took as long as the slowest guest's, within 50 ms.
+
+**2. Two machines.** Lanes: *room* (pages, a field for text in `sg-canvas`, words in English and Danish, back to the room after a war), *door* (`--host`, `--join`, notices, how to open a port). *Done when* two programs with pictures
+on one GitHub machine have found each other through the room with scripted hands and ended alike. After that, by hand and with the programs that GitHub built: Windows against Linux in the house,
+and the owner with a friend. **This is the first version to play: one against one, together against computers, and up to four; in one house, over Tailscale or with an opened port.**
+
+**3. The relay**, if the owner wants it, as a third link. Whichever of the two games comes first builds it (`relay/` in Mare Nox). *Done when* a guest behind an ordinary router gets in with six letters.
+
+**4. Better together.** Goods for allies, computers that help allies, two people on one side, watching from outside.
+
+With agents: DungeonBevy went from its plan to a finished step 1 and the UDP link in two and a half hours, with the net crate written new; a round on GitHub takes 10 to 15 minutes and
+sets the pace. So steps 0 and 1 in half a day and step 2 in another is an *estimate* that has something to stand on. Step 3 hangs on the relay.
+
+## How it is tested
+- `company` in the build: every kind of war, every line, checksums every second instead of every 2 s.
+- The nonsense program (`trial/net/src/bin/nonsense.rs`) moves into the build and gets the cases it found missing: the same unit twice, every ability for every kind, lists of thousands.
+- Broken and cut messages, wrong lengths, a guest that says it is somebody else.
+- Old checksums of wars alone stay what they are, but for the mended faults.
+- Bevy is never compiled on the owner's PC: programs for Windows and Linux come from GitHub. The crates without an engine are.
+
+## What can go wrong
+| | |
+|---|---|
+| A difference that shows only after an hour | checksums from the first day, repair by sending the world, a file that names the first difference |
+| New code breaks the rule: a float, a clock, a `HashMap`, a `static`, a field that is not saved, a look at `game.me` in the rules | a search for these in the build (two harmless ones are there today: `sg-walk/src/atlas.rs:145` and `World::grid`); `sg-story` and all pictures stay outside |
+| Dragging the host's window holds up everybody (*likely*, from reading `winit`; not tried) | tried on Windows in step 2; if so, the table gets a thread of its own, or the frame of the window is ours |
+| The host's PC is too slow | ticks cost 0.2 to 0.4 ms on average; the host says so when it cannot keep 20 a second |
+| `ug-net` changes while we lift it | we take one commit of it, after its first real game, and bring later repairs over by hand |
+| Many routers let nobody in | the relay. Until then a page that says how, and Tailscale |
+
+## For the owner to decide
+1. **Shall it be built**, and before or after Mare Nox 0.2 and its multiplayer?
+2. **The relay on the web server**, one for both games? Without it a friend from outside needs an opened port or Tailscale.
+3. **Is it all right between friends that a changed program could see through the fog?**
+
+The rest is settled as written here unless the owner says otherwise.

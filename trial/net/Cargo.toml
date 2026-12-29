@@ -1,0 +1,16 @@
+# A trial for docs/MULTIPLAYER.md, not a part of the game: `cargo run --release -- prints` and so on, from this folder.
+[package]
+name = "sg-net-trial"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+sg-contract = { path = "../../crates/sg-contract" }
+sg-rules = { path = "../../crates/sg-rules" }
+sg-maps = { path = "../../crates/sg-maps" }
+sg-sim = { path = "../../crates/sg-sim" }
+postcard = { version = "1", default-features = false, features = ["alloc"] }
+serde_json = "1"

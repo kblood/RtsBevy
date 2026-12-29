@@ -10,7 +10,7 @@ Readable first: at every moment one sees who is whose, who shoots whom, and how 
 player for each people that builds and attacks; fog of war; tide; upgrades; win, lose, result page; save; sound; English and Danish.
 Maps: `twinbay` (2 players), `saltflats` (2, open), `fourtides` (4). For looking at: `showcase` (every unit and building of all three
 peoples in rows, finished, nobody fights), `arena` (three large mixed armies meet at once; money for none).
-After that: a mission for each people (`m1rig`, `m2brine`, `m3vit`), more maps, multiplayer.
+After that: a mission for each people (`m1rig`, `m2brine`, `m3vit`), more maps, multiplayer (planned in [MULTIPLAYER.md](MULTIPLAYER.md)).
 
 ## Architecture
 ```
