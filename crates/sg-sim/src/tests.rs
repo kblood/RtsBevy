@@ -204,3 +204,31 @@ fn an_order_names_at_most_400_units_none_twice_and_waits_a_minute_at_most() {
     assert_eq!(w.now[0].units, many[..400], "the first 400 distinct, in the order given");
     assert_eq!(w.queue.len(), 1, "an order for two minutes on is dropped; one for ten ticks on is kept");
 }
+
+#[test]
+fn a_side_given_to_the_computer_builds_and_is_given_back_with_an_empty_mind() {
+    let rules = sg_rules::rules();
+    let mut w = sg_maps::start(&setup([People::Rig, People::Brine], true), &rules);
+    let me = PlayerId(0);
+    let begun = |w: &World| w.minds.get(0).is_some_and(|m| m.begun);
+    // Nobody speaks for side 0: whatever it makes, it makes as the computer.
+    let made = |w: &mut World, until: u32| {
+        let mut n = 0;
+        while w.tick < until && w.over.is_none() {
+            n += step(w, &rules).iter().filter(|e| matches!(e, Event::Made { player, .. } if *player == me)).count();
+        }
+        n
+    };
+    assert_eq!(made(&mut w, secs(30)), 0, "a person's side makes nothing by itself");
+    assert!(!begun(&w));
+    w.queue.push(Command { tick: w.tick + 1, by: me, units: vec![], what: What::Computer { on: true } });
+    let until = w.tick + secs(240);
+    assert!(made(&mut w, until) > 0, "the computer builds and makes units at once");
+    assert!(w.player(me).computer.is_some() && begun(&w));
+    let back = sg_maps::load(&sg_maps::save(&w)).expect("a save with a computer side loads");
+    assert!(back.player(me).computer.is_some(), "the side is part of the save");
+    w.queue.push(Command { tick: w.tick + 1, by: me, units: vec![], what: What::Computer { on: false } });
+    step(&mut w, &rules);
+    assert!(w.player(me).computer.is_none());
+    assert!(!begun(&w), "the old mind is emptied: a return starts from nothing");
+}

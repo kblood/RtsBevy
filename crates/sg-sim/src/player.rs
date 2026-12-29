@@ -69,7 +69,7 @@ impl Person {
     /// What it says now; put it into `World::queue`.
     pub fn think(&mut self, w: &World, rules: &Rules) -> Vec<Command> {
         let mut out = Vec::new();
-        if w.players.get(usize::from(self.id.0)).is_none_or(|p| p.lost) || w.over.is_some() {
+        if w.players.get(usize::from(self.id.0)).is_none_or(|p| p.lost || p.computer.is_some()) || w.over.is_some() {
             return out;
         }
         tricks(w, rules, self.id, &mut out);

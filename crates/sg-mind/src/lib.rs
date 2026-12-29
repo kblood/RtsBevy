@@ -30,10 +30,14 @@ fn beat(skill: Skill) -> u32 {
     }
 }
 
+/// The skill of a side that is given to the computer when it had none.
+const HANDED_OVER: Skill = Skill::Even;
+
 pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
     if w.minds.len() < w.players.len() {
         w.minds.resize_with(w.players.len(), Mind::default);
     }
+    hand_over(w);
     for me in w.player_ids() {
         let Some(skill) = w.player(me).computer else { continue };
         if w.player(me).lost {
@@ -75,6 +79,27 @@ pub fn plan_name(w: &World, player: PlayerId) -> Option<&'static str> {
     let (p, mind) = (w.players.get(nr)?, w.minds.get(nr)?);
     let all = plans::of(p.people);
     p.computer.and(all.get(usize::from(mind.plan) % all.len().max(1))).map(|plan| plan.name)
+}
+
+/// Sides given to the computer or back in this tick. A change empties the old mind, so no thought of before is kept.
+fn hand_over(w: &mut World) {
+    let asked: Vec<(PlayerId, bool)> =
+        w.now.iter().filter_map(|c| if let What::Computer { on } = c.what { Some((c.by, on)) } else { None }).collect();
+    for (by, on) in asked {
+        let i = usize::from(by.0);
+        let Some(p) = w.players.get_mut(i) else { continue };
+        if p.lost {
+            continue;
+        }
+        match (on, p.computer) {
+            (true, None) => p.computer = Some(HANDED_OVER),
+            (false, Some(_)) => p.computer = None,
+            _ => continue,
+        }
+        if let Some(m) = w.minds.get_mut(i) {
+            *m = Mind::default();
+        }
+    }
 }
 
 fn begin(e: &Eyes, mind: &mut Mind) {
