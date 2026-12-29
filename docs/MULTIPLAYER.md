@@ -1,6 +1,6 @@
 # Multiplayer: the plan
 
-Status 2026-12-29: **a plan; nothing of it is built.** Numbers marked *measured* come from trials on that day (`trial/net`), the others are estimates
+Status 2026-12-29: **a plan; nothing of the net is built.** Step 0 is partly done on `lane/mp-faults`: the six faults are mended and 405 wars give equal checksums (see [Step 0](#step-0-on-lanemp-faults-2026-12-29)). The owner said yes to building it on the same day (see the end). Numbers marked *measured* come from trials on that day (`trial/net`), the others are estimates
 and say so. Written after reading the shared games of our neighbours DungeonBevy, OpenCityBevy and Mare Nox.
 
 ## In short
@@ -26,6 +26,27 @@ and say so. Written after reading the shared games of our neighbours DungeonBevy
 | Nonsense as orders | 388 000 random orders in 3 maps of 10 min: no panic, no difference between two worlds, no difference after saving and loading |
 | The computer takes over a person's side in the middle | works: at once it builds, makes units and fights, and gives the side back |
 | Length of a war between equal computers | Rigfolk and Brine about 13 min, Vitrine about 20; 9 of 60 Vitrine wars were still open after 30 |
+
+## Step 0 on `lane/mp-faults` (2026-12-29)
+Each fault is mended in its own commit, with a test that fails before it (the `What::Computer` test does not compile before the variant exists).
+Then 405 wars were played on the code before and after: 15 maps × 3 sets of peoples (rig+brine, brine+vit, vit+rig) × 9 seeds, a scripted person in the first seat and an even computer in the rest, 20 min cap, `match --brief --threads 2`. The first request asked for 400; the grid gives 405. *Measured*:
+
+| | *Measured* 2026-12-29 |
+|---|---|
+| 405 wars, checksum and outcome, before (`71ce31c`) against after (`392bcfa`) | **405 of 405 equal** |
+| Wars that the checks call BROKEN | 4 (buffet ×2, elbow, fourtides), the same lines in both runs: units that stand still, not one of the six; open |
+
+| Fault | Commit | How it is mended |
+|---|---|---|
+| 1. A building named twice pays twice | `489d794` | `World::own` counts each unit once (a test pays one teardown for a site named twice) |
+| 2. Who is out gives orders | `004acdc` | one intake after `begin` drops the orders of players who are out, for every lane |
+| 3. A rally point on a foe | `68e0493` | new units get `Attack` on the foe, as the fight lane does it (in sight, or to where it was seen); before they walked to where the foe stood |
+| 4. All out in one tick | `1341ee6` | `DRAW` (`u8::MAX`) in `World::over` and `Event::Over`; the page, the match program and the story read it; old saves load |
+| 5. Orders without limit | `843b570` | at intake: the first 400 distinct units of each order; queued orders more than 60 s ahead are dropped |
+| 6. `What::Computer { on }` | `392bcfa` | a side goes to the computer (skill Even) or back; its mind starts empty; save and replay carry it; the scripted person says nothing for it |
+
+None of the 405 checksums changed, so in these wars no mended fault changed the outcome. The tests are what show each fault and its repair.
+Not done in step 0: the engine of `ug-net` is not lifted into its own crate, the two uneven tables (corners and peoples) are not counted again, the stuck units are not looked at, and the sixth item of the faults list below (single slow ticks) is open.
 
 ## What we learned from the others
 
@@ -146,7 +167,7 @@ Missions, chapters and lessons stay for one person. Their scripts put orders str
 ## What stands in the way today
 | Where | What | Then |
 |---|---|---|
-| `sg-contract/src/orders.rs:64` | no order gives a side to the computer or back | `What::Computer { on }`; only the host makes it, and drops it when a guest sends it. Before the first thought the old `Mind` is emptied: `begun` stays true today |
+| `sg-contract/src/orders.rs:64` | no order gave a side to the computer or back | **Done on the lane** (`392bcfa`): `What::Computer { on }` exists and the old `Mind` is emptied. Still to do: only the host makes it, and drops it when a guest sends it (the room, step 2) |
 | `sg-view/src/game.rs:51` | `me` is always player 0 | from the table |
 | `sg-view/src/game.rs:67` | an order runs in the next tick, straight into the queue | `Alone` as today, or the table |
 | `sg-view/src/game.rs:271-274` | the clock of this machine makes ticks, and a stall is forgotten | `Table::frame` makes them |
@@ -159,15 +180,15 @@ Missions, chapters and lessons stay for one person. Their scripts put orders str
 
 ### Faults found on the way
 They do no harm to somebody who plays alone; with others they matter. Step 0 mends them.
-1. **The same building twice in one `TearDown` pays twice** (75 becomes 150 salt; *measured*). `World::own` shall drop doubles (`sg-contract/src/world.rs:149`).
-2. **Who is out can still give some orders**: `Focus` and `Fuse` (`sg-vit/src/lib.rs:117`), `Stop` for workers (`sg-harvest/src/idle.rs:22`).
-3. **A rally point on a foe's unit follows it through the fog** (`sg-base/src/exit.rs:99`).
+1. **The same building twice in one `TearDown` pays twice** (75 becomes 150 salt; *measured*). `World::own` shall drop doubles (`sg-contract/src/world.rs:149`). *Mended, `489d794`.*
+2. **Who is out can still give some orders**: `Focus` and `Fuse` (`sg-vit/src/lib.rs:117`), `Stop` for workers (`sg-harvest/src/idle.rs:22`). *Mended, `004acdc`.*
+3. **A rally point on a foe's unit follows it through the fog** (`sg-base/src/exit.rs:99`). *Mended, `68e0493`.*
 4. **All out in the same tick**: the team of the first player who still stood wins (`sg-maps/src/out.rs:42`). It shall be a draw, with a value of its own in `World::over` that the last page
-   and `sg-menu/src/report.rs:55` know.
+   and `sg-menu/src/report.rs:55` know. *Mended, `1341ee6`: `DRAW` (`u8::MAX`) in `World::over`; old saves load.*
 5. **Nothing limits an order**: thousands of units in a list, orders for a far tick that lie in the queue for ever. The tick is the host's, `ug-net` takes 200 orders of a person
-   in a turn, and the game gets a word in it (*new*, in the trait): at most 400 units, none twice.
+   in a turn, and the game gets a word in it (*new*, in the trait): at most 400 units, none twice. *Mended, `843b570`, in the simulation's intake; the trait's word comes with step 0's engine.*
 6. **Single slow ticks** of 35 to 52 ms on this busy PC with hardly any orders. Two of them in a row are a visible jerk for everybody. To be found with
-   `match --times`, and mended or written down with a limit in the build.
+   `match --times`, and mended or written down with a limit in the build. *Open: not mended on the lane.*
 
 ## Fair between corners and peoples
 *Measured*: two equal computers of the same people, wars won by player 1 and player 2.
@@ -233,9 +254,9 @@ sets the pace. So steps 0 and 1 in half a day and step 2 in another is an *estim
 | `ug-net` changes while we lift it | we take one commit of it, after its first real game, and bring later repairs over by hand |
 | Many routers let nobody in | the relay. Until then a page that says how, and Tailscale |
 
-## For the owner to decide
-1. **Shall it be built**, and before or after Mare Nox 0.2 and its multiplayer?
-2. **The relay on the web server**, one for both games? Without it a friend from outside needs an opened port or Tailscale.
-3. **Is it all right between friends that a changed program could see through the fog?**
+## Answered by the owner (29 December 2026)
+1. **Shall it be built**: yes. Salt & Glow first, once DungeonBevy's network code has carried a real game between two machines; Mare Nox after its 0.2.
+2. **The relay on the web server**: yes, a small relay program on the owner's web server, for both games. Without it a friend from outside needs an opened port or Tailscale.
+3. **Is it all right between friends that a changed program could see through the fog**: yes, the owner has said so for friends.
 
 The rest is settled as written here unless the owner says otherwise.
