@@ -168,9 +168,12 @@ They do no harm to somebody who plays alone; with others they matter. Step 0 men
    in a turn, and the game gets a word in it (*new*, in the trait): at most 400 units, none twice.
 6. **Single slow ticks** of 35 to 52 ms on this busy PC with hardly any orders. Two of them in a row are a visible jerk for everybody. To be found with
    `match --times`, and mended or written down with a limit in the build.
+   *Found 2026-12-30:* `match --times` over five maps (two games each, 20 min): the mean tick is 0.3 to 1.0 ms, and `walk` is the largest part
+   (0.13 to 0.49 ms, 99th percentile 0.8 to 5 ms). But the peaks of 15 to 90 ms come in every part, `begin` included (0.001 ms on average), so no part
+   makes them. Written down as a limit: they come from the machine, not from one part of the tick.
 
 ## Fair between corners and peoples
-*Measured*: two equal computers of the same people, wars won by player 1 and player 2.
+*Measured* 2026-12-29: two equal computers of the same people, wars won by player 1 and player 2.
 
 | | Five maps with fixed corners, 60 wars | `dice`, where a lot draws the corner |
 |---|---|---|
@@ -178,12 +181,21 @@ They do no harm to somebody who plays alone; with others they matter. Step 0 men
 | Brine | 24 : 36 (saltflats alone 1 : 11) | 38 : 22 |
 | Vitrine | 27 : 24, 9 open | 16 : 15, 9 open |
 
-- For the Rigfolk the first **corner** of the painted maps is clearly better, and not the number of the player: with the corner drawn by lot the advantage is gone. The maps are exact half turns of
-  each other, so the reason must lie in the rules or in the computer (something that looks north-west first); to be found in step 0.
-- Brine on saltflats and Brine on `dice` are uneven, too, but could still be chance among so many tables. They are counted again with 200 wars each.
-- Until then the lot makes it fair over many wars, though not in a single one.
-- **Between the peoples** the last count is of 22 December: Rigfolk against Vitrine 1 : 7, on one map, marked open in [BALANCE.md](BALANCE.md). Before people play against each other that is
-  counted anew on all maps for two, in both corners. Computers are not people, so it only shows the big things.
+*Measured* 2026-12-30 (lane `mp-corner`, [BALANCE.md](BALANCE.md) "Corners and pairs"): the main building and the new units looked south
+for every player, and the computers thought one after the other, the first player always first. Mended, one commit each: the building faces the
+middle of the map; units leave towards the middle; the thinking turns between the two players. The first corner of twinbay went from 39 : 19
+(60 wars) to 90 : 103 (200 wars); Rigfolk on visiting and elbow are now even; the Brine on twinbay is even (97 : 103). Still open, and not
+explained yet: the first corner wins about 58 % of Rigfolk wars on saltflats and hightable; the second corner wins 64 % of the Brine on saltflats;
+the west side wins on `dice` (118 of 200). A seeded tie-break in the search for the way out was tried and dropped: it made saltflats and hightable
+worse (122 : 78, 118 : 81).
+
+- The rule of the faults is clear now: the **mirror test** (`trial/net/src/bin/turn.rs`) plays the north-west player against the south-east one turned
+  half round, tick by tick, and names the first difference. Its first differences: the building's face (fixed), the way out (fixed), the turn of
+  thinking (fixed); with the thinking shared, the next is a tie in the way out, which a symmetric rule cannot break (two tiles mirrored across the middle).
+- `mirror` checks that the start of every map is a half turn of itself: all tiles, fields and units agree.
+- The **two uneven pairs** above (Vitrine against Brine on saltflats, the Brine against the Rigfolk on hightable) are the big ones to look at next;
+  they are between peoples and not between corners.
+- Between the peoples: the figures of 80 wars for each pair and map are in [BALANCE.md](BALANCE.md). Computers are not people, so they show the big things only.
 
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,
