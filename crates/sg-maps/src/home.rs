@@ -54,7 +54,9 @@ pub fn settle(w: &mut World, rules: &Rules, by: PlayerId, home: &Home) -> UnitId
 pub fn building(w: &mut World, rules: &Rules, by: PlayerId, kind: KindId, at: Tile) -> UnitId {
     let k = rules.kind(kind);
     let middle = middle_of(at, k.size.unwrap_or((1, 1)));
-    let id = unit(w, rules, by, kind, middle, Pos { x: middle.x, y: middle.y + ONE });
+    // Looks at the middle of the map: a half turn of the map turns the face too.
+    let centre = Pos { x: i32::from(w.map.wide) * ONE / 2, y: i32::from(w.map.high) * ONE / 2 };
+    let id = unit(w, rules, by, kind, middle, centre);
     if k.on_vent {
         for (_, f) in w.fields.iter_mut().filter(|(_, f)| f.good == Good::Glow && f.middle() == middle) {
             f.used_by = Some(id);
