@@ -39,8 +39,9 @@ pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
         if w.player(me).lost {
             continue;
         }
-        // A thought has four parts, each in a tick of its own; two players seldom think in the same one.
-        let part = (w.tick + 3 * u32::from(me.0)) % beat(skill);
+        // A thought has four parts, each in a tick of its own.
+        // Two players think in turn: each has the early beat in every other cycle, so neither is first for ever.
+        let part = (w.tick + 3 * ((u32::from(me.0) + w.tick / beat(skill)) % 2)) % beat(skill);
         if !matches!(part, 0 | 2 | 5 | 7) {
             continue;
         }
