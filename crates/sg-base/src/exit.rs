@@ -16,7 +16,9 @@ pub fn way_out(w: &World, rules: &Rules, b: &Unit, kind: KindId, taken: &[Tile])
     let moves = if k.flies { Moves::Flies } else { k.moves };
     let mid = tile_of_middle(b.at, size);
     let level = w.map.get(mid)?.level;
-    let aim = rally_at(w, b).unwrap_or(Pos { x: b.at.x, y: b.at.y + 9 * ONE });
+    // Without a rally, new ones go towards the middle of the map: a half turn of the map turns the way out too.
+    let centre = Pos { x: i32::from(w.map.wide) * ONE / 2, y: i32::from(w.map.high) * ONE / 2 };
+    let aim = rally_at(w, b).unwrap_or(centre);
     let busy: Vec<(Pos, i32)> = w
         .around(b.at, i32::from(size.0.max(size.1)) * ONE / 2 + RINGS * ONE)
         .iter()
