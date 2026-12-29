@@ -38,8 +38,8 @@ pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
     }
     let left = teams(w);
     match left.as_slice() {
-        // All at the same moment: the first of those who stood until now.
-        [] => finish(w, out, before.first().copied().unwrap_or(0)),
+        // All at the same moment: nobody wins. Before this was the first team that stood, which gave the win to whoever came first in the list.
+        [] => finish(w, out, DRAW),
         // One team against nobody (a map to try things out) goes on.
         [team] if before.len() > 1 => finish(w, out, *team),
         _ => fresh.into_iter().for_each(|p| clear(w, p)),

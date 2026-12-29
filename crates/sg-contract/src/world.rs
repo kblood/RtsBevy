@@ -3,6 +3,9 @@
 use crate::*;
 use serde::{Deserialize, Serialize};
 
+/// The value of `World::over` (and of `Event::Over`) when all went out in the same tick: nobody won. No team has this number.
+pub const DRAW: u8 = u8::MAX;
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct World {
     pub seed: u64,
@@ -25,7 +28,7 @@ pub struct World {
     /// Those of this tick, in order. Each lane picks out the ones that are its own.
     pub now: Vec<Command>,
     pub asks: Asks,
-    /// The winning team.
+    /// The winning team; `DRAW` when all went out in the same tick. Saves from before it hold only teams.
     pub over: Option<u8>,
     /// Who stands where, by tile: made anew in `begin` and by `walk` after moving.
     #[serde(skip)]

@@ -1,6 +1,6 @@
 //! What the page after the game shows. No engine in here.
 
-use sg_contract::{HZ, People, PlayerId, Words, World};
+use sg_contract::{DRAW, HZ, People, PlayerId, Words, World};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum End {
@@ -9,6 +9,8 @@ pub enum End {
     Lost,
     /// Nobody at the screen played.
     Watched,
+    /// All went out in the same tick: nobody won. Last, so that the words of the page follow the order.
+    Draw,
 }
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Row {
@@ -63,6 +65,7 @@ impl Report {
         let end = match mine {
             None => End::Watched,
             Some(r) if r.won => End::Won,
+            Some(_) if w.over == Some(DRAW) => End::Draw,
             _ => End::Lost,
         };
         let seconds = w.tick / HZ;
@@ -84,6 +87,7 @@ impl Report {
                 _ if r.counts[0] < 25 => "lost.few",
                 _ => "lost.note",
             },
+            (End::Draw, _) => "draw.note",
             _ => "watched.note",
         };
         Report { end, note, level: w.level.clone(), ending: None, seconds, rows }

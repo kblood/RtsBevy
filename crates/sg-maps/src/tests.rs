@@ -125,3 +125,18 @@ fn winning_losing_and_saving() {
     step(&mut w, &rules, &mut Vec::new());
     assert_eq!(w.over, Some(0));
 }
+
+#[test]
+fn all_out_in_the_same_tick_is_a_draw() {
+    let rules = rules();
+    let mut w = start(&usual("fourtides", 1), &rules);
+    for (_, u) in w.units.iter_mut().filter(|(_, u)| u.radius >= ONE) {
+        u.gone = Some(Gone::Killed(PlayerId(0)));
+    }
+    let mut out = Vec::new();
+    step(&mut w, &rules, &mut out);
+    assert_eq!(w.over, Some(DRAW), "nobody won");
+    assert_eq!(out.last(), Some(&Event::Over { team: DRAW }));
+    let back = load(&save(&w)).expect("a draw is saved and loaded");
+    assert_eq!(back.over, Some(DRAW));
+}

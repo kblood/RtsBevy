@@ -75,9 +75,13 @@ pub fn games(rules: &Rules, args: &Args) -> Result<bool, String> {
     if games > 1 {
         let mut wins: BTreeMap<String, u32> = BTreeMap::new();
         for t in &told {
-            let name = t
-                .winner
-                .map_or("nobody".into(), |team| plan.seats.get(usize::from(team)).map_or("?".into(), |s| format!("{:?}{team}", s.0)));
+            let name = t.winner.map_or("nobody".into(), |team| {
+                if team == DRAW {
+                    "draw".into()
+                } else {
+                    plan.seats.get(usize::from(team)).map_or("?".into(), |s| format!("{:?}{team}", s.0))
+                }
+            });
             *wins.entry(name).or_default() += 1;
         }
         let mean = told.iter().map(|t| t.ticks).sum::<u32>() / games;
@@ -183,6 +187,7 @@ fn tell(
     let army = tally::armies(w, rules);
     let army = |p: PlayerId| army.get(usize::from(p.0)).copied().unwrap_or(0);
     let winner = match w.over {
+        Some(DRAW) => "a draw: all out in the same tick".to_owned(),
         Some(team) => w.player_ids().filter(|p| w.player(*p).team == team).map(|p| who(w, p)).collect::<Vec<_>>().join("+") + " wins",
         None => {
             let ahead = w.player_ids().max_by_key(|p| army(*p) + w.player(*p).tally.razed * 200).map_or(String::new(), |p| who(w, p));

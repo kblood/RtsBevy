@@ -224,7 +224,7 @@ impl Tale {
         let end = if fell || w.player(ME).lost {
             Some(false)
         } else if let Some(winner) = w.over {
-            // Nobody is left to tell the rest of the story to.
+            // Nobody is left to tell the rest of the story to. A draw (`DRAW`) is no team's win.
             Some(winner == team)
         } else {
             let ready = c.goals.iter().zip(&self.scores).all(|(g, s)| s.done || g.extra || g.step != self.step);
