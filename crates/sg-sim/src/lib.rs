@@ -27,6 +27,7 @@ pub fn step_with(w: &mut World, rules: &Rules, mut after: impl FnMut(&'static st
     }
     let o = &mut out;
     w.begin();
+    intake(w);
     after("begin");
     // The computer players send commands for the next tick.
     sg_mind::step(w, rules, o);
@@ -58,6 +59,11 @@ pub fn step_with(w: &mut World, rules: &Rules, mut after: impl FnMut(&'static st
     w.end(rules);
     after("end");
     out
+}
+/// The one place all orders of a tick go through before any lane reads them. Who is out gives no orders at all, whatever the lane.
+fn intake(w: &mut World) {
+    let players = &w.players;
+    w.now.retain(|c| players.get(usize::from(c.by.0)).is_some_and(|p| !p.lost));
 }
 /// A number that differs as soon as anything in the world differs. FNV-1a over the save.
 pub fn print_of(w: &World) -> u64 {

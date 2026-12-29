@@ -162,3 +162,28 @@ fn equal_money_and_groups_from_text() {
     let (ca, cb) = (n as i32 * crate::duel::worth(&rules, a), m as i32 * crate::duel::worth(&rules, b));
     assert!((ca - cb).abs() * 5 < ca.max(cb), "{n} for {ca} against {m} for {cb}");
 }
+
+#[test]
+fn who_is_out_gives_no_orders_at_all() {
+    let rules = sg_rules::rules();
+    let mut w = sg_maps::start(&setup([People::Vit, People::Rig], false), &rules);
+    run(&mut w, &rules, secs(20));
+    let me = PlayerId(0);
+    w.players[0].lost = true;
+    let worker = w.units.iter().find(|(_, u)| u.player == me && rules.kind(u.kind).worker).map(|r| r.0).expect("a worker");
+    w.units.get_mut(worker).unwrap().harvest.stays = false;
+    let fused = rules.kinds.iter().position(|k| k.people == People::Vit && k.size.is_none() && !k.fused_of.is_empty());
+    let fused = KindId(fused.expect("a fused kind") as u16);
+    let (focus, next) = (w.players[0].focus, w.players[0].focus_next);
+    let tick = w.tick + 1;
+    let said = [
+        Command { tick, by: me, units: vec![worker], what: What::Stop },
+        Command { tick, by: me, units: vec![], what: What::Focus(Focus::Ward) },
+        Command { tick, by: me, units: vec![], what: What::Fuse(fused) },
+    ];
+    w.queue.extend(said);
+    let events = step(&mut w, &rules);
+    assert!(!w.units.get(worker).unwrap().harvest.stays, "Stop is not heard");
+    assert_eq!((w.players[0].focus, w.players[0].focus_next), (focus, next), "Focus is not heard");
+    assert!(!events.iter().any(|e| matches!(e, Event::Refused { player, .. } if *player == me)), "nothing is said back");
+}
