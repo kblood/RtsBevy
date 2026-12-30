@@ -30,18 +30,26 @@ fn beat(skill: Skill) -> u32 {
     }
 }
 
+/// Ticks after the start of a beat at which the thoughts of `me` begin. The players take turns: in every cycle each has a place
+/// of its own among `players`, and the places move on by one each cycle, so nobody has the early place for ever and no two
+/// players share one in the same cycle.
+fn offset(me: PlayerId, tick: u32, skill: Skill, players: u32) -> u32 {
+    let place = (u32::from(me.0) + tick / beat(skill)) % players.max(1);
+    3 * place
+}
+
 pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
     if w.minds.len() < w.players.len() {
         w.minds.resize_with(w.players.len(), Mind::default);
     }
+    let players = u32::try_from(w.players.len()).unwrap_or(1);
     for me in w.player_ids() {
         let Some(skill) = w.player(me).computer else { continue };
         if w.player(me).lost {
             continue;
         }
         // A thought has four parts, each in a tick of its own.
-        // Two players think in turn: each has the early beat in every other cycle, so neither is first for ever.
-        let part = (w.tick + 3 * ((u32::from(me.0) + w.tick / beat(skill)) % 2)) % beat(skill);
+        let part = (w.tick + offset(me, w.tick, skill, players)) % beat(skill);
         if !matches!(part, 0 | 2 | 5 | 7) {
             continue;
         }
