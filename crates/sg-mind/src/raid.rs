@@ -8,7 +8,7 @@ use crate::{
 };
 use sg_contract::*;
 
-/// A scout that has been out this long and still cannot get on gives its errand up.
+/// A scout out this long, with no way on now, gives its errand up. Counted from when it was sent out, not from when it stopped.
 const SCOUT_GIVE_UP: u32 = secs(10);
 
 pub fn step(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
@@ -52,8 +52,9 @@ fn scout(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
         if going && !(chased && u.mind.cast + secs(5) < e.now) {
             continue;
         }
-        // Still no way through after a while: the errand is given up, not handed to a new place every two seconds (the
-        // walk counter starts again for each new place, so the old one never counted up). Back to work, with no order.
+        // Out for a while and stopped now (no way on for two seconds): the errand is given up, not handed to a new place
+        // every two seconds (the walk counter starts again for each new place, so the old one never counted up). Back to
+        // work, with no order. A scout that walked far and then stops is given up too: the check is not "stopped for ten".
         let stuck = matches!(u.order(), Some(Order::Move(_))) && !going;
         if stuck && !chased && u.mind.since + SCOUT_GIVE_UP < e.now {
             hand.group(id, 0);
@@ -172,9 +173,9 @@ mod tests {
     use crate::eyes::Eyes;
     use crate::tests::land;
 
-    /// A scout whose way is blocked for ten seconds gives the errand up: back to work, with no order, instead of a new place.
+    /// A scout out for ten seconds with no way on gives the errand up: back to work, with no order, instead of a new place.
     #[test]
-    fn a_scout_stuck_for_ten_seconds_gives_its_errand_up() {
+    fn a_scout_out_ten_seconds_with_no_way_on_gives_its_errand_up() {
         let (mut w, rules) = land(People::Vit, Skill::Even);
         let at = Tile::new(20, 20).middle();
         let id = w.put(&rules, NewUnit::of(rules.worker_of(People::Vit), PlayerId(1), at));
