@@ -232,3 +232,22 @@ fn a_side_given_to_the_computer_builds_and_is_given_back_with_an_empty_mind() {
     assert!(w.player(me).computer.is_none());
     assert!(!begun(&w), "the old mind is emptied: a return starts from nothing");
 }
+
+/// Every map for two or four players is a half turn of itself: tiles turn into their opposite tiles, and the middles of the
+/// first two starts (a start is the middle of its main building, in tiles) add up to the size of the map. `chairs` (three
+/// seats) and the missions are left out: three seats cannot turn into themselves.
+#[test]
+fn every_map_for_two_or_four_is_a_half_turn_of_itself() {
+    let rules = sg_rules::rules();
+    for level in sg_maps::levels().iter().filter(|l| l.seats == 2 || l.seats == 4) {
+        let seats = (0..level.seats).map(|i| Seat { people: People::Rig, team: i, computer: Some(Skill::Even) }).collect();
+        let w = sg_maps::start(&Setup { level: level.key.into(), seed: 1, seats }, &rules);
+        let (wide, high) = (i32::from(w.map.wide), i32::from(w.map.high));
+        for t in w.map.tiles() {
+            let o = Tile::new((wide - 1 - i32::from(t.x)) as u8, (high - 1 - i32::from(t.y)) as u8);
+            assert_eq!(format!("{:?}", w.map[t]), format!("{:?}", w.map[o]), "{} at {t:?}", level.key);
+        }
+        let (a, b) = (w.map.starts[0], w.map.starts[1]);
+        assert_eq!((i32::from(a.x) + i32::from(b.x), i32::from(a.y) + i32::from(b.y)), (wide, high), "{} starts", level.key);
+    }
+}

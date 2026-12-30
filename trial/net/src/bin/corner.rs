@@ -1,5 +1,5 @@
 //! Is it the corner or the number of the seat? Two equal computers on the map that draws the corner by lot (docs/MULTIPLAYER.md).
-//! `corner <rig|brine|vit> <games> <threads> [level]`
+//! `corner <rig|brine|vit> <games> <threads> [level] [first seed]`: the seeds first .. first + games (first seed 1 by default).
 use sg_contract::*;
 use std::sync::{
     Mutex,
@@ -16,13 +16,14 @@ fn main() {
     let (games, threads) = (number(2, 12), number(3, 3));
     let level = a.get(4).cloned().unwrap_or_else(|| "dice".into());
     let rules = sg_rules::rules();
-    let (next, done) = (AtomicU64::new(1), Mutex::new(Vec::new()));
+    let first = number(5, 1);
+    let (next, done) = (AtomicU64::new(first), Mutex::new(Vec::new()));
     std::thread::scope(|s| {
         for _ in 0..threads {
             s.spawn(|| {
                 loop {
                     let seed = next.fetch_add(1, Ordering::Relaxed);
-                    if seed > games {
+                    if seed >= first + games {
                         return;
                     }
                     let seat = |team| Seat { people, team, computer: Some(Skill::Even) };
