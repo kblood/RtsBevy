@@ -281,6 +281,11 @@ is at the end of that section):
   the baseline included (p < 0.001); saltflats Rigfolk is 53 % at baseline and 62 % with the way-out fix (p 0.01 between them), so that fix is out.
   The idle look by birth tick had no measured effect and is out too. So nothing in the rules changed in this round. Hightable and saltflats Brine are not explained yet.
 
+### Hightable: the ties of the building place (30 December, `lane/mp-hightable`)
+The north-west corner won Rigfolk on hightable 64 % (base, seeds 201 to 600). The cause is in the search for a free place (`sg-mind/src/land.rs`, `place`): its ties went to the lower tile, and a tile and its half-turn twin tie by construction, so the north-west side won every such tie for both players. Reversing that order in a trial moved the corner from 61 % to 37 % (seeds 201 to 400, switches not kept). The mend sorts the ties as the own start sees the map (the south-east start sees it turned half round). Judged on seeds 601 to 1000, 400 wars each, against the base on the same seeds: hightable Rigfolk 58.9 % to 49.5 % (p 0.008 between the two), no line worse beyond chance. Hightable Vitrine still 66 % for the north-west corner. The numbers, the switches and the open causes are in [BALANCE.md](BALANCE.md) "Hightable: the ties of the building place".
+
+What is still open: the first difference of the mirror is at tick 256 in every seed, a worker's `Harvest` order that comes one tick later for the twin, from the idle look `(tick + id)` of `sg-harvest/src/idle.rs`. It is a phase per unit and is not mended. `turn` and `corner` gained the switches `swap` and `together`; `layout` prints where each side builds.
+
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,
 get goods or build what it may not: the host sets `by`, and the rules on every machine check the rest. No ranking and no prizes; friends play friends. Names are cut to 20

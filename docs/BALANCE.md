@@ -463,3 +463,53 @@ Seat 0 is the north-west corner. Two-sided binomial p values against 50 : 50 (`<
   hightable, dice, neighbours, buffet). The maps `arena` and `showcase` (no seats, computers only) and `chairs` (three seats) show tile
   differences; they cannot be a half turn of themselves with two sides, and the build test leaves them out.
 - Not run on fresh seeds: dice (Rigfolk and Brine), Vitrine, and the `turn grow` lead (still measured on seeds 1 to 100 only).
+
+## Hightable: the ties of the building place (30 December, lane `mp-hightable`)
+The question: the north-west corner wins Rigfolk on hightable 64 % (seeds 201 to 600, base), while saltflats and twinbay are even for the same computers. The map is an exact half turn of itself. Trial programs in `trial/net`: `corner` (now with `swap` and `together` after the seed), `turn grow`, and the new `layout` (where each side builds, the turned twin next to it, and `trace` of the commands of some ticks).
+
+**Switches tested (trial only, not kept; the code is in no commit).** All for both players, computers in turns as in the game, Rigfolk. Screens on seeds 201 to 400 (200 wars each, same binary without switches as the base: 122 : 77).
+
+| Switch | What it turns | North-west : south-east, 200 wars |
+|---|---|---|
+| base | none | 122 : 77 (61 %) |
+| `tie_place` | ties of `land::place` (the search for a free place) by the tile reversed | **74 : 126 (37 %)** |
+| `tie_home` | ties of `land::new_home` (a second Yard) by the tile reversed | 113 : 85 (57 %) |
+| `tie_rev` (both above) | same as the two together | 80 : 120 (40 %) |
+| `field_home` | salt fields of `new_home` in reverse order | not run |
+| `obey_rev` | commands of the players in reverse order in a tick | 113 : 86 (57 %) |
+| `mind_rev` | computers in reverse order (`step_turns`) | 122 : 77, the same as the base |
+| `id_rev` | `Table::iter` in reverse id order (all systems) | 0 : 0, nobody won in 200 wars: the game stalls, so the switch says nothing |
+
+*What the switch shows:* turning the tile order of the place search turns the corner. The north-west player won 61 % with the order as it is and 37 % with it reversed, so the lower tile (north-west side) wins the ties for both players. A half turn keeps the map, but the tie order is not turned with it.
+
+**Basic facts measured first** (`corner rig 400 … 201`, same seeds; 400 wars):
+- base (north-west = player 0): 254 : 144 (64 %), as before.
+- `swap` (north-west given to player 1; team and seat stay): 323 : 77 (81 %). The player number does not turn the corner; the north-west corner is stronger as player 1 with turns.
+- `together` (both computers think in the same ticks): 258 : 138 (65 %).
+- `swap` and `together`: 257 : 140 (65 %). So with both thinking in the same ticks the corner is the same whatever the number.
+
+**What is ahead first** (`turn grow hightable 100 30 rig`, 100 seeds, both computers in the same ticks): the first quantity with |t| >= 2 is income at 30 s (t 3.4), then buildings at 120 s, army at 150 s; at 30 min the north-west player has +2802 salt and glow more than its turned twin (t 3.2). The mirror is different in all 100 seeds, first at tick 256 (12 s): a new worker of player 1 gets its `Harvest` order on tick 256 and the twin on tick 257. The cause is the idle look of `sg-harvest/src/idle.rs`, which runs on `(tick + id)`; the two twins have different ids. This is a phase per unit, not a side, and it is not mended.
+
+`layout hightable 1 8 rig` (seed 1, eight minutes, turns): the north-west player's second Yard stands at (5,53) at tick 4092, the south-east player's second Yard at (53,69) at tick 4094; its turned twin would be at (123,59). So the two pick different fields here. One seed only; not analysed further.
+
+**The mend** (`sg-mind/src/land.rs`, `place`): ties of the place search are sorted by the tile as the own start sees it. The start in the south-east sees the map turned half round, so a tile and its twin come out in the same order for both players. A start is the map's own start (`map.starts`), not the main building now standing, because a mobile main can move across the middle. `new_home` keeps its tile order: `tie_home` changed little (57 %, not clear) and was not mended.
+
+Judged on seeds 601 to 1000 (not used to find the cause), 400 wars each, base and mend on the same seeds, `corner <people> 400 … 601`; two-sided p, exact binomial against 50 : 50 for each line, and a two-sample test between base and mend:
+
+| Line | Base (north-west : south-east, share) | Mend | Base against mend (two-sided p) |
+|---|---|---|---|
+| hightable, Rigfolk | 234 : 163 (58.9 %, p 0.0004) | 197 : 201 (49.5 %, p 0.88) | **p 0.008** |
+| saltflats, Rigfolk | 242 : 158 (60.5 %, p < 0.0001) | 242 : 158 (60.5 %) | p 1.0 |
+| twinbay, Rigfolk | 210 : 178 (54.1 %, p 0.12) | 184 : 201 (47.8 %, p 0.41) | p 0.08 |
+| hightable, Brine | 188 : 209 (47.4 %, p 0.32) | 198 : 200 (49.7 %, p 0.96) | p 0.50 |
+| saltflats, Brine | 142 : 258 (35.5 %, p < 0.0001) | 162 : 237 (40.6 %, p 0.0002) | p 0.14 |
+| hightable, Vitrine | 264 : 97 (73.1 %, p < 0.0001) | 241 : 125 (65.8 %, p < 0.0001) | p 0.03 |
+| saltflats, Vitrine | 93 : 279 (25.0 %, p < 0.0001) | 95 : 284 (25.1 %, p < 0.0001) | p 0.98 |
+
+Reading: hightable Rigfolk is clearly better (58.9 % to 49.5 %), and no line got worse beyond chance. Lines that moved toward even without a clear test: twinbay Rigfolk, saltflats Brine, hightable Vitrine (the last one is still 66 % for the north-west corner, so the mend is not the whole cause there). The saltflats Rigfolk counts are identical to the win; the games were not compared one by one, so whether they are the same games is not checked.
+
+Turn grow on the mend (30 seeds, seeds 1 to 30, which were used to look, so this is a check and not a judgement): income at 600 s +1368 (t 1.4) against +1627 (t 3.4) for the base on 100 seeds. The first difference is still at tick 256 in all 30 seeds (the idle look above).
+
+**Open:** the lean of hightable with Vitrine (66 %), the lean of saltflats with Brine (41 % against a 50 % corner), and the idle look by `tick + id`. Not tried: the ties of `obey.rs`, `tricks.rs`, `fight/land.rs` (keys by id); the `dice` order of the place search (one stream per player, drawn in the scan order of the map, so the draws of a tile and its twin differ).
+
+**Checks:** `cargo test -p sg-mind` passes (8 and 1 tests, run here); `cargo clippy` clean on `sg-mind` and on the new trial code (the warnings of `nonsense.rs` were there before). The engine crates were not built here: GitHub runs the test on the lane.

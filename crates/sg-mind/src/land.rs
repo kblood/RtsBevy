@@ -130,8 +130,22 @@ pub fn place(e: &Eyes, mind: &Mind, kind: KindId, near_to: Pos, purpose: Purpose
             found.push((score + dice.between(0, 9), t));
         }
     }
-    found.sort_by_key(|f| (f.0, f.1));
+    // Ties as the own start sees the map: a tile and its half-turn twin tie by construction, and the lower tile would
+    // win every such tie for the north-west player and for the south-east one alike.
+    found.sort_by_key(|f| (f.0, own_view(e, f.1)));
     found.into_iter().take(TRIES).map(|f| f.1).find(|t| sg_base::may_build(e.w, e.rules, e.me, kind, *t).is_ok())
+}
+/// The tile as the own start sees it. The start in the south-east is seen with the map turned half round, so a
+/// half turn of the map sorts the ties of both players the same way. The start is the map's, not the main building
+/// now standing: a mobile main may have moved across the middle.
+fn own_view(e: &Eyes, t: Tile) -> Tile {
+    let map = &e.w.map;
+    let start = map.starts[usize::from(e.me.0)];
+    if i32::from(start.x) + i32::from(start.y) > (i32::from(map.wide) + i32::from(map.high)) / 2 {
+        Tile::new(map.wide - 1 - t.x, map.high - 1 - t.y)
+    } else {
+        t
+    }
 }
 /// Places its workers are already walking to: middle and half the size.
 fn planned(e: &Eyes) -> Vec<(Pos, i32)> {
