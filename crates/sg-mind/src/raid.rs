@@ -8,6 +8,9 @@ use crate::{
 };
 use sg_contract::*;
 
+/// A scout that has been out this long and still cannot get on gives its errand up.
+const SCOUT_GIVE_UP: u32 = secs(10);
+
 pub fn step(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
     scout(e, mind, hand);
     if e.skill != Skill::Calm {
@@ -47,6 +50,16 @@ fn scout(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
         let chased = u.fight.last_hurt > 0 && u.fight.last_hurt + HZ > e.now;
         let going = matches!(u.order(), Some(Order::Move(_))) && u.walk.stuck < HZ * 2;
         if going && !(chased && u.mind.cast + secs(5) < e.now) {
+            continue;
+        }
+        // Still no way through after a while: the errand is given up, not handed to a new place every two seconds (the
+        // walk counter starts again for each new place, so the old one never counted up). Back to work, with no order.
+        let stuck = matches!(u.order(), Some(Order::Move(_))) && !going;
+        if stuck && !chased && u.mind.since + SCOUT_GIVE_UP < e.now {
+            hand.group(id, 0);
+            hand.say(vec![id], What::Stop);
+            hand.keep(&[id]);
+            mind.scout_next = mind.scout_next.max(e.now + secs(60));
             continue;
         }
         if let Some(Order::Move(p)) = u.order() {
@@ -151,4 +164,43 @@ fn send_out(e: &Eyes, mind: &mut Mind, hand: &mut Hand) {
         hand.group(*id, HARASS);
     }
     hand.order(party.into_iter().map(|s| s.0).collect(), Order::Move(goal));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::eyes::Eyes;
+    use crate::tests::land;
+
+    /// A scout whose way is blocked for ten seconds gives the errand up: back to work, with no order, instead of a new place.
+    #[test]
+    fn a_scout_stuck_for_ten_seconds_gives_its_errand_up() {
+        let (mut w, rules) = land(People::Vit, Skill::Even);
+        let at = Tile::new(20, 20).middle();
+        let id = w.put(&rules, NewUnit::of(rules.worker_of(People::Vit), PlayerId(1), at));
+        let goal = Tile::new(40, 40).middle();
+        let u = w.units.get_mut(id).expect("the scout");
+        (u.mind.group, u.mind.since) = (SCOUT, 0);
+        u.orders = vec![Order::Move(goal)];
+        (u.go, u.walk.stuck) = (Go::To(goal, 341), HZ * 2);
+        w.tick = secs(5);
+        {
+            let e = Eyes::look(&w, &rules, PlayerId(1), Skill::Even).expect("a computer");
+            let (mut mind, mut hand) = (Mind::default(), Hand::default());
+            scout(&e, &mut mind, &mut hand);
+            hand.speak(&mut w, PlayerId(1));
+        }
+        let said = |w: &World| w.queue.iter().filter(|c| c.units.contains(&id)).map(|c| c.what.clone()).collect::<Vec<What>>();
+        assert!(!said(&w).contains(&What::Stop), "no give-up at five seconds");
+        w.queue.clear();
+        w.tick = secs(11);
+        {
+            let e = Eyes::look(&w, &rules, PlayerId(1), Skill::Even).expect("a computer");
+            let (mut mind, mut hand) = (Mind::default(), Hand::default());
+            scout(&e, &mut mind, &mut hand);
+            hand.speak(&mut w, PlayerId(1));
+        }
+        assert!(said(&w).contains(&What::Stop), "the errand is given up at eleven seconds");
+        assert_eq!(w.units.get(id).map(|u| u.mind.group), Some(0), "back to work");
+    }
 }

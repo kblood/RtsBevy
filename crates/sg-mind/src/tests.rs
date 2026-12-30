@@ -2,7 +2,7 @@ use super::*;
 use crate::plans::{FEW, Goal, RAIDERS};
 
 /// A flat land with a base in the north west and one start in the south east; one player of this people thinks, the other is a person.
-fn land(people: People, skill: Skill) -> (World, Rules) {
+pub(crate) fn land(people: People, skill: Skill) -> (World, Rules) {
     let rules = sg_rules::rules();
     let mut w = World { seed: 7, map: Map::new(64, 64), ..World::default() };
     w.map.starts = vec![Tile::new(12, 12), Tile::new(51, 51)];
