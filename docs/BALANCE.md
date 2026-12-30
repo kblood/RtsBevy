@@ -361,7 +361,7 @@ for `saltflats seed 17` (Brine against Rigfolk), so it is not new.
 Two equal computers of one people, 200 wars a line (`trial/net` `corner`; seat 0 is the north-west corner on the fixed-corner maps, and the
 first number is seat 0's wins). Binomial p values are two-sided at 50 % and rounded. Baseline is `main` at `7c0fda5`.
 
-| Line | Baseline | Way out mended (M1) | M1 and idle look mended (M2, kept) |
+| Line | Baseline | Way out tried (M1, dropped) | M1 and idle look (M2, kept) |
 |---|---|---|---|
 | saltflats, Rigfolk | 115 : 85 (p 0.03) | 112 : 88 (p 0.09) | 107 : 93 (p 0.32) |
 | hightable, Rigfolk | 114 : 84 (p 0.03) | 120 : 79 (p 0.004) | 130 : 70 (p < 0.001) |
@@ -372,13 +372,15 @@ first number is seat 0's wins). Binomial p values are two-sided at 50 % and roun
 Not counted: Vitrine on saltflats (the baseline run was stopped by the time limit of the background job before it finished). The counts
 are deterministic: the same binary gives the same war for the same seed, checked on seeds 1 to 3.
 
+*The counts of seeds 1 to 200 did not hold on fresh seeds; the way-out fix was dropped. See the review at the end of this section.*
+
 **What was found.**
 - `turn` now has a switch (trial only, `sg_sim::step_together`, `sg_mind::step_turns`) that lets both computers think in the same ticks, and
   `turn grow` runs 100 seeds with it: every 30 s the north-west player minus its turned twin in income (salt and glow gathered), army,
   buildings and stock, the mean over the seeds and its t value. The mirror is checked at every tick.
 - With the switch, the first difference is the same in all 100 seeds of saltflats Rigfolk: at tick 242 (12 s) a new worker of the north-west
   player leaves the way out on another tile than its twin. Cause: `sg-base/src/exit.rs` sorts the ways out by (score, tile); a tile and its
-  twin tie by construction (both are the same distance from the middle), so the lower tile wins. Mended (M1): ties are broken by the side of
+  twin tie by construction (both are the same distance from the middle), so the lower tile wins. Tried (M1, dropped in the review): ties were broken by the side of
   the line from the building to the aim, which a half turn keeps. After it the first difference is at tick 259 (13 s) in all 100 seeds: a
   walker's side step, which `sg-walk` takes from the unit id (`steer.rs:210`, `plan.rs:330`). Not mended here (another lane's files).
 - **The first quantity with a steady lead is income, and it is the north-west player's.** Before the mend it was behind until about 5 min
@@ -395,7 +397,7 @@ are deterministic: the same binary gives the same war for the same seed, checked
 
 **Tried and dropped:** the way out only changes the first difference; the first difference then moves to the walker and the look of
 idle workers. Looking by the birth tick (`sg-harvest/src/idle.rs:33`, M2) is kept: it is the same for both twins, and the lines it moves
-are closer to even (saltflats Brine 71 : 127 to 87 : 113), except hightable (120 : 79 to 130 : 70, which is not beyond chance by a two
+were closer to even on seeds 1 to 200 (saltflats Brine 71 : 127 to 87 : 113; not so on fresh seeds, see the review), except hightable (120 : 79 to 130 : 70, which is not beyond chance by a two
 sample test, z about 1.0, but it moved the wrong way). Hightable is the line to watch.
 
 **Tie table** (engine-free crates; "favours" is which corner a tie or rounding leans to, "NW" meaning low tile coordinates or the lower unit
@@ -404,7 +406,7 @@ average). Status: mended, open, or checked.
 
 | Where | Tie or rounding | Favours | Status |
 |---|---|---|---|
-| `sg-base/src/exit.rs:52` | ways out sorted by (score, tile); twins tie | the lower tile of the pair | mended, M1 |
+| `sg-base/src/exit.rs:52` | ways out sorted by (score, tile); twins tie | the lower tile of the pair | tried in M1, dropped in the review (fresh seeds) |
 | `sg-harvest/src/idle.rs:33` | look every LOOK ticks by `tick + id` | phase per unit, not a side | mended, M2 (by birth tick) |
 | `sg-walk/src/steer.rs:210, 213, 365, 370, 386`; `plan.rs:240, 330` | side of a step by id parity or `id % 5`; think phase by id | per unit | open (walk lane); first difference after M1 |
 | `sg-fight/src/aim.rs:180` | aim shift from a hash of both ids | per pair | open, neutral on average |
@@ -431,3 +433,34 @@ average). Status: mended, open, or checked.
 next: the lower unit ids (renumber the ids of one side in a trial and run `turn grow` again), the id ties of `obey.rs`, `tricks.rs` and `land.rs`
 (make them turn by tick, or break them by the side of the own start), and the `(tick + id)` schedules. The walker's side step is the first
 difference after the mends and sits in another lane's files.
+
+
+## Corners: review on fresh seeds (30 December, lane `corner2-review`)
+The counts above used seeds 1 to 200, the seeds the mends were chosen on, so they cannot show a mend chosen by luck. This review counts
+again on seeds 201 to 600: 400 wars a line (`corner <people> 400 6 <level> 201`; the program takes the first seed as its fifth argument now).
+Seat 0 is the north-west corner. Two-sided binomial p values against 50 : 50 (`<` 0.001 where rounded to zero).
+
+| Line, seeds 201 to 600 | Baseline `7c0fda5` | Way out only (M1, `3833b36`) | M1 and idle look (M2, `b2ddf44`) | M2 only (this branch) |
+|---|---|---|---|---|
+| saltflats, Rigfolk | 212 : 188 (53 %, p 0.23) | 246 : 153 (62 %, p < 0.001) | 245 : 155 (61 %, p < 0.001) | 209 : 191 (52 %, p 0.37) |
+| hightable, Rigfolk | 254 : 144 (64 %, p < 0.001) | 250 : 146 (63 %, p < 0.001) | 256 : 141 (65 %, p < 0.001) | 254 : 143 (64 %, p < 0.001) |
+| saltflats, Brine | 177 : 220 (45 %, p 0.03) | not run | 182 : 218 (46 %, p 0.07) | 182 : 218 (46 %, p 0.07) |
+
+- **The 200-seed counts were chance.** Saltflats Rigfolk went from 115 : 85 to 107 : 93 on seeds 1 to 200, but on fresh seeds the way-out
+  fix gives 246 : 153 against 212 : 188 at baseline (two-sample p 0.01). Hightable Rigfolk is 63 to 65 % for the north-west corner in every
+  build, the baseline included, so no mend moved it; the 120 : 79 and 130 : 70 of seeds 1 to 200 were chance too.
+- **Decision by the lane's own rule** (keep a mend only if no line is made worse beyond chance): the way-out fix (M1) is dropped, and
+  `sg-base/src/exit.rs` is back at `7c0fda5`. It removes a real asymmetry of the mirror, so the owner may still want it back; the cost
+  is a line that is 9 points more lopsided on fresh seeds. Without it the first difference of the mirror is the way-out tie again
+  (`turn saltflats 1 3 together`: tick 242). A tie-break by the reach along the aim line, on top of M1, gave the same counts on both lines
+  and is not kept.
+- **The idle look by birth tick (M2) has no measured effect** (saltflats 209 : 191 without M1 and 212 : 188 at baseline; hightable 254 : 143
+  against 254 : 144). It is kept on its own argument: a twin pair gets one phase. Not measured: units made at the start all have birth tick 0
+  (`sg-contract/src/world.rs:85` sets `born` to the tick of creation), so they all look on the same ticks now, where the unit id spread them
+  before. That bunching may matter for play; the owner's question on M2 stays open.
+- **The lines that stay lopsided:** hightable with Rigfolk (north-west 64 %, p < 0.001 in every build) and saltflats with Brine (south-east
+  55 %, p 0.03 at baseline and 0.07 with M1 and M2). No mend reached them. Their causes are still open (the list under "Open" above).
+- **Mirror on the maps:** `mirror` gives 0 differences on the nine maps for two or four seats (twinbay, saltflats, fourtides, visiting, elbow,
+  hightable, dice, neighbours, buffet). The maps `arena` and `showcase` (no seats, computers only) and `chairs` (three seats) show tile
+  differences; they cannot be a half turn of themselves with two sides, and the build test leaves them out.
+- Not run on fresh seeds: dice (Rigfolk and Brine), Vitrine, and the `turn grow` lead (still measured on seeds 1 to 100 only).

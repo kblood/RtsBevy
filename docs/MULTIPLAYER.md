@@ -226,17 +226,18 @@ had the same offset, so they thought at the same ticks for ever. The turn now go
   Brine's edge there is the corner (see [BALANCE.md](BALANCE.md)). Not explained yet.
 - Between the peoples: the figures of 80 wars for each pair and map are in [BALANCE.md](BALANCE.md). Computers are not people, so they show the big things only.
 
-*Measured* 2026-12-30 (lane `mp-corner2`, details and the tie table in [BALANCE.md](BALANCE.md) "Corners: the steady lead"):
+*Measured* 2026-12-30 (lane `mp-corner2`, details and the tie table in [BALANCE.md](BALANCE.md) "Corners: the steady lead"; the review on fresh seeds
+is at the end of that section):
 - `turn` can now let both computers think in the same ticks (a switch for the trial only), and `turn grow` measures how far the north-west
-  player is ahead of its turned twin every 30 s over 100 seeds. The first difference in all 100 seeds was the way out of a building: the
-  ties of the way out went to the lower tile, and a tile and its twin tie by construction. Mended (`exit.rs`): ties go to the side of the aim line,
-  which a half turn keeps. The first difference is then a walker's side step, which takes its side from the unit id (`sg-walk`, not mended here).
+  player is ahead of its turned twin every 30 s over 100 seeds. The first difference in all 100 seeds was the way out of a building: the ties of
+  the way out went to the lower tile, and a tile and its twin tie by construction. A fix that breaks those ties by the side of the aim line moved
+  the first difference to a walker's side step (`sg-walk`, not changed here), but on fresh seeds it made saltflats Rigfolk worse, so it was dropped.
 - **The steady lead:** income (salt and glow gathered) is the first quantity that stays ahead for the north-west player on saltflats with Rigfolk,
-  from about 6 to 7 minutes (t 9.8 at 7 min with the mends; t 8.3 at 5.5 min before them), then army and buildings. It is still there after the
+  from about 6 to 7 minutes (t 9.8 at 7 min with both fixes; t 8.3 at 5.5 min without), then army and buildings. It is still there after the
   north-west start is given to player 1, so the player number is not the cause. Unit ids were not renumbered, so the ids are still open.
-- Counts for 200 wars a line are in BALANCE.md. With the mends (way out and the look of idle workers by birth tick) saltflats Rigfolk is 107 : 93 (was
-  115 : 85), Brine on saltflats 87 : 113 (was 71 : 127), dice Rigfolk 104 : 96 with the west at 102 (was 118); hightable Rigfolk went the other way,
-  130 : 70 (was 114 : 84). The second corner still wins Brine on saltflats in the first mend alone. Not explained yet.
+- **The counts of 200 wars were chance.** On seeds 201 to 600 the north-west corner wins 63 to 65 % on hightable with Rigfolk in every build,
+  the baseline included (p < 0.001); saltflats Rigfolk is 53 % at baseline and 62 % with the way-out fix (p 0.01 between them), so that fix is out.
+  The idle look by birth tick is kept (no measured effect either way). Hightable and saltflats Brine are not explained yet.
 
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,

@@ -30,10 +30,7 @@ pub fn way_out(w: &World, rules: &Rules, b: &Unit, kind: KindId, taken: &[Tile])
     let (x1, y1) = (x0 + i32::from(size.0) - 1, y0 + i32::from(size.1) - 1);
     // The large ones need a step more.
     let first = if k.radius > ONE * 6 / 10 { 2 } else { 1 };
-    // Ties on the way are broken by the side of the line from the building to the aim: a half turn keeps that side, while the
-    // tile order would send the two sides of a half-turned map to tiles that are each other's turned twins.
-    let mut found: Vec<(i32, i64, Tile)> = Vec::new();
-    let (dx, dy) = (i64::from(aim.x - b.at.x), i64::from(aim.y - b.at.y));
+    let mut found: Vec<(i32, Tile)> = Vec::new();
     for y in y0 - RINGS..=y1 + RINGS {
         for x in x0 - RINGS..=x1 + RINGS {
             let ring = (x0 - x).max(x - x1).max(y0 - y).max(y - y1);
@@ -45,13 +42,12 @@ pub fn way_out(w: &World, rules: &Rules, b: &Unit, kind: KindId, taken: &[Tile])
             }
             let at = t.middle();
             let full = busy.iter().any(|(p, r)| at.dist(*p) < r + k.radius);
-            let (vx, vy) = (i64::from(at.x - b.at.x), i64::from(at.y - b.at.y));
-            found.push((at.dist(aim) + (ring - first) * 2 * ONE + if full { 3 * ONE } else { 0 }, dx * vy - dy * vx, t));
+            found.push((at.dist(aim) + (ring - first) * 2 * ONE + if full { 3 * ONE } else { 0 }, t));
         }
     }
     found.sort_unstable();
-    let good = found.iter().take(TRIES).find(|(_, _, t)| moves == Moves::Flies || roomy(&w.map, *t, moves));
-    good.or(found.first()).map(|f| f.2)
+    let good = found.iter().take(TRIES).find(|(_, t)| moves == Moves::Flies || roomy(&w.map, *t, moves));
+    good.or(found.first()).map(|f| f.1)
 }
 /// Does one get away from here?
 fn roomy(map: &Map, from: Tile, moves: Moves) -> bool {
