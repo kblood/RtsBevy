@@ -4082,6 +4082,7 @@ version = "0.1.0"
 dependencies = [
  "sg-contract",
  "sg-rules",
+ "sg-walk",
 ]
 
 [[package]]

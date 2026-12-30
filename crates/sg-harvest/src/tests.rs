@@ -321,3 +321,29 @@ fn new_ones_begin_by_themselves_and_those_told_to_stand_do_not() {
         assert!(lab.w.player(ME).salt > 0, "{people:?}");
     }
 }
+#[test]
+fn a_mule_cut_off_from_its_yard_puts_nothing_down_and_stands_instead_of_trying_forever() {
+    let mut lab = Lab::new(People::Rig);
+    let yard = lab.w.units.ids()[0];
+    // A moat of deep water between the Yard and the Mule: no way on foot.
+    for y in 0..48 {
+        for x in 30..32 {
+            let nr = lab.w.map.nr(Tile::new(x, y));
+            lab.w.map.cells[nr].ground = Ground::Deep;
+        }
+    }
+    lab.w.map.changes += 1;
+    let id = lab.worker();
+    {
+        let u = lab.w.units.get_mut(id).unwrap();
+        u.at = Pos { x: 36 * ONE, y: 24 * ONE };
+        (u.harvest.load, u.harvest.good, u.harvest.home) = (8, Some(Good::Salt), Some(yard));
+        // Stuck for longer than it gives up.
+        u.walk.stuck = GIVE_UP;
+    }
+    lab.order(id, Order::Harvest(lab.salt(2)));
+    lab.tick();
+    let u = lab.w.units.get(id).unwrap();
+    assert!(u.go == Go::Stay && u.order().is_none(), "the Mule still goes to its Yard: {:?}", u.go);
+    assert_eq!(u.harvest.load, 8, "the box is kept");
+}

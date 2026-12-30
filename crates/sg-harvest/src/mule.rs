@@ -62,7 +62,7 @@ fn returned(w: &mut World, board: &mut Board, id: UnitId) {
 }
 
 /// True in the tick in which it unloads.
-fn carry(w: &mut World, rules: &Rules, board: &Board, id: UnitId, out: &mut Vec<Event>) -> bool {
+fn carry(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &mut Vec<Event>) -> bool {
     let Some(u) = w.units.get(id) else { return false };
     let home = board
         .homes
@@ -79,6 +79,15 @@ fn carry(w: &mut World, rules: &Rules, board: &Board, id: UnitId, out: &mut Vec<
     };
     let gap = w.units.get(h).map_or(i32::MAX, |b| gap(rules, u, b));
     let there = gap <= TOUCH + SLACK || (u.walk.there && u.go == Go::Near(h, TOUCH) && gap <= ONE);
+    // No way on foot to this Yard, and no progress for as long as it gives up: the box stays with the Mule, which stands and is told
+    // to look for work again only when a Yard can be reached (idle.rs).
+    if !there && u.walk.stuck >= GIVE_UP && !sg_walk::reachable(w, u.at.tile(), at.tile(), rules.kind(u.kind).moves) {
+        give_up(w, board, id);
+        if let Some(u) = w.units.get_mut(id) {
+            (u.harvest.working, u.harvest.home) = (false, None);
+        }
+        return false;
+    }
     let Some(u) = w.units.get_mut(id) else { return false };
     (u.harvest.working, u.harvest.home) = (false, Some(h));
     if !there {

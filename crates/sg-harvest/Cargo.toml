@@ -9,6 +9,7 @@ publish = false
 
 [dependencies]
 sg-contract.workspace = true
+sg-walk.workspace = true
 
 [dev-dependencies]
 sg-rules.workspace = true
