@@ -267,6 +267,12 @@ Sorted by the summary:
 - A candidate kept `best` over the legs (no reset when the sight is lost). It changes that game (ticks on the same spot with a goal 3798 to 80, the war ends at tick 23628), but it has no rule test that fails without it, and no grid. It is taken out again, not in the rules.
 - The standing gleaners of the other lines (visiting brine,vit 15 and the rest) were not traced in this round.
 
+*Sceptic pass on `lane/walk-stands` (30 December, second look), not mended:*
+- Flip: the candidate (no `best` reset in `look`) ends the dice vit,vit 2 war at tick 23628 and cuts the same-spot count from 3798 to 80 in that one game. No unit test was found that fails without it: 55,886 random rock fields with a goal held by a standing unit (single rocks, 3 to 14 rocks, starts 3 to 8 tiles away, 1500 ticks) all reached the goal or gave up through the `near` rule. The candidate is out again; it changes behaviour with no test and no grid.
+- Visiting brine,vit 15, gleaner 118 (`stuck` tool, 0 to 1200 s): the same-spot count is 10202 ticks, max `walk.stuck` 1589, furthest 2 tiles, Harvest order with `short` set (no way to the field from its own net label). It stands among its own idle buildings (oculus, kiln, mirror) and idle gleaners. The walker reports `wants = false` and counts `stuck` only, so the order is never dropped. Hypothesis, not verified: a pocket enclosed by own buildings, so the field chosen is not reachable from it. The choice of field (`sg-harvest`, `sg-mind`) and the reachability check are the place to look; not mended.
+- `cargo sim-test` passes on this branch (no rule change): every crate ok.
+- Not run: the 720-war grid, the fresh-seed grid (1101 to 1108), the timing pairs, clippy, the prove programs.
+
 ## Walking: what the docs say now
 - A scout out for ten seconds that has stopped (no way on for two seconds) gives its errand up (`sg-mind` `raid.rs`). Other units still keep a goal until the walk counter gives up for them, and the walk counter restarts with each new goal (`sg-walk` `steer.rs` `settle`, `plan.rs` `look`). In the traced case (dice vit,vit 2, gleaner 447) a unit that flips between two plans kept its counter near zero, which is why the flip was not reported as stuck.
 - Busy units (working, fighting) move hardly; idle ones step aside (`sg-walk` `body.rs` moods). A unit that stands in a crowd of busy units waits for them.
