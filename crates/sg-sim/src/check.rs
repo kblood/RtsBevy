@@ -92,7 +92,7 @@ impl Watch {
             if row.0.dist(u.at) > ONE / 2 || !goes || busy || works {
                 *row = (u.at, w.tick);
             } else if w.tick - row.1 > STANDS {
-                bad.push(format!("stands: {} for {} s", about(w, rules, id, u), (w.tick - row.1) / HZ));
+                bad.push(format!("stands: {} for {} s, round it {}", about(w, rules, id, u), (w.tick - row.1) / HZ, round(w, rules, u.at)));
             }
         }
     }
@@ -118,6 +118,39 @@ fn about(w: &World, rules: &Rules, id: UnitId, u: &Unit) -> String {
         u.order(),
         u.go
     )
+}
+
+/// The tiles three each way round a place, rows joined by `/`: `@` the place, `#` a wall, a letter `a`..`d` for a building of
+/// that player, a digit for a unit of that player, `.` open ground.
+fn round(w: &World, rules: &Rules, at: Pos) -> String {
+    let c = at.tile();
+    let mut mark: BTreeMap<Tile, char> = BTreeMap::new();
+    let alive = |u: &Unit| u.gone.is_none() && u.inside.is_none();
+    for (_, u) in w.units.iter().filter(|(_, u)| alive(u)) {
+        match rules.kind(u.kind).size {
+            Some(size) if !u.rig.packed => {
+                for t in w.covered(u.at, size) {
+                    mark.insert(t, char::from(b'a' + u.player.0 % 26));
+                }
+            }
+            _ => {
+                mark.insert(u.at.tile(), char::from(b'0' + u.player.0 % 10));
+            }
+        }
+    }
+    mark.insert(c, '@');
+    let mut rows = Vec::new();
+    for dy in -3..=3 {
+        let mut row = String::new();
+        for dx in -3..=3 {
+            row.push(match w.map.at(i32::from(c.x) + dx, i32::from(c.y) + dy) {
+                None => ' ',
+                Some(t) => mark.get(&t).copied().unwrap_or(if w.map[t].blocked { '#' } else { '.' }),
+            });
+        }
+        rows.push(row);
+    }
+    rows.join("/")
 }
 
 /// True at every moment.
