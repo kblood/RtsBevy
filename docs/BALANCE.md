@@ -361,7 +361,7 @@ for `saltflats seed 17` (Brine against Rigfolk), so it is not new.
 Two equal computers of one people, 200 wars a line (`trial/net` `corner`; seat 0 is the north-west corner on the fixed-corner maps, and the
 first number is seat 0's wins). Binomial p values are two-sided at 50 % and rounded. Baseline is `main` at `7c0fda5`.
 
-| Line | Baseline | Way out tried (M1, dropped) | M1 and idle look (M2, kept) |
+| Line | Baseline | Way out tried (M1, dropped) | M1 and idle look (M2, dropped too) |
 |---|---|---|---|
 | saltflats, Rigfolk | 115 : 85 (p 0.03) | 112 : 88 (p 0.09) | 107 : 93 (p 0.32) |
 | hightable, Rigfolk | 114 : 84 (p 0.03) | 120 : 79 (p 0.004) | 130 : 70 (p < 0.001) |
@@ -396,7 +396,7 @@ are deterministic: the same binary gives the same war for the same seed, checked
   both axes only because it was compared as an anchor. No start, field or tile was moved.
 
 **Tried and dropped:** the way out only changes the first difference; the first difference then moves to the walker and the look of
-idle workers. Looking by the birth tick (`sg-harvest/src/idle.rs:33`, M2) is kept: it is the same for both twins, and the lines it moves
+idle workers. Looking by the birth tick (`sg-harvest/src/idle.rs:33`, M2) was kept on the lane and taken out at the merge (see the review): it is the same for both twins, and the lines it moves
 were closer to even on seeds 1 to 200 (saltflats Brine 71 : 127 to 87 : 113; not so on fresh seeds, see the review), except hightable (120 : 79 to 130 : 70, which is not beyond chance by a two
 sample test, z about 1.0, but it moved the wrong way). Hightable is the line to watch.
 
@@ -407,7 +407,7 @@ average). Status: mended, open, or checked.
 | Where | Tie or rounding | Favours | Status |
 |---|---|---|---|
 | `sg-base/src/exit.rs:52` | ways out sorted by (score, tile); twins tie | the lower tile of the pair | tried in M1, dropped in the review (fresh seeds) |
-| `sg-harvest/src/idle.rs:33` | look every LOOK ticks by `tick + id` | phase per unit, not a side | mended, M2 (by birth tick) |
+| `sg-harvest/src/idle.rs:33` | look every LOOK ticks by `tick + id` | phase per unit, not a side | M2 (by birth tick) tried, not kept: no measured effect |
 | `sg-walk/src/steer.rs:210, 213, 365, 370, 386`; `plan.rs:240, 330` | side of a step by id parity or `id % 5`; think phase by id | per unit | open (walk lane); first difference after M1 |
 | `sg-fight/src/aim.rs:180` | aim shift from a hash of both ids | per pair | open, neutral on average |
 | `sg-fight/src/think.rs:86`, `orders.rs:128`, `settle.rs:300, 302`, `blow.rs:43`; `sg-rig/src/mend.rs:56, 63, 150`, `wagon.rs:76, 231`, `wreck.rs:95`; `sg-brine/src/clouds.rs:26, 42`, `hunt.rs:97`, `life.rs:28, 37, 54`, `set.rs:97`; `sg-base/src/build.rs:108`; `sg-harvest/src/beam.rs:125` | schedules `(tick + id) % N` | phase per unit | open, same kind as idle.rs |
@@ -455,9 +455,8 @@ Seat 0 is the north-west corner. Two-sided binomial p values against 50 : 50 (`<
   (`turn saltflats 1 3 together`: tick 242). A tie-break by the reach along the aim line, on top of M1, gave the same counts on both lines
   and is not kept.
 - **The idle look by birth tick (M2) has no measured effect** (saltflats 209 : 191 without M1 and 212 : 188 at baseline; hightable 254 : 143
-  against 254 : 144). It is kept on its own argument: a twin pair gets one phase. Not measured: units made at the start all have birth tick 0
-  (`sg-contract/src/world.rs:85` sets `born` to the tick of creation), so they all look on the same ticks now, where the unit id spread them
-  before. That bunching may matter for play; the owner's question on M2 stays open.
+  against 254 : 144). It was taken out at the merge to main: units made at the start all have birth tick 0 (`sg-contract/src/world.rs:85`), so
+  they would all look on the same ticks, where the unit id spreads them.
 - **The lines that stay lopsided:** hightable with Rigfolk (north-west 64 %, p < 0.001 in every build) and saltflats with Brine (south-east
   55 %, p 0.03 at baseline and 0.07 with M1 and M2). No mend reached them. Their causes are still open (the list under "Open" above).
 - **Mirror on the maps:** `mirror` gives 0 differences on the nine maps for two or four seats (twinbay, saltflats, fourtides, visiting, elbow,

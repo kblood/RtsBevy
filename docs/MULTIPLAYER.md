@@ -195,6 +195,48 @@ They do no harm to somebody who plays alone; with others they matter. Step 0 men
    (0.13 to 0.49 ms, 99th percentile 0.8 to 5 ms). But the peaks of 15 to 90 ms come in every part, `begin` included (0.001 ms on average), so no part
    makes them. Written down as a limit: they come from the machine, not from one part of the tick.
 
+### Stuck units in computer wars (30 December, `lane/mp-stuck`)
+The check `stands` (a unit that is told to go, has not moved for 40 s, and is not busy) and `dead order` (a unit keeps an order for a dead foe) print `BROKEN` lines in `match`. The grid: 10 maps, 6 pairs of peoples (rig, brine, vit, each with itself and the other two), seeds 1 to 9, 20 minutes, `--skills even`, `--threads 4`, on `7c0fda5`. That is 540 wars. 15 games printed a `BROKEN` line (13 `stands`, 2 `dead order`). Each line names the map, peoples, seed, kind, unit, tick, order, `go`, and a 7 by 7 picture round the unit (added in `8a3933e`; `#` blocked, letters buildings, digits units, `.` open).
+
+Mended, one commit each:
+- `a953f93` **dead order of a moulting or busy snapper** (neighbours brine,brine seed 7; twinbay brine,brine seed 9). The check was wrong: a snapper in its moult, or busy, keeps its order on purpose. Test `a_moulting_snapper_keeps_an_order_for_a_dead_foe_without_a_fault` fails without the fix.
+- `9caab61` **a Mule with no way on foot to its Yard** (twinbay rig,rig seed 2: a Yard rebuilt across deep water, the Mule with a box walks on for ever). Once it has given up on the way (`walk.stuck` past 4 s) and no Yard is reachable, the box stays with the Mule and the Mule stands; an idle loaded worker pushes `Return` only to a reachable Yard. Test `a_mule_cut_off_from_its_yard_puts_nothing_down_and_stands_instead_of_trying_forever` fails without the fix.
+
+Rerun of the 15 games with the fixes (same map, peoples, seed, 20 minutes): neighbours brine seed 7, twinbay brine seed 9 and twinbay rig seed 2 print no `BROKEN`. The other 12 still do (all `stands`):
+- chairs brine,brine 6: Siphon 607 (`57,117`) cannot leave its planting spot.
+- chairs brine,vit 2 and 3, chairs vit,vit 2 and 3: Gleaners 33, 44, 14, 34 (Idle, `Move` by the scout) wedged between busy Gleaners that do not give way. Traced for chairs brine,vit 2: the scout's `Move` target changes about every 40 ticks and its `walk.stuck` counter cycles 19, 39, 59. This is a cause seen in the trace; the other four are a guess of the same kind.
+- dice rig,rig 7: Mule 715 (Walk). Not traced.
+- dice vit,vit 2: Gleaner 447 oscillates between two tiles, its way alternating between the corner and the direct target (`sg-walk` `plan.rs`, a line-of-sight flip-flop). Seen in the trace, not mended: the planner is shared with the other lanes.
+- dice vit,vit 6: Gleaner 1627 (Harvest, `go` near a crystal). Not traced.
+- hightable vit,vit 9: Gleaner 155 (AttackMove). Not traced.
+- saltflats vit,rig 5: Gleaner 372. Not traced. saltflats vit,vit 3: Flint 331. Not traced.
+- visiting rig,rig 1: Skipjack 95 (AttackMove) with buildings on both sides. Not traced.
+
+Not done: the full 540-war grid was not run again after the fixes; only the 15 games above. The 12 open lines are not explained beyond the notes above.
+
+Speed (`match --times`, rig,brine, seed 1, 20 minutes, `--brief`). The base is `7c0fda5` built from `git archive`. The changes do not alter the games where they are not hit (the game hash is the same on visiting and fourtides). The timings were noisy on this busy PC: the same build gave 0.42, 0.75 and 0.74 ms a tick on visiting, and 1.03, 1.75 and 2.21 ms on fourtides. Single runs, base to new in ms a tick: twinbay 0.915 to 0.943, saltflats 0.416 to 0.377, fourtides 1.027 to 1.282, visiting 0.423 to 1.002, elbow 0.917 to 0.947. Interleaved repeats on visiting (0.753 to 0.887, 0.741 to 0.760) and fourtides (1.749 to 1.999, 2.210 to 1.980) show no steady slowdown, but this does not prove the 5 % limit: the machine was too busy for that. A quiet-machine rerun is still open.
+
+### Second pass on other seeds (30 December, `lane/stuck-review`)
+The first pass counted seeds 1 to 9. This pass counts seeds 10 to 15, which the fixes were not chosen from: 10 maps × 6 pairs of peoples × 6 seeds = 360 wars each, 20 minutes, `--skills even --brief`, four at a time, on the base `7c0fda5` and on the head `5a9f3fd` (the two fixes below and the `Return` check).
+- Base: 10 games printed `BROKEN` (1 `dead order`, 8 `stands`, 1 `wall`).
+- Head: 9 games printed `BROKEN` (8 `stands`, 1 `wall`). The `dead order` of hightable brine,vit seed 12 (a volt on `Special`, 2 ticks) is gone: a busy unit may keep its order (`a953f93`).
+- All 360 games are the same game on both builds (the same hash on the last line). The changes alter what the check reports, not the games. So no war on seeds 10 to 15 reached the Mule fix (`391f4c2`).
+- Lines on the head, none traced yet:
+  - buffet vit,vit seed 11 and 15: gleaner 204 and 167 of player 3 on a `Build` order, 4 to 5 tiles from the site, with its own buildings and units round it.
+  - chairs vit,vit seed 10, 11 and 15: gleaners 26, 26 and 18 (Idle or Move), with gleaners of their own side round them. Same kind as the open chairs games above.
+  - elbow rig,vit seed 13: boxcar 963 (`AttackMove`) with buildings round it.
+  - hightable brine,brine seed 11: snapper 543 (`Move`).
+  - neighbours rig,brine seed 15: rivet 604 on a blocked tile (`wall`, 98 times), `Man` order to wreck 83. The base has it too.
+  - visiting brine,vit seed 15: gleaner 118 (`Harvest`, `go` to a field).
+
+*The Mule case:* a Mule with `Return` that is given its way when a moat already lies between it and its Yard is asked for a way at once, and drops the order (`391f4c2`; its test fails on the base of that commit, where the Mule goes Near the Yard). A Mule already walking into the moat has its walk counter grow (one probe in `sg-sim`, not kept: 12, 32 and 52 ticks of stuck at tick 41, 61 and 81), so the give-up of `9caab61` does come for that case. Not settled: a probe of a walking Mule ran into a Yard that folded itself in the probe world (no reason found), so it shows nothing about the give-up of a Yard that stays. On twinbay rig,rig seed 2 the game changes with `391f4c2` (hash `c8ec141d3bf68ecd` on `c49aaee`, `9ea692334f546405` on the head); neither prints `BROKEN`.
+
+*The check:* `Return` was not among the orders `stands` watches, so a Mule walking home that stood still was never reported. `5a9f3fd` watches it. Its test fails without the change.
+
+*Speed:* `match --brief`, rig,brine seed 1, 20 minutes, five maps (twinbay, saltflats, fourtides, visiting, elbow), two runs each, base and head alternately, nothing else running. Game hashes equal on all five maps. Mean ms a tick over the ten runs: base 0.465, head 0.467 (+0.4 %). A single run varies by about 20 %: twinbay on the head gave 0.486 and 0.361.
+
+Still open: a Mule with no way on foot to its Yard keeps its box and stands. That is a choice (parked with the box), not a rule from the owner.
+
 ## Fair between corners and peoples
 *Measured* 2026-12-29: two equal computers of the same people, wars won by player 1 and player 2.
 
@@ -237,7 +279,7 @@ is at the end of that section):
   north-west start is given to player 1, so the player number is not the cause. Unit ids were not renumbered, so the ids are still open.
 - **The counts of 200 wars were chance.** On seeds 201 to 600 the north-west corner wins 63 to 65 % on hightable with Rigfolk in every build,
   the baseline included (p < 0.001); saltflats Rigfolk is 53 % at baseline and 62 % with the way-out fix (p 0.01 between them), so that fix is out.
-  The idle look by birth tick is kept (no measured effect either way). Hightable and saltflats Brine are not explained yet.
+  The idle look by birth tick had no measured effect and is out too. So nothing in the rules changed in this round. Hightable and saltflats Brine are not explained yet.
 
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,

@@ -83,16 +83,17 @@ impl Watch {
         self.spots.retain(|id, _| w.units.get(*id).is_some());
         for (id, u) in w.units.iter() {
             let row = self.spots.entry(id).or_insert((u.at, w.tick));
-            let goes =
-                matches!(u.order(), Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_)))
-                    && u.go != Go::Stay;
+            let goes = matches!(
+                u.order(),
+                Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_) | Order::Return)
+            ) && u.go != Go::Stay;
             let busy = u.fight.target.is_some() || !u.ails.is_empty() || u.inside.is_some() || rules.kind(u.kind).size.is_some();
             // Whoever builds, digs or burns stands with good reason.
             let works = u.harvest.working || u.harvest.until > w.tick || matches!(u.clip, Clip::Work | Clip::Special);
             if row.0.dist(u.at) > ONE / 2 || !goes || busy || works {
                 *row = (u.at, w.tick);
             } else if w.tick - row.1 > STANDS {
-                bad.push(format!("stands: {} for {} s", about(w, rules, id, u), (w.tick - row.1) / HZ));
+                bad.push(format!("stands: {} for {} s, round it {}", about(w, rules, id, u), (w.tick - row.1) / HZ, round(w, rules, u.at)));
             }
         }
     }
@@ -118,6 +119,39 @@ fn about(w: &World, rules: &Rules, id: UnitId, u: &Unit) -> String {
         u.order(),
         u.go
     )
+}
+
+/// The tiles three each way round a place, rows joined by `/`: `@` the place, `#` a wall, a letter `a`..`d` for a building of
+/// that player, a digit for a unit of that player, `.` open ground.
+fn round(w: &World, rules: &Rules, at: Pos) -> String {
+    let c = at.tile();
+    let mut mark: BTreeMap<Tile, char> = BTreeMap::new();
+    let alive = |u: &Unit| u.gone.is_none() && u.inside.is_none();
+    for (_, u) in w.units.iter().filter(|(_, u)| alive(u)) {
+        match rules.kind(u.kind).size {
+            Some(size) if !u.rig.packed => {
+                for t in w.covered(u.at, size) {
+                    mark.insert(t, char::from(b'a' + u.player.0 % 26));
+                }
+            }
+            _ => {
+                mark.insert(u.at.tile(), char::from(b'0' + u.player.0 % 10));
+            }
+        }
+    }
+    mark.insert(c, '@');
+    let mut rows = Vec::new();
+    for dy in -3..=3 {
+        let mut row = String::new();
+        for dx in -3..=3 {
+            row.push(match w.map.at(i32::from(c.x) + dx, i32::from(c.y) + dy) {
+                None => ' ',
+                Some(t) => mark.get(&t).copied().unwrap_or(if w.map[t].blocked { '#' } else { '.' }),
+            });
+        }
+        rows.push(row);
+    }
+    rows.join("/")
 }
 
 /// True at every moment.
@@ -161,12 +195,15 @@ fn lasting(w: &World, rules: &Rules, id: UnitId, u: &Unit, now: &mut BTreeSet<(&
     say("dead", u.hp <= 0);
     say("wall", on_foot && u.here() && !matches!(u.go, Go::Flung(..)) && !w.map.open_to(u.at.tile(), k.moves));
     say("dead cargo", u.cargo.iter().any(|c| dead(*c)));
-    say("dead target", u.brine.moult.is_none() && u.busy_until <= w.tick && u.fight.target.is_some_and(dead));
+    // Busy or moulting, a unit keeps its orders until it is out of it (`fight` leaves them alone meanwhile): rest, not a fault.
+    let at_rest = u.brine.moult.is_some() || u.busy_until > w.tick;
+    say("dead target", !at_rest && u.fight.target.is_some_and(dead));
     say("dead fusing", u.vit.fusing.as_ref().is_some_and(|f| f.1.iter().any(|p| dead(*p))));
     say(
         "dead order",
         // Who sits inside something carries out its orders when it is out again.
-        u.inside.is_none()
+        !at_rest
+            && u.inside.is_none()
             && matches!(u.order(), Some(Order::Attack(t) | Order::Follow(t) | Order::Board(t) | Order::Mend(t) | Order::Help(t)) if dead(*t)),
     );
     say("dead swallowed", u.brine.swallowed.is_some_and(|s| dead(s.0)));

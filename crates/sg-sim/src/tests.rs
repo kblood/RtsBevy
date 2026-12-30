@@ -1,4 +1,4 @@
-use crate::{player::Person, print_of, step};
+use crate::{check::Watch, player::Person, print_of, step};
 use sg_contract::*;
 
 fn setup(peoples: [People; 2], person: bool) -> Setup {
@@ -250,4 +250,41 @@ fn every_map_for_two_or_four_is_a_half_turn_of_itself() {
         let (a, b) = (w.map.starts[0], w.map.starts[1]);
         assert_eq!((i32::from(a.x) + i32::from(b.x), i32::from(a.y) + i32::from(b.y)), (wide, high), "{} starts", level.key);
     }
+}
+
+/// A snapper that moults while its foe dies keeps the order until the moult is over, as `fight` leaves busy units alone: not a fault.
+#[test]
+fn a_moulting_snapper_keeps_an_order_for_a_dead_foe_without_a_fault() {
+    let rules = sg_rules::rules();
+    let (mut w, ids) = yard(&rules, &[("snapper", 0, 10, 10)]);
+    let until = secs(60);
+    if let Some(u) = w.units.get_mut(ids[0]) {
+        u.orders = vec![Order::Attack(UnitId(9999))];
+        u.brine.moult = Some(until);
+        u.busy_until = until;
+    }
+    let mut watch = Watch::default();
+    for tick in (10..secs(50)).step_by(10) {
+        w.tick = tick;
+        let said = watch.look(&w, &rules);
+        assert!(said.iter().all(|s| !s.starts_with("dead order")), "at tick {tick}: {said:?}");
+    }
+}
+
+/// A Mule that walks home with its box and does not move for 40 s is a fault, as a `Move` is: `Return` is an order to go.
+#[test]
+fn a_return_that_stands_still_is_reported() {
+    let rules = sg_rules::rules();
+    let (mut w, ids) = yard(&rules, &[("mule", 0, 10, 10)]);
+    if let Some(u) = w.units.get_mut(ids[0]) {
+        u.orders = vec![Order::Return];
+        u.go = Go::To(Pos { x: 30 * ONE, y: 10 * ONE }, 0);
+    }
+    let mut watch = Watch::default();
+    let mut said = Vec::new();
+    for tick in (10..secs(50)).step_by(10) {
+        w.tick = tick;
+        said.extend(watch.look(&w, &rules));
+    }
+    assert!(said.iter().any(|s| s.starts_with("stands")), "{said:?}");
 }

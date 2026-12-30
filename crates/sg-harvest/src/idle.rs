@@ -30,7 +30,7 @@ pub fn wishes(w: &mut World, rules: &Rules) {
 pub fn look(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId) {
     let tick = w.tick;
     let Some(u) = w.units.get(id) else { return };
-    if u.harvest.stays || !u.here() || !(tick + u.born).is_multiple_of(LOOK) || tick < u.born + LOOK || tick < u.harvest.until {
+    if u.harvest.stays || !u.here() || !(tick + id.0).is_multiple_of(LOOK) || tick < u.born + LOOK || tick < u.harvest.until {
         return;
     }
     let (people, player) = (rules.kind(u.kind).people, u.player);
@@ -40,7 +40,10 @@ pub fn look(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId) {
     let from = u.harvest.near.filter(|n| n.dist(u.at) <= FROM).unwrap_or(u.at);
     let Some(home) = board.main(player, from).filter(|h| h.at.dist(from) <= FROM).map(|h| h.at) else { return };
     if u.harvest.load > 0 {
-        if let Some(u) = w.units.get_mut(id) {
+        // Only to a Yard it can get to on foot: a box with no way to its Yard stays where it is (mule.rs).
+        if sg_walk::reachable(w, u.at.tile(), home.tile(), rules.kind(u.kind).moves)
+            && let Some(u) = w.units.get_mut(id)
+        {
             u.orders.push(Order::Return);
         }
         return;
