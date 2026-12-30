@@ -141,6 +141,7 @@ name = "sg-harvest"
 version = "0.1.0"
 dependencies = [
  "sg-contract",
+ "sg-walk",
 ]
 
 [[package]]
