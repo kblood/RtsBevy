@@ -99,8 +99,9 @@ pub fn marching_orders(w: &World, rules: &Rules, b: &Unit, kind: KindId) -> Vec<
         Some(Target::Unit(id)) => {
             let Some(u) = w.units.get(id).filter(|u| u.here() && u.at != b.at) else { return Vec::new() };
             let other = rules.kind(u.kind);
+            // A foe is attacked as the fight lane does it: in sight, or to where it was last seen. Its place now is not ours to know.
             if w.enemies(b.player, u.player) {
-                return vec![go(u.at)];
+                return vec![Order::Attack(id)];
             }
             let load: u32 = u.cargo.iter().filter_map(|c| w.units.get(*c)).map(|c| u32::from(rules.kind(c.kind).bulk)).sum();
             if u.player == b.player && other.holds > 0 && !k.flies && load + u32::from(k.bulk) <= u32::from(other.holds) {

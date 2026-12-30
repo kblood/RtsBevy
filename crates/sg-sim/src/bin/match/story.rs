@@ -107,6 +107,7 @@ impl Story {
                 Event::TornDown { kind, player, .. } => self.say(t, format!("{} tears down {}", who(w, player), key(kind))),
                 Event::Refused { player, why } => *self.refused.entry(format!("{} {why:?}", who(w, player))).or_default() += 1,
                 Event::Out { player } => self.say(t, format!("{} IS OUT", who(w, player))),
+                Event::Over { team: DRAW } => self.say(t, "ALL OUT IN THE SAME TICK: A DRAW".to_owned()),
                 Event::Over { team } => self.say(t, format!("TEAM {team} HAS WON")),
                 _ => {}
             }

@@ -162,3 +162,73 @@ fn equal_money_and_groups_from_text() {
     let (ca, cb) = (n as i32 * crate::duel::worth(&rules, a), m as i32 * crate::duel::worth(&rules, b));
     assert!((ca - cb).abs() * 5 < ca.max(cb), "{n} for {ca} against {m} for {cb}");
 }
+
+#[test]
+fn who_is_out_gives_no_orders_at_all() {
+    let rules = sg_rules::rules();
+    let mut w = sg_maps::start(&setup([People::Vit, People::Rig], false), &rules);
+    run(&mut w, &rules, secs(20));
+    let me = PlayerId(0);
+    w.players[0].lost = true;
+    let worker = w.units.iter().find(|(_, u)| u.player == me && rules.kind(u.kind).worker).map(|r| r.0).expect("a worker");
+    w.units.get_mut(worker).unwrap().harvest.stays = false;
+    let fused = rules.kinds.iter().position(|k| k.people == People::Vit && k.size.is_none() && !k.fused_of.is_empty());
+    let fused = KindId(fused.expect("a fused kind") as u16);
+    let (focus, next) = (w.players[0].focus, w.players[0].focus_next);
+    let tick = w.tick + 1;
+    let said = [
+        Command { tick, by: me, units: vec![worker], what: What::Stop },
+        Command { tick, by: me, units: vec![], what: What::Focus(Focus::Ward) },
+        Command { tick, by: me, units: vec![], what: What::Fuse(fused) },
+    ];
+    w.queue.extend(said);
+    let events = step(&mut w, &rules);
+    assert!(!w.units.get(worker).unwrap().harvest.stays, "Stop is not heard");
+    assert_eq!((w.players[0].focus, w.players[0].focus_next), (focus, next), "Focus is not heard");
+    assert!(!events.iter().any(|e| matches!(e, Event::Refused { player, .. } if *player == me)), "nothing is said back");
+}
+
+#[test]
+fn an_order_names_at_most_400_units_none_twice_and_waits_a_minute_at_most() {
+    let rules = sg_rules::rules();
+    let mut w = sg_maps::start(&setup([People::Vit, People::Rig], false), &rules);
+    let kind = rules.named("mule");
+    let many: Vec<UnitId> =
+        (0..450).map(|i| w.put(&rules, NewUnit::of(kind, PlayerId(0), Pos { x: 100 * ONE + i * ONE, y: 100 * ONE }))).collect();
+    let named: Vec<UnitId> = many.iter().chain(many.iter()).copied().collect();
+    let now = w.tick + 1;
+    w.queue.push(Command { tick: now + 10, by: PlayerId(0), units: vec![], what: What::Stop });
+    w.queue.push(Command { tick: w.tick + secs(120), by: PlayerId(0), units: vec![], what: What::Stop });
+    w.now = vec![Command { tick: now, by: PlayerId(0), units: named, what: What::Stop }];
+    crate::intake(&mut w);
+    assert_eq!(w.now[0].units, many[..400], "the first 400 distinct, in the order given");
+    assert_eq!(w.queue.len(), 1, "an order for two minutes on is dropped; one for ten ticks on is kept");
+}
+
+#[test]
+fn a_side_given_to_the_computer_builds_and_is_given_back_with_an_empty_mind() {
+    let rules = sg_rules::rules();
+    let mut w = sg_maps::start(&setup([People::Rig, People::Brine], true), &rules);
+    let me = PlayerId(0);
+    let begun = |w: &World| w.minds.get(0).is_some_and(|m| m.begun);
+    // Nobody speaks for side 0: whatever it makes, it makes as the computer.
+    let made = |w: &mut World, until: u32| {
+        let mut n = 0;
+        while w.tick < until && w.over.is_none() {
+            n += step(w, &rules).iter().filter(|e| matches!(e, Event::Made { player, .. } if *player == me)).count();
+        }
+        n
+    };
+    assert_eq!(made(&mut w, secs(30)), 0, "a person's side makes nothing by itself");
+    assert!(!begun(&w));
+    w.queue.push(Command { tick: w.tick + 1, by: me, units: vec![], what: What::Computer { on: true } });
+    let until = w.tick + secs(240);
+    assert!(made(&mut w, until) > 0, "the computer builds and makes units at once");
+    assert!(w.player(me).computer.is_some() && begun(&w));
+    let back = sg_maps::load(&sg_maps::save(&w)).expect("a save with a computer side loads");
+    assert!(back.player(me).computer.is_some(), "the side is part of the save");
+    w.queue.push(Command { tick: w.tick + 1, by: me, units: vec![], what: What::Computer { on: false } });
+    step(&mut w, &rules);
+    assert!(w.player(me).computer.is_none());
+    assert!(!begun(&w), "the old mind is emptied: a return starts from nothing");
+}

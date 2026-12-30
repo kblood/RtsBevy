@@ -3,6 +3,9 @@
 use crate::*;
 use serde::{Deserialize, Serialize};
 
+/// The value of `World::over` (and of `Event::Over`) when all went out in the same tick: nobody won. No team has this number.
+pub const DRAW: u8 = u8::MAX;
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct World {
     pub seed: u64,
@@ -25,7 +28,7 @@ pub struct World {
     /// Those of this tick, in order. Each lane picks out the ones that are its own.
     pub now: Vec<Command>,
     pub asks: Asks,
-    /// The winning team.
+    /// The winning team; `DRAW` when all went out in the same tick. Saves from before it hold only teams.
     pub over: Option<u8>,
     /// Who stands where, by tile: made anew in `begin` and by `walk` after moving.
     #[serde(skip)]
@@ -144,9 +147,16 @@ impl World {
     pub fn gap(&self, rules: &Rules, a: &Unit, b: &Unit) -> i32 {
         gap(rules, a, b)
     }
-    /// Is this player's order this one's? For lanes that go through `now`: dead ids and strangers' units are left out.
+    /// Is this player's order this one's? For lanes that go through `now`: dead ids and strangers' units are left out, and a
+    /// unit named twice counts once (a teardown of the same house twice would pay twice).
     pub fn own(&self, c: &Command) -> Vec<UnitId> {
-        c.units.iter().copied().filter(|id| self.units.get(*id).is_some_and(|u| u.player == c.by && u.gone.is_none())).collect()
+        let mut seen = std::collections::BTreeSet::new();
+        c.units
+            .iter()
+            .copied()
+            .filter(|id| self.units.get(*id).is_some_and(|u| u.player == c.by && u.gone.is_none()))
+            .filter(|id| seen.insert(*id))
+            .collect()
     }
     /// Those whose middle is within `radius` (plus their own radius) of `at`; on the map only; in the order of ids.
     pub fn around(&self, at: Pos, radius: i32) -> Vec<UnitId> {

@@ -166,6 +166,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("won", "The shore is yours", "Kysten er din"),
     ("lost", "The sea takes it back", "Havet tager det tilbage"),
     ("watched", "It is over", "Det er slut"),
+    ("draw", "The sea takes all of you", "Havet tager jer alle"),
     ("won.whole", "Nobody is missing. Somebody baked a cake.", "Ingen mangler. Nogen har bagt en kage."),
     ("won.quick", "It was over before the tide had turned twice.", "Det var ovre, før tidevandet nåede at vende to gange."),
     (
@@ -198,6 +199,7 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("lost.few", "They were good, but they were few.", "De var gode, men de var få."),
     ("lost.note", "In an hour the waves will have wiped out every track.", "Om en time har bølgerne visket hvert spor ud."),
     ("watched.note", "You have seen it all. Would you have done it better?", "Du har set det hele. Kunne du have gjort det bedre?"),
+    ("draw.note", "Everybody went out in the same tide. Nobody won.", "Alle gik ud med samme tidevand. Ingen vandt."),
     ("tally.made", "Made", "Lavet"),
     ("tally.built", "Built", "Bygget"),
     ("tally.killed", "Defeated", "Fældet"),

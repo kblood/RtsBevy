@@ -84,6 +84,9 @@ pub enum What {
     /// A building of the Rigfolk works twice as fast and loses 1 % health a second; again to stop. [rig]
     Overtime,
     Surrender,
+    /// A side goes to the computer (`on`) or back to a person. Only the host sends it in a shared war; the mind of the side starts from
+    /// nothing. [mind]
+    Computer { on: bool },
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Command {

@@ -259,7 +259,7 @@ impl Ear<'_> {
             }
             Event::Out { player } if player != me => self.play(Cue::Gong, None, 0.45, 1.0, Rank::Signal),
             Event::Over { team } => {
-                // Whoever only looks on is glad for the winner.
+                // Whoever only looks on is glad for the winner. A draw (`DRAW`) is no team, so the players hear a loss.
                 let mine = self.world.players.get(usize::from(me.0)).is_none_or(|p| p.team == team || p.computer.is_some());
                 self.play(if mine { Cue::Won } else { Cue::Lost }, None, 0.6, 1.0, Rank::Signal);
             }

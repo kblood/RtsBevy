@@ -27,11 +27,11 @@ pub fn draw(s: &mut Paper, b: &Book) {
     let a = Area::new(a.x + 12, a.y + 11, a.w - 24, a.h - 22);
 
     // The heading, with the sign of whoever played.
-    let head = word(da, ["won", "lost", "watched"][r.end as usize]);
+    let head = word(da, ["won", "lost", "watched", "draw"][r.end as usize]);
     let ink = match r.end {
         End::Won => look::GOLD,
         End::Lost => look::BAD,
-        End::Watched => look::CREAM,
+        End::Watched | End::Draw => look::CREAM,
     };
     let me = r.rows.iter().find(|r| r.me).or(r.rows.iter().find(|r| r.won));
     let mut x = a.x;

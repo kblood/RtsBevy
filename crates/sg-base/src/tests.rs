@@ -285,3 +285,32 @@ fn waits_a_while_for_salt() {
     assert_eq!(whys(&run(&mut w, &rules, 200)), [Refusal::Salt; 2]);
     assert!(w.units.get(id).unwrap().orders.is_empty());
 }
+
+#[test]
+fn a_site_named_twice_in_one_teardown_pays_once() {
+    let (mut w, rules) = world(People::Rig);
+    all_needs(&mut w, &rules, "gluepump");
+    w.fields.add(Field { good: Good::Glow, at: HERE, left: 500, full: 500, used_by: None });
+    let mule = put(&mut w, &rules, ME, "mule", HERE);
+    let kind = rules.named("gluepump");
+    order(&mut w, mule, Order::Build(kind, HERE));
+    run(&mut w, &rules, 10);
+    let site = find(&w, &rules, "gluepump").expect("a site");
+    let before = w.players[0].salt;
+    say(&mut w, ME, vec![site, site], What::TearDown);
+    run(&mut w, &rules, 1);
+    assert_eq!(w.players[0].salt - before, rules.kind(kind).salt * 3 / 4, "once, not twice");
+}
+
+#[test]
+fn a_rally_point_on_a_foe_follows_it_and_does_not_show_where_it_is() {
+    let (mut w, rules) = world(People::Rig);
+    let yard = put(&mut w, &rules, ME, "yard", HERE);
+    let foe = put(&mut w, &rules, FOE, "rivet", Tile::new(30, 30));
+    w.units.get_mut(foe).unwrap().seen_by = 0;
+    say(&mut w, ME, vec![yard], What::Rally(Target::Unit(foe)));
+    run(&mut w, &rules, 1);
+    let b = w.units.get(yard).unwrap();
+    let orders = exit::marching_orders(&w, &rules, b, rules.named("rivet"));
+    assert_eq!(orders, vec![Order::Attack(foe)], "it goes on after the foe, by sight and by memory, not to its place now");
+}
