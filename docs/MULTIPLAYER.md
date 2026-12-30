@@ -310,6 +310,11 @@ is at the end of that section):
   the baseline included (p < 0.001); saltflats Rigfolk is 53 % at baseline and 62 % with the way-out fix (p 0.01 between them), so that fix is out.
   The idle look by birth tick had no measured effect and is out too. So nothing in the rules changed in this round. Hightable and saltflats Brine are not explained yet.
 
+### Hightable: the ties of the building place (30 December, `lane/mp-hightable`, review on `hightable-review`)
+The north-west corner wins Rigfolk on hightable about 60 % (base; 64 % on seeds 201 to 600, 59.7 % on seeds 1001 to 1800). The search for a free place (`sg-mind/src/land.rs`, `place`) sorted its ties by the lower tile, and reversing that order in a trial moved the corner from 61 % to 37 % (seeds 201 to 400): the tie order matters. A tie order seen from each own start looked like a clear gain on seeds 601 to 1000 (58.9 % to 49.5 %), but on seeds 1001 to 1800 it gives 59.7 % to 56.5 % (p 0.19) and changes every saltflats game. It did not hold, so it is out of the rules. The numbers, the switches and the open causes are in [BALANCE.md](BALANCE.md) "Hightable: the ties of the building place".
+
+What is still open: the first difference of the mirror is at tick 256 (the report's `turn grow` run on base: all 100 seeds; seed 1 traced again in the review), a worker's `Harvest` order that comes one tick later for the twin, from the idle look `(tick + id)` of `sg-harvest/src/idle.rs`; it is a phase per unit and is not mended. `turn` and `corner` gained the trial switches `swap` and `together`; `layout` prints where each side builds.
+
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,
 get goods or build what it may not: the host sets `by`, and the rules on every machine check the rest. No ranking and no prizes; friends play friends. Names are cut to 20
