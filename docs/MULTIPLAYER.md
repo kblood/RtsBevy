@@ -229,7 +229,7 @@ The first pass counted seeds 1 to 9. This pass counts seeds 10 to 15, which the 
   - neighbours rig,brine seed 15: rivet 604 on a blocked tile (`wall`, 98 times), `Man` order to wreck 83. The base has it too.
   - visiting brine,vit seed 15: gleaner 118 (`Harvest`, `go` to a field).
 
-*The Mule case, on the real walker:* a Mule with `Return` 12 tiles from its Yard, with deep water between, stood with `go` Near the Yard for 400 s and `walk.stuck` at 0 (a probe in `sg-sim`, not kept). Its walk counter never grew, so the give-up of `9caab61` never came. `391f4c2` asks the way when the goal is new. Its test is the only proof there is; no war shows it.
+*The Mule case, on the real walker:* a Mule with `Return` 12 tiles from its Yard, with deep water between, stood with `go` Near the Yard for 400 s and `walk.stuck` at 0 (a probe in `sg-sim`, not kept). Its walk counter never grew, so the give-up of `9caab61` never came. `391f4c2` asks the way when the goal is new. Its test is the only proof there is; no war shows it. On twinbay rig,rig seed 2 the game changes with it (hash `c8ec141d3bf68ecd` on `c49aaee`, `9ea692334f546405` on the head); neither prints `BROKEN`.
 
 *The check:* `Return` was not among the orders `stands` watches, so a Mule walking home that stood still was never reported. `5a9f3fd` watches it. Its test fails without the change.
 
