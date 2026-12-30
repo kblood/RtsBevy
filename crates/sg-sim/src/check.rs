@@ -194,12 +194,15 @@ fn lasting(w: &World, rules: &Rules, id: UnitId, u: &Unit, now: &mut BTreeSet<(&
     say("dead", u.hp <= 0);
     say("wall", on_foot && u.here() && !matches!(u.go, Go::Flung(..)) && !w.map.open_to(u.at.tile(), k.moves));
     say("dead cargo", u.cargo.iter().any(|c| dead(*c)));
-    say("dead target", u.brine.moult.is_none() && u.busy_until <= w.tick && u.fight.target.is_some_and(dead));
+    // Busy or moulting, a unit keeps its orders until it is out of it (`fight` leaves them alone meanwhile): rest, not a fault.
+    let at_rest = u.brine.moult.is_some() || u.busy_until > w.tick;
+    say("dead target", !at_rest && u.fight.target.is_some_and(dead));
     say("dead fusing", u.vit.fusing.as_ref().is_some_and(|f| f.1.iter().any(|p| dead(*p))));
     say(
         "dead order",
         // Who sits inside something carries out its orders when it is out again.
-        u.inside.is_none()
+        !at_rest
+            && u.inside.is_none()
             && matches!(u.order(), Some(Order::Attack(t) | Order::Follow(t) | Order::Board(t) | Order::Mend(t) | Order::Help(t)) if dead(*t)),
     );
     say("dead swallowed", u.brine.swallowed.is_some_and(|s| dead(s.0)));

@@ -1,4 +1,4 @@
-use crate::{player::Person, print_of, step};
+use crate::{check::Watch, player::Person, print_of, step};
 use sg_contract::*;
 
 fn setup(peoples: [People; 2], person: bool) -> Setup {
@@ -231,4 +231,23 @@ fn a_side_given_to_the_computer_builds_and_is_given_back_with_an_empty_mind() {
     step(&mut w, &rules);
     assert!(w.player(me).computer.is_none());
     assert!(!begun(&w), "the old mind is emptied: a return starts from nothing");
+}
+
+/// A snapper that moults while its foe dies keeps the order until the moult is over, as `fight` leaves busy units alone: not a fault.
+#[test]
+fn a_moulting_snapper_keeps_an_order_for_a_dead_foe_without_a_fault() {
+    let rules = sg_rules::rules();
+    let (mut w, ids) = yard(&rules, &[("snapper", 0, 10, 10)]);
+    let until = secs(60);
+    if let Some(u) = w.units.get_mut(ids[0]) {
+        u.orders = vec![Order::Attack(UnitId(9999))];
+        u.brine.moult = Some(until);
+        u.busy_until = until;
+    }
+    let mut watch = Watch::default();
+    for tick in (10..secs(50)).step_by(10) {
+        w.tick = tick;
+        let said = watch.look(&w, &rules);
+        assert!(said.iter().all(|s| !s.starts_with("dead order")), "at tick {tick}: {said:?}");
+    }
 }
