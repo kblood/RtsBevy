@@ -218,12 +218,25 @@ had the same offset, so they thought at the same ticks for ever. The turn now go
   thinking (fixed); with the thinking shared, the next is a tie in the way out, a tile and its mirror are the same distance from the middle, so the aim makes that tie by construction. A fixed scan order cannot break it; a
   tie-break that looks from the owner's own side might, and is not tried. Without shared thinking the trace differs at tick 3, because the two players think at
   different ticks by design: the trace shows only the first difference and is no proof of symmetry on its own.
-- `mirror` checks that the start of every map is a half turn of itself: all tiles, fields and units agree. Today it reports one line per map: the anchor of
-  one start is one tile off the exact turn, because the middle of a 4-tile building lies on a tile edge (the middles agree). It should compare middles; not done.
+- `mirror` checks that the start of every map is a half turn of itself: all tiles, fields and units agree. *Done 2026-12-30:* a start is the middle of its
+  building in tiles, so the turn of a start is `wide - x`, `high - y` (it was compared as an anchor, one tile off). All nine maps give 0 differences, and
+  `every_map_for_two_or_four_is_a_half_turn_of_itself` in `sg-sim` checks it in the build (`chairs`, three seats, is not a half turn and is left out).
 - The **uneven pairs** above (Brine against Vitrine on saltflats and twinbay, Rigfolk against Vitrine on visiting) are the big ones to look at next. On
   hightable the pairs are a corner question: the north-west corner won 52 to 60 of 80 games in each pair, and a count in both seat orders shows that the
   Brine's edge there is the corner (see [BALANCE.md](BALANCE.md)). Not explained yet.
 - Between the peoples: the figures of 80 wars for each pair and map are in [BALANCE.md](BALANCE.md). Computers are not people, so they show the big things only.
+
+*Measured* 2026-12-30 (lane `mp-corner2`, details and the tie table in [BALANCE.md](BALANCE.md) "Corners: the steady lead"):
+- `turn` can now let both computers think in the same ticks (a switch for the trial only), and `turn grow` measures how far the north-west
+  player is ahead of its turned twin every 30 s over 100 seeds. The first difference in all 100 seeds was the way out of a building: the
+  ties of the way out went to the lower tile, and a tile and its twin tie by construction. Mended (`exit.rs`): ties go to the side of the aim line,
+  which a half turn keeps. The first difference is then a walker's side step, which takes its side from the unit id (`sg-walk`, not mended here).
+- **The steady lead:** income (salt and glow gathered) is the first quantity that stays ahead for the north-west player on saltflats with Rigfolk,
+  from about 6 to 7 minutes (t 9.8 at 7 min with the mends; t 8.3 at 5.5 min before them), then army and buildings. It is still there after the
+  north-west start is given to player 1, so the player number is not the cause. Unit ids were not renumbered, so the ids are still open.
+- Counts for 200 wars a line are in BALANCE.md. With the mends (way out and the look of idle workers by birth tick) saltflats Rigfolk is 107 : 93 (was
+  115 : 85), Brine on saltflats 87 : 113 (was 71 : 127), dice Rigfolk 104 : 96 with the west at 102 (was 118); hightable Rigfolk went the other way,
+  130 : 70 (was 114 : 84). The second corner still wins Brine on saltflats in the first mend alone. Not explained yet.
 
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,
