@@ -187,14 +187,19 @@ middle of the map; units leave towards the middle; the thinking turns between th
 (60 wars) to 90 : 103 (200 wars); Rigfolk on visiting and elbow are now even; the Brine on twinbay is even (97 : 103). Still open, and not
 explained yet: the first corner wins about 58 % of Rigfolk wars on saltflats and hightable; the second corner wins 64 % of the Brine on saltflats;
 the west side wins on `dice` (118 of 200). A seeded tie-break in the search for the way out was tried and dropped: it made saltflats and hightable
-worse (122 : 78, 118 : 81).
+worse (122 : 78, 118 : 81). A second look on 30 December found one more fault in the turn: with three or four seats, seats 0 and 2 (and 1 and 3)
+had the same offset, so they thought at the same ticks for ever. The turn now goes round all the seats; with two seats the numbers stay the same.
 
 - The rule of the faults is clear now: the **mirror test** (`trial/net/src/bin/turn.rs`) plays the north-west player against the south-east one turned
   half round, tick by tick, and names the first difference. Its first differences: the building's face (fixed), the way out (fixed), the turn of
-  thinking (fixed); with the thinking shared, the next is a tie in the way out, which a symmetric rule cannot break (two tiles mirrored across the middle).
-- `mirror` checks that the start of every map is a half turn of itself: all tiles, fields and units agree.
-- The **two uneven pairs** above (Vitrine against Brine on saltflats, the Brine against the Rigfolk on hightable) are the big ones to look at next;
-  they are between peoples and not between corners.
+  thinking (fixed); with the thinking shared, the next is a tie in the way out, a tile and its mirror are the same distance from the middle, so the aim makes that tie by construction. A fixed scan order cannot break it; a
+  tie-break that looks from the owner's own side might, and is not tried. Without shared thinking the trace differs at tick 3, because the two players think at
+  different ticks by design: the trace shows only the first difference and is no proof of symmetry on its own.
+- `mirror` checks that the start of every map is a half turn of itself: all tiles, fields and units agree. Today it reports one line per map: the anchor of
+  one start is one tile off the exact turn, because the middle of a 4-tile building lies on a tile edge (the middles agree). It should compare middles; not done.
+- The **uneven pairs** above (Brine against Vitrine on saltflats and twinbay, Rigfolk against Vitrine on visiting) are the big ones to look at next. On
+  hightable the pairs are a corner question: the north-west corner won 52 to 60 of 80 games in each pair, and a count in both seat orders shows that the
+  Brine's edge there is the corner (see [BALANCE.md](BALANCE.md)). Not explained yet.
 - Between the peoples: the figures of 80 wars for each pair and map are in [BALANCE.md](BALANCE.md). Computers are not people, so they show the big things only.
 
 ## What a cheat can do

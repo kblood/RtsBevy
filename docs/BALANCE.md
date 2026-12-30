@@ -317,7 +317,9 @@ towards the middle, two computers think in turn). `trial/net/src/bin/turn.rs` na
 | dice (coast by seed; the west side won) | 100 : 100 (west 118 : 82) | 95 : 104 (west 87 : 112) |
 
 Before the fixes, 60 wars: Rigfolk on twinbay 39 : 19. Still open: the first corner wins about 58 % of Rigfolk wars on saltflats and hightable
-(115 : 85 and 114 : 84, about 2 standard deviations each); the second corner wins 64 % of Brine wars on saltflats; the west side wins on dice (118 of 200). Not explained yet.
+(115 : 85 and 114 : 84, about 2 standard deviations each); the second corner wins 64 % of Brine wars on saltflats (71 : 127, about 4 standard deviations); the west side wins on dice (118 of 200, about 2.5 standard
+deviations). Not explained yet. A second look on 30 December re-ran two seats of the fixed-corner maps and got the same numbers as before (saltflats
+25 : 15 of 40 for the Rigfolk in the north-west; hightable 25 : 15 of 40 for the same).
 
 **Pairs, both corners, 80 wars each** (first people : second people; north-west : south-east corner):
 
@@ -342,9 +344,15 @@ Before the fixes, 60 wars: Rigfolk on twinbay 39 : 19. Still open: the first cor
 Dice with four seats (two of each people, 40 games per order): Rigfolk 25 : Brine 52, Rigfolk 41 : Vitrine 29, Brine 45 : Vitrine 26. Nobody won in 3, 10
 and 9 of the 80 games.
 
-Uneven pairs (20 or more wins apart in 80, far beyond chance): Brine against Vitrine on saltflats (55 : 24 for the Brine) and on twinbay (52 : 24 for
-the Vitrine); Rigfolk against Vitrine on visiting (53 : 27 for the Vitrine) and twinbay (48 : 29 for the Vitrine); Brine against Rigfolk on hightable (48 : 32 for the
-Brine). Computers are not people: these show only the big things, and the peoples are not tuned here.
+Uneven pairs (20 or more wins apart in 80, about 3 standard deviations or more): Brine against Vitrine on saltflats (55 : 24 for the Brine) and on twinbay
+(52 : 24 for the Vitrine); Rigfolk against Vitrine on visiting (53 : 27 for the Vitrine). Rigfolk against Vitrine on twinbay (48 : 29 for the Vitrine) and the
+three hightable pairs are about 2 standard deviations apart at most, so they are not counted as uneven. Computers are not people: these show only the big
+things, and the peoples are not tuned here.
+
+Hightable is a corner map in pairs, not a people map. The north-west corner won 58 of 80 Rigfolk against Brine games, 60 of 78 Rigfolk against Vitrine and
+52 of 79 Brine against Vitrine. Counted again with `match --level hightable --seed 1 --minutes 30 --skills even,even --games 40 --brief` in both seat orders
+(`--peoples rig,brine`, then `brine,rig`): Rigfolk won 25 of 40 in the north-west and 7 of 40 in the south-east, and the Brine won 33 of 40 in the north-west
+and 15 of 40 in the south-east. So the Brine's edge on hightable is the corner. Not explained yet.
 
 A BROKEN line (a unit stands still with an order for 40 s) came in some games, in every pair. The untouched code of 71ce31c gives the same kind of line
 for `saltflats seed 17` (Brine against Rigfolk), so it is not new.
