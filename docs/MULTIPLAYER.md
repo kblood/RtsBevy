@@ -262,6 +262,11 @@ Sorted by the summary:
 
 *What this round does not reach:* on the seven chairs lines of the list, the scout mend removes five (brine,vit 3; vit,vit 2, 3, 10, 11). Chairs brine,vit 2 prints a new line for a Siphon that cannot leave its planting spot (the first pass met the same kind on brine,brine 6), and chairs vit,vit 15 still prints. The other thirteen lines of the list were not run again with the mend. The lane's goal of four of five BROKEN lines gone is not reached: the walk flip, the crowd and the building kinds are traced or named, but not mended.
 
+*Walk flip and standing gleaners (30 December, `lane/walk-stands`), not mended:*
+- The flip (dice vit,vit 2, gleaner 447) reproduces tick by tick with `stuck`. Its goal is tile 116,22, where Idle gleaner 57 stands with order `Stay`, so the goal is taken by a unit that does not move. The walker alternates between the corner tile (116,23) and the tile of the goal; `best` is reset to the maximum on each out-of-sight leg (`plan.rs` `look`) and `walk.stuck` never exceeds 4 in 24000 ticks.
+- A candidate kept `best` over the legs (no reset when the sight is lost). It changes that game (ticks on the same spot with a goal 3798 to 80, the war ends at tick 23628), but it has no rule test that fails without it, and no grid. It is taken out again, not in the rules.
+- The standing gleaners of the other lines (visiting brine,vit 15 and the rest) were not traced in this round.
+
 ## Walking: what the docs say now
 - A scout out for ten seconds that has stopped (no way on for two seconds) gives its errand up (`sg-mind` `raid.rs`). Other units still keep a goal until the walk counter gives up for them, and the walk counter restarts with each new goal (`sg-walk` `steer.rs` `settle`, `plan.rs` `look`). In the traced case (dice vit,vit 2, gleaner 447) a unit that flips between two plans kept its counter near zero, which is why the flip was not reported as stuck.
 - Busy units (working, fighting) move hardly; idle ones step aside (`sg-walk` `body.rs` moods). A unit that stands in a crowd of busy units waits for them.
