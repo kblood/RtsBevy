@@ -195,6 +195,27 @@ They do no harm to somebody who plays alone; with others they matter. Step 0 men
    (0.13 to 0.49 ms, 99th percentile 0.8 to 5 ms). But the peaks of 15 to 90 ms come in every part, `begin` included (0.001 ms on average), so no part
    makes them. Written down as a limit: they come from the machine, not from one part of the tick.
 
+### Stuck units in computer wars (30 December, `lane/mp-stuck`)
+The check `stands` (a unit that is told to go, has not moved for 40 s, and is not busy) and `dead order` (a unit keeps an order for a dead foe) print `BROKEN` lines in `match`. The grid: 10 maps, 6 pairs of peoples (rig, brine, vit, each with itself and the other two), seeds 1 to 9, 20 minutes, `--skills even`, `--threads 4`, on `7c0fda5`. That is 540 wars. 15 games printed a `BROKEN` line (13 `stands`, 2 `dead order`). Each line names the map, peoples, seed, kind, unit, tick, order, `go`, and a 7 by 7 picture round the unit (added in `8a3933e`; `#` blocked, letters buildings, digits units, `.` open).
+
+Mended, one commit each:
+- `a953f93` **dead order of a moulting or busy snapper** (neighbours brine,brine seed 7; twinbay brine,brine seed 9). The check was wrong: a snapper in its moult, or busy, keeps its order on purpose. Test `a_moulting_snapper_keeps_an_order_for_a_dead_foe_without_a_fault` fails without the fix.
+- `9caab61` **a Mule with no way on foot to its Yard** (twinbay rig,rig seed 2: a Yard rebuilt across deep water, the Mule with a box walks on for ever). Once it has given up on the way (`walk.stuck` past 4 s) and no Yard is reachable, the box stays with the Mule and the Mule stands; an idle loaded worker pushes `Return` only to a reachable Yard. Test `a_mule_cut_off_from_its_yard_puts_nothing_down_and_stands_instead_of_trying_forever` fails without the fix.
+
+Rerun of the 15 games with the fixes (same map, peoples, seed, 20 minutes): neighbours brine seed 7, twinbay brine seed 9 and twinbay rig seed 2 print no `BROKEN`. The other 12 still do (all `stands`):
+- chairs brine,brine 6: Siphon 607 (`57,117`) cannot leave its planting spot.
+- chairs brine,vit 2 and 3, chairs vit,vit 2 and 3: Gleaners 33, 44, 14, 34 (Idle, `Move` by the scout) wedged between busy Gleaners that do not give way. Traced for chairs brine,vit 2: the scout's `Move` target changes about every 40 ticks and its `walk.stuck` counter cycles 19, 39, 59. This is a cause seen in the trace; the other four are a guess of the same kind.
+- dice rig,rig 7: Mule 715 (Walk). Not traced.
+- dice vit,vit 2: Gleaner 447 oscillates between two tiles, its way alternating between the corner and the direct target (`sg-walk` `plan.rs`, a line-of-sight flip-flop). Seen in the trace, not mended: the planner is shared with the other lanes.
+- dice vit,vit 6: Gleaner 1627 (Harvest, `go` near a crystal). Not traced.
+- hightable vit,vit 9: Gleaner 155 (AttackMove). Not traced.
+- saltflats vit,rig 5: Gleaner 372. Not traced. saltflats vit,vit 3: Flint 331. Not traced.
+- visiting rig,rig 1: Skipjack 95 (AttackMove) with buildings on both sides. Not traced.
+
+Not done: the full 540-war grid was not run again after the fixes; only the 15 games above. The 12 open lines are not explained beyond the notes above.
+
+Speed (`match --times`, rig,brine, seed 1, 20 minutes, `--brief`). The base is `7c0fda5` built from `git archive`. The changes do not alter the games where they are not hit (the game hash is the same on visiting and fourtides). The timings were noisy on this busy PC: the same build gave 0.42, 0.75 and 0.74 ms a tick on visiting, and 1.03, 1.75 and 2.21 ms on fourtides. Single runs, base to new in ms a tick: twinbay 0.915 to 0.943, saltflats 0.416 to 0.377, fourtides 1.027 to 1.282, visiting 0.423 to 1.002, elbow 0.917 to 0.947. Interleaved repeats on visiting (0.753 to 0.887, 0.741 to 0.760) and fourtides (1.749 to 1.999, 2.210 to 1.980) show no steady slowdown, but this does not prove the 5 % limit: the machine was too busy for that. A quiet-machine rerun is still open.
+
 ## Fair between corners and peoples
 *Measured* 2026-12-29: two equal computers of the same people, wars won by player 1 and player 2.
 
