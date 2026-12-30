@@ -178,3 +178,23 @@ fn finds_a_second_home() {
     let mains = w.units.iter().filter(|(_, u)| u.player == PlayerId(0) && rules.kind(u.kind).main).count();
     assert!(mains >= 2, "still {mains} base, salt {}", w.player(PlayerId(0)).salt);
 }
+
+#[test]
+fn players_take_turns_at_the_early_beat() {
+    // In every cycle, each player of two, three or four has a place of its own: no two think from the same offset.
+    for skill in [Skill::Calm, Skill::Even, Skill::Sharp] {
+        for cycle in 0..8 {
+            let tick = cycle * beat(skill);
+            for players in [2u8, 3, 4] {
+                let mut offsets: Vec<u32> = (0..players).map(|me| offset(PlayerId(me), tick, skill, u32::from(players))).collect();
+                offsets.sort_unstable();
+                offsets.dedup();
+                assert_eq!(offsets.len(), usize::from(players), "cycle {cycle} with {players} players");
+            }
+        }
+    }
+    // Two players swap their places in every other cycle, as before the change.
+    let (a, b) = (offset(PlayerId(0), 0, Skill::Even, 2), offset(PlayerId(1), 0, Skill::Even, 2));
+    assert_eq!((a, b), (0, 3));
+    assert_eq!((offset(PlayerId(0), beat(Skill::Even), Skill::Even, 2), offset(PlayerId(1), beat(Skill::Even), Skill::Even, 2)), (3, 0));
+}

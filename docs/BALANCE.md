@@ -298,3 +298,61 @@ Weak in `--net` in both builds: Kettle on the ground, Hoist, Angler, Inkweaver, 
 ### 17:59, after Reef income was cut by a sixth and the Gleaner's by a tenth
 `match --level twinbay --games 10 --seed 1 --minutes 25 --skills even,even`: Rigfolk:Brine 5:5 (12:24 on average), Brine:Vitrine 5:5 (12:51),
 Rigfolk:Vitrine 1:7 and two without a winner (14:09). No game with a fault. Open: the Rigfolk against the Vitrine; one side only, one map.
+
+## Corners and pairs (30 December)
+Counted by `trial/net` (`corner`: two equal peoples in both corners, 200 wars each) and by `match` (two different peoples, 40 wars a map and
+order, so 80 for each pair and map, both corners). Seat 0 is the north-west corner on the maps with fixed corners. `dice` draws its coast by seed,
+and `match` gives it four seats, so it is counted with four people, not as one against one. Shares count wins; a war with nobody winning is left out.
+
+**Equal peoples, first corner against second.** Measured after the three fixes of this day (the main building faces the middle, new units leave
+towards the middle, two computers think in turn). `trial/net/src/bin/turn.rs` names the first difference of a mirrored war.
+
+| Map | Rigfolk | Brine |
+|---|---|---|
+| twinbay | 90 : 103 | 97 : 103 |
+| saltflats | 115 : 85 | 71 : 127 |
+| visiting | 94 : 106 | not counted |
+| elbow | 95 : 105 | not counted |
+| hightable | 114 : 84 | not counted |
+| dice (coast by seed; the west side won) | 100 : 100 (west 118 : 82) | 95 : 104 (west 87 : 112) |
+
+Before the fixes, 60 wars: Rigfolk on twinbay 39 : 19. Still open: the first corner wins about 58 % of Rigfolk wars on saltflats and hightable
+(115 : 85 and 114 : 84, about 2 standard deviations each); the second corner wins 64 % of Brine wars on saltflats (71 : 127, about 4 standard deviations); the west side wins on dice (118 of 200, about 2.5 standard
+deviations). Not explained yet. A second look on 30 December re-ran two seats of the fixed-corner maps and got the same numbers as before (saltflats
+25 : 15 of 40 for the Rigfolk in the north-west; hightable 25 : 15 of 40 for the same).
+
+**Pairs, both corners, 80 wars each** (first people : second people; north-west : south-east corner):
+
+| Map | Pair (80 wars: both corners) | first people : second | north-west corner : south-east corner | nobody | games with a BROKEN line |
+|---|---|---|---|---|---|
+| twinbay | Rigfolk against Brine | 37 : 42 | 26 : 53 | 1 | 0 |
+| twinbay | Rigfolk against Vitrine | 29 : 48 | 48 : 29 | 3 | 3 |
+| twinbay | Brine against Vitrine | 24 : 52 | 44 : 32 | 4 | 2 |
+| saltflats | Rigfolk against Brine | 44 : 36 | 36 : 44 | 0 | 1 |
+| saltflats | Rigfolk against Vitrine | 46 : 32 | 35 : 43 | 2 | 1 |
+| saltflats | Brine against Vitrine | 55 : 24 | 35 : 44 | 1 | 6 |
+| visiting | Rigfolk against Brine | 33 : 47 | 37 : 43 | 0 | 1 |
+| visiting | Rigfolk against Vitrine | 27 : 53 | 45 : 35 | 0 | 0 |
+| visiting | Brine against Vitrine | 37 : 41 | 47 : 31 | 2 | 1 |
+| elbow | Rigfolk against Brine | 43 : 36 | 42 : 37 | 1 | 0 |
+| elbow | Rigfolk against Vitrine | 37 : 39 | 27 : 49 | 4 | 3 |
+| elbow | Brine against Vitrine | 28 : 49 | 32 : 45 | 3 | 3 |
+| hightable | Rigfolk against Brine | 32 : 48 | 58 : 22 | 0 | 0 |
+| hightable | Rigfolk against Vitrine | 48 : 30 | 60 : 18 | 2 | 1 |
+| hightable | Brine against Vitrine | 31 : 48 | 52 : 27 | 1 | 1 |
+
+Dice with four seats (two of each people, 40 games per order): Rigfolk 25 : Brine 52, Rigfolk 41 : Vitrine 29, Brine 45 : Vitrine 26. Nobody won in 3, 10
+and 9 of the 80 games.
+
+Uneven pairs (20 or more wins apart in 80, about 3 standard deviations or more): Brine against Vitrine on saltflats (55 : 24 for the Brine) and on twinbay
+(52 : 24 for the Vitrine); Rigfolk against Vitrine on visiting (53 : 27 for the Vitrine). Rigfolk against Vitrine on twinbay (48 : 29 for the Vitrine) and the
+three hightable pairs are about 2 standard deviations apart at most, so they are not counted as uneven. Computers are not people: these show only the big
+things, and the peoples are not tuned here.
+
+Hightable is a corner map in pairs, not a people map. The north-west corner won 58 of 80 Rigfolk against Brine games, 60 of 78 Rigfolk against Vitrine and
+52 of 79 Brine against Vitrine. Counted again with `match --level hightable --seed 1 --minutes 30 --skills even,even --games 40 --brief` in both seat orders
+(`--peoples rig,brine`, then `brine,rig`): Rigfolk won 25 of 40 in the north-west and 7 of 40 in the south-east, and the Brine won 33 of 40 in the north-west
+and 15 of 40 in the south-east. So the Brine's edge on hightable is the corner. Not explained yet.
+
+A BROKEN line (a unit stands still with an order for 40 s) came in some games, in every pair. The untouched code of 71ce31c gives the same kind of line
+for `saltflats seed 17` (Brine against Rigfolk), so it is not new.

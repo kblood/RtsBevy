@@ -33,18 +33,27 @@ fn beat(skill: Skill) -> u32 {
 /// The skill of a side that is given to the computer when it had none.
 const HANDED_OVER: Skill = Skill::Even;
 
+/// Ticks after the start of a beat at which the thoughts of `me` begin. The players take turns: in every cycle each has a place
+/// of its own among `players`, and the places move on by one each cycle, so nobody has the early place for ever and no two
+/// players share one in the same cycle.
+fn offset(me: PlayerId, tick: u32, skill: Skill, players: u32) -> u32 {
+    let place = (u32::from(me.0) + tick / beat(skill)) % players.max(1);
+    3 * place
+}
+
 pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
     if w.minds.len() < w.players.len() {
         w.minds.resize_with(w.players.len(), Mind::default);
     }
     hand_over(w);
+    let players = u32::try_from(w.players.len()).unwrap_or(1);
     for me in w.player_ids() {
         let Some(skill) = w.player(me).computer else { continue };
         if w.player(me).lost {
             continue;
         }
-        // A thought has four parts, each in a tick of its own; two players seldom think in the same one.
-        let part = (w.tick + 3 * u32::from(me.0)) % beat(skill);
+        // A thought has four parts, each in a tick of its own.
+        let part = (w.tick + offset(me, w.tick, skill, players)) % beat(skill);
         if !matches!(part, 0 | 2 | 5 | 7) {
             continue;
         }

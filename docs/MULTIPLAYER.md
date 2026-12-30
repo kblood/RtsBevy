@@ -1,6 +1,6 @@
 # Multiplayer: the plan
 
-Status 2026-12-29: **a plan; nothing of the net is built.** Step 0 is partly done on `lane/mp-faults`: the six faults are mended and 405 wars give equal checksums (see [Step 0](#step-0-on-lanemp-faults-2026-12-29)). The owner said yes to building it on the same day (see the end). Numbers marked *measured* come from trials on that day (`trial/net`), the others are estimates
+Status 2026-12-29: **a plan; nothing of the net is built.** On main since 2026-12-30, the part of step 0 and 1 that needs no net: the six faults are mended (see [Step 0](#step-0-on-lanemp-faults-2026-12-29)), and three causes of the uneven corners (see [Fair between corners](#fair-between-corners-and-peoples)). The net waits for DungeonBevy's first game between two machines. The owner said yes to building it on the same day (see the end). Numbers marked *measured* come from trials on that day (`trial/net`), the others are estimates
 and say so. Written after reading the shared games of our neighbours DungeonBevy, OpenCityBevy and Mare Nox.
 
 ## In short
@@ -190,10 +190,13 @@ They do no harm to somebody who plays alone; with others they matter. Step 0 men
 5. **Nothing limits an order**: thousands of units in a list, orders for a far tick that lie in the queue for ever. The tick is the host's, `ug-net` takes 200 orders of a person
    in a turn, and the game gets a word in it (*new*, in the trait): at most 400 units, none twice. *Mended, `843b570`, in the simulation's intake; the trait's word comes with step 0's engine.*
 6. **Single slow ticks** of 35 to 52 ms on this busy PC with hardly any orders. Two of them in a row are a visible jerk for everybody. To be found with
-   `match --times`, and mended or written down with a limit in the build. *Open: not mended on the lane.*
+   `match --times`, and mended or written down with a limit in the build.
+   *Found 2026-12-30:* `match --times` over five maps (two games each, 20 min): the mean tick is 0.3 to 1.0 ms, and `walk` is the largest part
+   (0.13 to 0.49 ms, 99th percentile 0.8 to 5 ms). But the peaks of 15 to 90 ms come in every part, `begin` included (0.001 ms on average), so no part
+   makes them. Written down as a limit: they come from the machine, not from one part of the tick.
 
 ## Fair between corners and peoples
-*Measured*: two equal computers of the same people, wars won by player 1 and player 2.
+*Measured* 2026-12-29: two equal computers of the same people, wars won by player 1 and player 2.
 
 | | Five maps with fixed corners, 60 wars | `dice`, where a lot draws the corner |
 |---|---|---|
@@ -201,12 +204,26 @@ They do no harm to somebody who plays alone; with others they matter. Step 0 men
 | Brine | 24 : 36 (saltflats alone 1 : 11) | 38 : 22 |
 | Vitrine | 27 : 24, 9 open | 16 : 15, 9 open |
 
-- For the Rigfolk the first **corner** of the painted maps is clearly better, and not the number of the player: with the corner drawn by lot the advantage is gone. The maps are exact half turns of
-  each other, so the reason must lie in the rules or in the computer (something that looks north-west first); to be found in step 0.
-- Brine on saltflats and Brine on `dice` are uneven, too, but could still be chance among so many tables. They are counted again with 200 wars each.
-- Until then the lot makes it fair over many wars, though not in a single one.
-- **Between the peoples** the last count is of 22 December: Rigfolk against Vitrine 1 : 7, on one map, marked open in [BALANCE.md](BALANCE.md). Before people play against each other that is
-  counted anew on all maps for two, in both corners. Computers are not people, so it only shows the big things.
+*Measured* 2026-12-30 (lane `mp-corner`, [BALANCE.md](BALANCE.md) "Corners and pairs"): the main building and the new units looked south
+for every player, and the computers thought one after the other, the first player always first. Mended, one commit each: the building faces the
+middle of the map; units leave towards the middle; the thinking turns between the two players. The first corner of twinbay went from 39 : 19
+(60 wars) to 90 : 103 (200 wars); Rigfolk on visiting and elbow are now even; the Brine on twinbay is even (97 : 103). Still open, and not
+explained yet: the first corner wins about 58 % of Rigfolk wars on saltflats and hightable; the second corner wins 64 % of the Brine on saltflats;
+the west side wins on `dice` (118 of 200). A seeded tie-break in the search for the way out was tried and dropped: it made saltflats and hightable
+worse (122 : 78, 118 : 81). A second look on 30 December found one more fault in the turn: with three or four seats, seats 0 and 2 (and 1 and 3)
+had the same offset, so they thought at the same ticks for ever. The turn now goes round all the seats; with two seats the numbers stay the same.
+
+- The rule of the faults is clear now: the **mirror test** (`trial/net/src/bin/turn.rs`) plays the north-west player against the south-east one turned
+  half round, tick by tick, and names the first difference. Its first differences: the building's face (fixed), the way out (fixed), the turn of
+  thinking (fixed); with the thinking shared, the next is a tie in the way out, a tile and its mirror are the same distance from the middle, so the aim makes that tie by construction. A fixed scan order cannot break it; a
+  tie-break that looks from the owner's own side might, and is not tried. Without shared thinking the trace differs at tick 3, because the two players think at
+  different ticks by design: the trace shows only the first difference and is no proof of symmetry on its own.
+- `mirror` checks that the start of every map is a half turn of itself: all tiles, fields and units agree. Today it reports one line per map: the anchor of
+  one start is one tile off the exact turn, because the middle of a 4-tile building lies on a tile edge (the middles agree). It should compare middles; not done.
+- The **uneven pairs** above (Brine against Vitrine on saltflats and twinbay, Rigfolk against Vitrine on visiting) are the big ones to look at next. On
+  hightable the pairs are a corner question: the north-west corner won 52 to 60 of 80 games in each pair, and a count in both seat orders shows that the
+  Brine's edge there is the corner (see [BALANCE.md](BALANCE.md)). Not explained yet.
+- Between the peoples: the figures of 80 wars for each pair and map are in [BALANCE.md](BALANCE.md). Computers are not people, so they show the big things only.
 
 ## What a cheat can do
 Every machine has the whole war in memory, so a changed program can see through the fog. That cannot be helped this way, and we say so. It can not order other people's units,
