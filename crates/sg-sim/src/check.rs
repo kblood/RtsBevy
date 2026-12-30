@@ -83,9 +83,10 @@ impl Watch {
         self.spots.retain(|id, _| w.units.get(*id).is_some());
         for (id, u) in w.units.iter() {
             let row = self.spots.entry(id).or_insert((u.at, w.tick));
-            let goes =
-                matches!(u.order(), Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_)))
-                    && u.go != Go::Stay;
+            let goes = matches!(
+                u.order(),
+                Some(Order::Move(_) | Order::AttackMove(_) | Order::Build(..) | Order::Board(_) | Order::Harvest(_) | Order::Return)
+            ) && u.go != Go::Stay;
             let busy = u.fight.target.is_some() || !u.ails.is_empty() || u.inside.is_some() || rules.kind(u.kind).size.is_some();
             // Whoever builds, digs or burns stands with good reason.
             let works = u.harvest.working || u.harvest.until > w.tick || matches!(u.clip, Clip::Work | Clip::Special);
