@@ -2,6 +2,9 @@
 //! `mirror [level] [seed]`: prints every difference, or that there is none.
 use sg_contract::*;
 
+/// Player, place, face and kind of a unit.
+type Unit4 = (u8, (i32, i32), (i32, i32), String);
+
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let rules = sg_rules::rules();
@@ -26,10 +29,11 @@ fn main() {
                 diffs.push(format!("tile {},{} {} vs {},{} {}", t.x, t.y, c, o.x, o.y, d));
             }
         }
-        // Starts: the first two are opposite.
+        // Starts: the first two are opposite. A start is the middle of its main building, in tiles: the middles of a half turn
+        // are at `wide - x` and `high - y` (the tile corner is the middle), not at the tile index turned.
         let s = &w.map.starts;
         if s.len() >= 2 {
-            let o = Tile::new((wide - 1 - i32::from(s[0].x)) as u8, (high - 1 - i32::from(s[0].y)) as u8);
+            let o = Tile::new((wide - i32::from(s[0].x)) as u8, (high - i32::from(s[0].y)) as u8);
             if o != s[1] {
                 diffs.push(format!("start {:?} opposite is {:?}, not {:?}", s[0], o, s[1]));
             }
@@ -61,7 +65,7 @@ fn main() {
             }
         }
         // Units of the first two players: the second's are the first's turned.
-        let units: Vec<(u8, (i32, i32), (i32, i32), String)> =
+        let units: Vec<Unit4> =
             w.units.iter().map(|(_, u)| (u.player.0, (u.at.x, u.at.y), (u.face.x, u.face.y), format!("{:?}", u.kind))).collect();
         for (_, at, face, kind) in units.iter().filter(|u| u.0 == 0) {
             let want = mid(Pos { x: at.0, y: at.1 });

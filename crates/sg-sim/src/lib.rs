@@ -20,7 +20,14 @@ pub fn step(w: &mut World, rules: &Rules) -> Vec<Event> {
     step_with(w, rules, |_| {})
 }
 /// The same, and tells after each system that it is done: the match program holds a watch to it.
-pub fn step_with(w: &mut World, rules: &Rules, mut after: impl FnMut(&'static str)) -> Vec<Event> {
+pub fn step_with(w: &mut World, rules: &Rules, after: impl FnMut(&'static str)) -> Vec<Event> {
+    run(w, rules, true, after)
+}
+/// Trial only (`trial/net` `turn`): the same tick, but the computers think in the same ticks, not in turns.
+pub fn step_together(w: &mut World, rules: &Rules) -> Vec<Event> {
+    run(w, rules, false, |_| {})
+}
+fn run(w: &mut World, rules: &Rules, turns: bool, mut after: impl FnMut(&'static str)) -> Vec<Event> {
     let mut out = Vec::new();
     if w.over.is_some() {
         return out;
@@ -30,7 +37,7 @@ pub fn step_with(w: &mut World, rules: &Rules, mut after: impl FnMut(&'static st
     intake(w);
     after("begin");
     // The computer players send commands for the next tick.
-    sg_mind::step(w, rules, o);
+    sg_mind::step_turns(w, rules, o, turns);
     after("mind");
     obey::step(w, rules, o);
     after("obey");

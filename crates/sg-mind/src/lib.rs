@@ -41,7 +41,13 @@ fn offset(me: PlayerId, tick: u32, skill: Skill, players: u32) -> u32 {
     3 * place
 }
 
-pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
+pub fn step(w: &mut World, rules: &Rules, out: &mut Vec<Event>) {
+    step_turns(w, rules, out, true);
+}
+
+/// `turns` false: every computer thinks in the same ticks. Only the trial `turn` asks for it, to find the first place where
+/// the two sides of a mirrored war differ in more than their thinking.
+pub fn step_turns(w: &mut World, rules: &Rules, _out: &mut Vec<Event>, turns: bool) {
     if w.minds.len() < w.players.len() {
         w.minds.resize_with(w.players.len(), Mind::default);
     }
@@ -53,7 +59,8 @@ pub fn step(w: &mut World, rules: &Rules, _out: &mut Vec<Event>) {
             continue;
         }
         // A thought has four parts, each in a tick of its own.
-        let part = (w.tick + offset(me, w.tick, skill, players)) % beat(skill);
+        let shift = if turns { offset(me, w.tick, skill, players) } else { 0 };
+        let part = (w.tick + shift) % beat(skill);
         if !matches!(part, 0 | 2 | 5 | 7) {
             continue;
         }
