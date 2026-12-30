@@ -79,9 +79,10 @@ fn carry(w: &mut World, rules: &Rules, board: &mut Board, id: UnitId, out: &mut 
     };
     let gap = w.units.get(h).map_or(i32::MAX, |b| gap(rules, u, b));
     let there = gap <= TOUCH + SLACK || (u.walk.there && u.go == Go::Near(h, TOUCH) && gap <= ONE);
-    // No way on foot to this Yard, and no progress for as long as it gives up: the box stays with the Mule, which stands and is told
-    // to look for work again only when a Yard can be reached (idle.rs).
-    if !there && u.walk.stuck >= GIVE_UP && !sg_walk::reachable(w, u.at.tile(), at.tile(), rules.kind(u.kind).moves) {
+    // No way on foot to this Yard: asked when it is a new goal, and again while the walk gives up. The box stays with the Mule, which
+    // stands and is told to look for work again only when a Yard can be reached (idle.rs).
+    let walking = u.go == Go::Near(h, TOUCH);
+    if !there && (!walking || u.walk.stuck >= GIVE_UP) && !sg_walk::reachable(w, u.at.tile(), at.tile(), rules.kind(u.kind).moves) {
         give_up(w, board, id);
         if let Some(u) = w.units.get_mut(id) {
             (u.harvest.working, u.harvest.home) = (false, None);
