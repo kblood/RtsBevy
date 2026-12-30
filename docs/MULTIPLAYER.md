@@ -216,6 +216,27 @@ Not done: the full 540-war grid was not run again after the fixes; only the 15 g
 
 Speed (`match --times`, rig,brine, seed 1, 20 minutes, `--brief`). The base is `7c0fda5` built from `git archive`. The changes do not alter the games where they are not hit (the game hash is the same on visiting and fourtides). The timings were noisy on this busy PC: the same build gave 0.42, 0.75 and 0.74 ms a tick on visiting, and 1.03, 1.75 and 2.21 ms on fourtides. Single runs, base to new in ms a tick: twinbay 0.915 to 0.943, saltflats 0.416 to 0.377, fourtides 1.027 to 1.282, visiting 0.423 to 1.002, elbow 0.917 to 0.947. Interleaved repeats on visiting (0.753 to 0.887, 0.741 to 0.760) and fourtides (1.749 to 1.999, 2.210 to 1.980) show no steady slowdown, but this does not prove the 5 % limit: the machine was too busy for that. A quiet-machine rerun is still open.
 
+### Second pass on other seeds (30 December, `lane/stuck-review`)
+The first pass counted seeds 1 to 9. This pass counts seeds 10 to 15, which the fixes were not chosen from: 10 maps × 6 pairs of peoples × 6 seeds = 360 wars each, 20 minutes, `--skills even --brief`, four at a time, on the base `7c0fda5` and on the head `5a9f3fd` (the two fixes below and the `Return` check).
+- Base: 10 games printed `BROKEN` (1 `dead order`, 8 `stands`, 1 `wall`).
+- Head: 9 games printed `BROKEN` (8 `stands`, 1 `wall`). The `dead order` of hightable brine,vit seed 12 (a volt on `Special`, 2 ticks) is gone: a busy unit may keep its order (`a953f93`).
+- All 360 games are the same game on both builds (the same hash on the last line). The changes alter what the check reports, not the games. So no war on seeds 10 to 15 reached the Mule fix (`391f4c2`).
+- Lines on the head, none traced yet:
+  - buffet vit,vit seed 11 and 15: gleaner 204 and 167 of player 3 on a `Build` order, 4 to 5 tiles from the site, with its own buildings and units round it.
+  - chairs vit,vit seed 10, 11 and 15: gleaners 26, 26 and 18 (Idle or Move), with gleaners of their own side round them. Same kind as the open chairs games above.
+  - elbow rig,vit seed 13: boxcar 963 (`AttackMove`) with buildings round it.
+  - hightable brine,brine seed 11: snapper 543 (`Move`).
+  - neighbours rig,brine seed 15: rivet 604 on a blocked tile (`wall`, 98 times), `Man` order to wreck 83. The base has it too.
+  - visiting brine,vit seed 15: gleaner 118 (`Harvest`, `go` to a field).
+
+*The Mule case, on the real walker:* a Mule with `Return` 12 tiles from its Yard, with deep water between, stood with `go` Near the Yard for 400 s and `walk.stuck` at 0 (a probe in `sg-sim`, not kept). Its walk counter never grew, so the give-up of `9caab61` never came. `391f4c2` asks the way when the goal is new. Its test is the only proof there is; no war shows it.
+
+*The check:* `Return` was not among the orders `stands` watches, so a Mule walking home that stood still was never reported. `5a9f3fd` watches it. Its test fails without the change.
+
+*Speed:* `match --brief`, rig,brine seed 1, 20 minutes, five maps (twinbay, saltflats, fourtides, visiting, elbow), two runs each, base and head alternately, nothing else running. Game hashes equal on all five maps. Mean ms a tick over the ten runs: base 0.465, head 0.467 (+0.4 %). A single run varies by about 20 %: twinbay on the head gave 0.486 and 0.361.
+
+Still open: a Mule with no way on foot to its Yard keeps its box and stands. That is a choice (parked with the box), not a rule from the owner.
+
 ## Fair between corners and peoples
 *Measured* 2026-12-29: two equal computers of the same people, wars won by player 1 and player 2.
 
